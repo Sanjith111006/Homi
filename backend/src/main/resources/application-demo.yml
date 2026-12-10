@@ -1,0 +1,5 @@
+# Shared demo environment (ARCHITECTURE.md §13.1): Swagger on.
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /api/v1/swagger-ui.html

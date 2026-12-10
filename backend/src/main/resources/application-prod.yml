@@ -1,0 +1,6 @@
+# Production (ARCHITECTURE.md §13.1): Swagger and API docs off, minimal actuator.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
