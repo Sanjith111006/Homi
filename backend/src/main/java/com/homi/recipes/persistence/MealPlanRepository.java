@@ -14,6 +14,8 @@ public interface MealPlanRepository extends JpaRepository<MealPlan, UUID> {
 
     Optional<MealPlan> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    List<MealPlan> findByHouseholdIdAndRecipeIdAndStatus(UUID householdId, UUID recipeId, MealPlanStatus status);
+
     /** Served by {@code ix_meal_plans__household_id_planned_date}. */
     List<MealPlan> findByHouseholdIdAndPlannedDateBetweenOrderByPlannedDateAscPlannedTimeAsc(UUID householdId,
             LocalDate from, LocalDate to);

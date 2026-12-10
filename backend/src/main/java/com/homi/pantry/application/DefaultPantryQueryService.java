@@ -2,6 +2,7 @@ package com.homi.pantry.application;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,10 +11,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.homi.pantry.domain.BatchStatus;
+import com.homi.pantry.domain.Ingredient;
 import com.homi.pantry.domain.PantryBatch;
 import com.homi.pantry.domain.PantryItem;
 import com.homi.pantry.domain.PantryStatusRules;
 import com.homi.pantry.domain.Unit;
+import com.homi.pantry.persistence.IngredientRepository;
 import com.homi.pantry.persistence.PantryBatchRepository;
 import com.homi.pantry.persistence.PantryItemRepository;
 
@@ -26,10 +29,13 @@ class DefaultPantryQueryService implements PantryQueryService {
 
     private final PantryItemRepository items;
     private final PantryBatchRepository batches;
+    private final IngredientRepository ingredients;
 
-    DefaultPantryQueryService(PantryItemRepository items, PantryBatchRepository batches) {
+    DefaultPantryQueryService(PantryItemRepository items, PantryBatchRepository batches,
+            IngredientRepository ingredients) {
         this.items = items;
         this.batches = batches;
+        this.ingredients = ingredients;
     }
 
     @Override
@@ -43,18 +49,20 @@ class DefaultPantryQueryService implements PantryQueryService {
 
         for (PantryItem item : found) {
             List<PantryBatch> itemBatches = batchesByItem.getOrDefault(item.getId(), List.of());
-            BigDecimal total = PantryStatusRules.totalQuantity(itemBatches.stream().map(PantryBatch::toSnapshot).toList());
+            BigDecimal total = total(itemBatches);
             boolean expiringSoon = itemBatches.stream()
                     .filter(batch -> batch.getQuantity().signum() > 0)
                     .anyMatch(batch -> PantryStatusRules.batchStatus(batch.toSnapshot(), today) == BatchStatus.EXPIRING_SOON);
             Unit requested = requestedUnits.get(item.getIngredientId());
             IngredientStock stock = item.getUnit().convert(total, requested)
-                    .map(amount -> new IngredientStock(item.getIngredientId(), StockState.AVAILABLE, amount, expiringSoon))
-                    .orElseGet(() -> new IngredientStock(item.getIngredientId(), StockState.UNIT_MISMATCH, null, expiringSoon));
+                    .map(amount -> new IngredientStock(item.getIngredientId(), StockState.AVAILABLE, amount,
+                            expiringSoon, item.getId(), total, item.getUnit()))
+                    .orElseGet(() -> new IngredientStock(item.getIngredientId(), StockState.UNIT_MISMATCH, null,
+                            expiringSoon, item.getId(), total, item.getUnit()));
             result.put(item.getIngredientId(), stock);
         }
         for (UUID ingredientId : requestedUnits.keySet()) {
-            result.putIfAbsent(ingredientId, new IngredientStock(ingredientId, StockState.NOT_IN_PANTRY, null, false));
+            result.putIfAbsent(ingredientId, IngredientStock.notInPantry(ingredientId));
         }
         return result;
     }
@@ -85,11 +93,28 @@ class DefaultPantryQueryService implements PantryQueryService {
         Map<UUID, List<PantryBatch>> batchesByItem = batchesByItem(householdId, all);
         return all.stream()
                 .map(item -> new LowStockItem(item.getId(), item.getIngredientId(),
-                        PantryStatusRules.totalQuantity(batchesByItem.getOrDefault(item.getId(), List.of()).stream()
-                                .map(PantryBatch::toSnapshot).toList()),
+                        total(batchesByItem.getOrDefault(item.getId(), List.of())),
                         item.getLowStockThreshold(), item.getUnit()))
                 .filter(low -> low.total().compareTo(low.threshold()) <= 0)
                 .toList();
+    }
+
+    @Override
+    public Map<UUID, IngredientRef> ingredients(UUID householdId, Collection<UUID> ingredientIds) {
+        if (ingredientIds.isEmpty()) {
+            return Map.of();
+        }
+        return ingredients.findAllVisible(ingredientIds, householdId).stream()
+                .collect(Collectors.toMap(Ingredient::getId, DefaultPantryQueryService::toRef));
+    }
+
+    static IngredientRef toRef(Ingredient ingredient) {
+        return new IngredientRef(ingredient.getId(), ingredient.getName(), ingredient.getCategory(),
+                ingredient.getCanonicalUnit(), !ingredient.isSystem());
+    }
+
+    private static BigDecimal total(List<PantryBatch> itemBatches) {
+        return PantryStatusRules.totalQuantity(itemBatches.stream().map(PantryBatch::toSnapshot).toList());
     }
 
     private Map<UUID, List<PantryBatch>> batchesByItem(UUID householdId, List<PantryItem> forItems) {

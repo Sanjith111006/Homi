@@ -3,7 +3,9 @@ package com.homi.recipes.domain;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -115,8 +117,15 @@ public class Recipe extends AssignedIdEntity {
         if (lines.stream().map(Line::ingredientId).distinct().count() != lines.size()) {
             throw new IllegalArgumentException("An ingredient may appear only once in a recipe");
         }
-        ingredients.clear();
-        lines.forEach(line -> ingredients.add(new RecipeIngredient(this, line)));
+        // Update kept lines in place: Hibernate inserts before it deletes, so removing and re-adding
+        // the same ingredient would violate the primary key.
+        Map<UUID, Line> wanted = new LinkedHashMap<>();
+        lines.forEach(line -> wanted.put(line.ingredientId(), line));
+        ingredients.removeIf(existing -> !wanted.containsKey(existing.getIngredientId()));
+        for (RecipeIngredient existing : ingredients) {
+            existing.update(wanted.remove(existing.getIngredientId()));
+        }
+        wanted.values().forEach(line -> ingredients.add(new RecipeIngredient(this, line)));
     }
 
     public boolean isSystem() {

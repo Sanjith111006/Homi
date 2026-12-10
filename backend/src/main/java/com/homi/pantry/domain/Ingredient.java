@@ -78,6 +78,16 @@ public class Ingredient extends AssignedIdEntity {
         return new Ingredient(householdId, name, category, canonicalUnit, BigDecimal.ZERO);
     }
 
+    public void changeDefaultThreshold(BigDecimal defaultThreshold) {
+        if (isSystem()) {
+            throw new IllegalStateException("System ingredients are read-only");
+        }
+        if (Objects.requireNonNull(defaultThreshold).signum() < 0) {
+            throw new IllegalArgumentException("Default threshold must not be negative");
+        }
+        this.defaultThreshold = defaultThreshold;
+    }
+
     public boolean isSystem() {
         return householdId == null;
     }

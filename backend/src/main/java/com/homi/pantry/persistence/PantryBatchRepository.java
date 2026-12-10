@@ -30,6 +30,8 @@ public interface PantryBatchRepository extends JpaRepository<PantryBatch, UUID> 
 
     List<PantryBatch> findByHouseholdId(UUID householdId);
 
+    Optional<PantryBatch> findByIdAndHouseholdId(UUID id, UUID householdId);
+
     /** The batch that new stock with this expiry date merges into (FR-PAN-04). */
     default Optional<PantryBatch> findForMerge(UUID householdId, UUID pantryItemId, LocalDate expiryDate) {
         return expiryDate == null
