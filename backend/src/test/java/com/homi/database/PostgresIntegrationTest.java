@@ -13,10 +13,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * when the JVM exits. Person 2's shared test base class can replace this once {@code support/} exists.
  */
 @SpringBootTest
-abstract class PostgresIntegrationTest {
+public abstract class PostgresIntegrationTest {
 
     @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+    protected static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
             .withInitScript("db/test-create-roles.sql");
 
     static {

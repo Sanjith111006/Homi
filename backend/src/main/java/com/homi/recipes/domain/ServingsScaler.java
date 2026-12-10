@@ -18,15 +18,17 @@ public final class ServingsScaler {
 
     public static BigDecimal scale(BigDecimal baseQuantity, int baseServings, int targetServings) {
         Objects.requireNonNull(baseQuantity);
-        requireServings(baseServings);
-        requireServings(targetServings);
+        requireValidServings(baseServings);
+        requireValidServings(targetServings);
         return baseQuantity.multiply(BigDecimal.valueOf(targetServings))
                 .divide(BigDecimal.valueOf(baseServings), QUANTITY_SCALE, RoundingMode.HALF_UP);
     }
 
-    private static void requireServings(int servings) {
+    /** Returns {@code servings} when it is within 1–20 (FR-COOK-08), otherwise throws. */
+    public static int requireValidServings(int servings) {
         if (servings < MIN_SERVINGS || servings > MAX_SERVINGS) {
             throw new IllegalArgumentException("Servings must be between 1 and 20");
         }
+        return servings;
     }
 }
