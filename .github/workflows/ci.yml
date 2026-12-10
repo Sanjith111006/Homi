@@ -1,0 +1,105 @@
+# Continuous integration on every pull request and push to main (ARCHITECTURE.md §16.3).
+# The OpenAPI contract check is added once the backend publishes /api/v1/openapi.json.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel runs on main: every push must get its own migration check.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  migrations:
+    name: Migration rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merged migrations are never edited, new ones sort after main (ADR 0003)
+        env:
+          # Pull request: compare with the target branch. Push to main: compare with main before the push.
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          dir=backend/src/main/resources/db/migration
+          if [ -z "$BASE_REF" ] || [ "$BASE_REF" = "0000000000000000000000000000000000000000" ]; then
+            echo "No earlier commit to compare with; skipping."
+            exit 0
+          fi
+          if ! git cat-file -e "$BASE_REF^{commit}" 2>/dev/null; then
+            echo "::error::Cannot find $BASE_REF. History on main was rewritten (AGENTS.md §13.2 forbids force pushes)."
+            exit 1
+          fi
+          changed=$(git diff --name-only --diff-filter=MDR "$BASE_REF"...HEAD -- "$dir")
+          if [ -n "$changed" ]; then
+            echo "::error::Merged migrations must never be edited, renamed or deleted (AGENTS.md §9.2):"
+            echo "$changed"
+            exit 1
+          fi
+          latest_on_base=$(git ls-tree --name-only "$BASE_REF" "$dir/" | xargs -r -n1 basename | sort | tail -n1)
+          added=$(git diff --name-only --diff-filter=A "$BASE_REF"...HEAD -- "$dir" | xargs -r -n1 basename | sort)
+          for file in $added; do
+            case "$file" in
+              V[0-9][0-9][0-9][0-9]_[0-9][0-9]_[0-9][0-9]_[0-9][0-9][0-9][0-9]__*.sql) ;;
+              *) echo "::error::$file does not follow V<yyyy>_<MM>_<dd>_<HHmm>__<module>_<description>.sql"; exit 1 ;;
+            esac
+            if [ -n "$latest_on_base" ] && [ ! "$file" \> "$latest_on_base" ]; then
+              echo "::error::$file must sort after $latest_on_base. Rebase on main and give it a newer timestamp."
+              exit 1
+            fi
+          done
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Compile, unit and integration tests (Testcontainers)
+        working-directory: backend
+        run: mvn -B verify
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: No secret-looking VITE_ variables (API.md §13.2)
+        run: |
+          if grep -rhoE 'VITE_[A-Z0-9_]*(SECRET|PASSWORD|PRIVATE)[A-Z0-9_]*' . ../.env.example --include='*.ts' --include='*.tsx' --include='*.example' --exclude-dir=node_modules; then
+            echo "::error::VITE_ variables are public; never name one after a secret"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker image
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (not pushed)
+        run: docker build --tag "homi:${GITHUB_SHA}" .

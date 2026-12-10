@@ -1,0 +1,18 @@
+# Safe defaults only (ARCHITECTURE.md §13.2). Secrets come from environment variables.
+# Database and Flyway settings are owned by Person 3; Person 2 extends this file for
+# security, JPA, Jackson and the other cross-cutting settings.
+spring:
+  application:
+    name: homi
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/homi}
+    username: ${DB_USERNAME:homi_app}
+    password: ${DB_PASSWORD:}
+  flyway:
+    # Flyway connects as the schema owner; the application as homi_app (DATABASE.md §9.3, ADR 0006).
+    user: ${DB_MIGRATION_USERNAME:${DB_USERNAME:homi_app}}
+    password: ${DB_MIGRATION_PASSWORD:${DB_PASSWORD:}}
+    locations: classpath:db/migration,classpath:db/seed
+    validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true

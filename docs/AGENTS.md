@@ -462,7 +462,7 @@ Document changes that alter behaviour, contracts or schema need human approval, 
 
 ### 13.2 Branches and commits
 
-- Never commit directly to `main`. Work on `feature/<module>-<short-description>` (or `fix/…`).
+- Work directly on `main`. Do not create feature, fix or other separate branches.
 - Make small, logical commits that each build and pass tests.
 - Commit message format:
   - First line ≤ 72 characters, imperative mood, starting with the requirement ID where one applies: `FR-PAN-07: deduct earliest-expiring batch first`.
