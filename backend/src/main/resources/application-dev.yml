@@ -1,6 +1,19 @@
-# Local development (ARCHITECTURE.md §13.1). Person 2 adds the other dev settings
-# (console adapters, SQL logging, Swagger); Person 3 owns the Flyway part.
+# Local development (ARCHITECTURE.md §13.1): http cookies, SQL logging, Swagger on.
 spring:
-  flyway:
-    # Demo household data (DR-07) is loaded only in dev and demo, never in prod (DATABASE.md §11.4).
-    locations: classpath:db/migration,classpath:db/seed,classpath:db/demo
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+
+homi:
+  security:
+    secure-cookie: false
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /api/v1/swagger-ui.html

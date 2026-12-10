@@ -19,8 +19,68 @@ spring:
     ignore-migration-patterns: "*:future,repeatable:missing"
     out-of-order: false
     clean-disabled: true
+  # --- Person 2: cross-cutting settings (ARCHITECTURE.md §8.3, §10, §13) ---------------
+  autoconfigure:
+    # HOMI authenticates with its own JWTs only; no default in-memory user or generated password
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   jpa:
-    # Flyway owns the schema; Hibernate only checks that entities match it (DATABASE.md §11).
+    open-in-view: false
     hibernate:
       ddl-auto: validate
-    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  jackson:
+    time-zone: UTC
+    deserialization:
+      # Unknown request fields are rejected with 400 VALIDATION_FAILED (API.md §2.2)
+      fail-on-unknown-properties: true
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+homi:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  security:
+    # At least 32 random bytes, base64. The application refuses to start without it (API.md §13.1).
+    jwt-secret: ${JWT_SECRET:}
+    access-token-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh-token-ttl: ${REFRESH_TOKEN_TTL:P7D}
+    # Refresh cookie is Secure everywhere except local http development (dev profile).
+    secure-cookie: true
+    # Header the host sets with the real client IP; empty = use the socket address (API.md §12.1).
+    trusted-proxy-header: ${TRUSTED_PROXY_HEADER:}
+
+springdoc:
+  api-docs:
+    path: /api/v1/openapi.json
+  swagger-ui:
+    enabled: false
+  paths-to-match: /api/v1/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+  pattern:
+    level: "%5p [%X{requestId:-}]"

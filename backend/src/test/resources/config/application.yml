@@ -1,0 +1,8 @@
+# Test-only settings, layered on top of src/main/resources/application.yml (ARCHITECTURE.md §13.1 "test").
+# The JWT secret below is a fake, test-only value (base64 of 41 ASCII bytes); it is never used outside tests.
+homi:
+  security:
+    jwt-secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQtbm90LWZvci1hbnktcmVhbC11c2U=
+  # Jobs are run directly by tests with the fixed clock, never by the background scheduler.
+  scheduling:
+    enabled: false

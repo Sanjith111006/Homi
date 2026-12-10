@@ -778,7 +778,8 @@ Rules:
 | `ChoreMissed` | homecare (daily job) | householdId, occurrenceId, choreId, assigneeUserId | After commit |
 | `ShoppingCompleted` | shopping | householdId, userId, items (ingredientId, quantity, expiryDate), actionBatchId | In transaction |
 | `OutfitSelected` | wardrobe | householdId, userId, outfitId, wornOn | After commit |
-| `MemberJoined` / `MemberRemoved` | household | householdId, userId | After commit |
+| `MemberJoined` / `MemberRemoved` | household | householdId, userId | After commit; personal-data cleanup on `MemberRemoved` listens in transaction (DATABASE.md §5.1) |
+| `HouseholdTimezoneChanged` | household | householdId | In transaction (tasks and homecare recompute reminder instants) |
 
 Event payloads contain IDs and values only, never names, emails or tokens.
 
