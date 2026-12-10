@@ -1,0 +1,14 @@
+# ADR 0007 — D8: Recipe data is written and seeded by the team
+
+- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. To be confirmed at the next weekly sync (consulted: team).
+- **Decides:** PRD §14 D8
+
+## Decision
+
+Option **A**: the team writes the system recipe library by hand (at least 60 recipes, about 60% Indian, the rest Indo-Chinese, Italian, Mexican and Continental) in `backend/src/main/resources/db/seed/R__seed_recipes.sql`.
+
+## Consequences
+
+- Full control over units and essential flags, so every recipe ingredient's unit is convertible to the ingredient's canonical unit (checked by a test).
+- No licence review needed. Recipe text is original.
+- Images are not seeded; the UI shows the fallback (DESIGN §6.3).

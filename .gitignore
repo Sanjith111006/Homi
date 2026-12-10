@@ -1,0 +1,19 @@
+# Secrets and local configuration (AGENTS.md §8.1)
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+*service-account*.json
+
+# Database dumps and backups never go in the repository (DATABASE.md §13.2)
+*.dump
+*.backup
+*.sql.gz
+
+# Backend build output
+backend/target/
+backend/src/main/resources/static/
+
+# IDEs
+.idea/
+*.iml
