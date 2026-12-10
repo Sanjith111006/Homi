@@ -1,0 +1,87 @@
+package com.homi.recipes.application;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import com.homi.pantry.application.PantryQueryService.IngredientRef;
+import com.homi.pantry.domain.Unit;
+import com.homi.recipes.domain.AvailabilityState;
+import com.homi.recipes.domain.Cuisine;
+import com.homi.recipes.domain.Diet;
+import com.homi.recipes.domain.Difficulty;
+import com.homi.recipes.domain.MealPlanStatus;
+import com.homi.recipes.domain.MealType;
+
+/** Read models returned by the recipes services; the web layer maps them to API.md §7 schemas. */
+public final class RecipeViews {
+
+    private RecipeViews() {
+    }
+
+    /** {@code RecipeCard} (API.md §7): what the ranked list shows. */
+    public record RecipeCard(UUID id, String name, Cuisine cuisine, Diet diet, List<MealType> mealTypes,
+            int prepMinutes, Difficulty difficulty, int servings, String imageUrl, boolean isCustom,
+            boolean isFavourite, int matchScore, List<String> missingEssential, boolean usesExpiringItems,
+            int availableCount, int requiredCount) {
+    }
+
+    /** {@code Recipe} (API.md §7), with availability computed for {@code servings}. */
+    public record RecipeDetail(RecipeCard card, String description, List<String> steps, int baseServings,
+            List<AvailabilityLine> availability, UUID createdByUserId, boolean canEdit, int version) {
+    }
+
+    /** {@code IngredientAvailability} (API.md §7). {@code have} is null when not stocked or not convertible. */
+    public record AvailabilityLine(IngredientRef ingredient, BigDecimal needed, Unit unit, BigDecimal have,
+            AvailabilityState state, boolean isEssential) {
+    }
+
+    /** {@code MealPlan} (API.md §7). The cooking task ID is added by the web layer from the tasks module. */
+    public record MealPlanView(UUID id, UUID recipeId, String recipeName, LocalDate plannedDate, LocalTime plannedTime,
+            int servings, MealPlanStatus status, UUID createdByUserId, Instant cookedAt) {
+    }
+
+    /** {@code DeductionPreview} (API.md §7) for "Update pantry?" (S19, R4). */
+    public record DeductionPreview(UUID mealPlanId, List<DeductionLine> lines) {
+    }
+
+    /**
+     * One editable deduction. {@code deduct} is in the recipe's unit; {@code currentlyHave} and
+     * {@code remainingAfter} are in the pantry item's unit and null when not stocked or when the
+     * units cannot be converted.
+     */
+    public record DeductionLine(UUID pantryItemId, IngredientRef ingredient, BigDecimal deduct, Unit deductUnit,
+            BigDecimal currentlyHave, BigDecimal remainingAfter, Unit pantryUnit, AvailabilityState state) {
+    }
+
+    /** Filters of {@code GET /recipes}. Null or empty means "any". */
+    public record RecipeFilter(MealType mealType, Diet diet, Set<Cuisine> cuisines, Integer maxPrepMinutes,
+            Set<Difficulty> difficulties, boolean favouritesOnly, UUID usesIngredientId, String q, boolean showAll) {
+
+        public RecipeFilter {
+            cuisines = cuisines == null ? Set.of() : Set.copyOf(cuisines);
+            difficulties = difficulties == null ? Set.of() : Set.copyOf(difficulties);
+        }
+
+        public static RecipeFilter none() {
+            return new RecipeFilter(null, null, null, null, null, false, null, null, false);
+        }
+    }
+
+    /** The writable fields of a custom recipe. Units are codes such as {@code G} (DATABASE.md §2.5). */
+    public record RecipeInput(String name, String description, Cuisine cuisine, Diet diet, List<MealType> mealTypes,
+            int prepMinutes, Difficulty difficulty, int servings, List<String> steps,
+            List<IngredientInput> ingredients) {
+    }
+
+    public record IngredientInput(UUID ingredientId, BigDecimal quantity, Unit unit, boolean isEssential) {
+    }
+
+    /** One confirmed deduction from the "Update pantry?" screen. */
+    public record ConfirmedDeduction(UUID ingredientId, BigDecimal quantity, Unit unit) {
+    }
+}

@@ -89,6 +89,11 @@ public class MealPlan extends AssignedIdEntity {
         this.status = MealPlanStatus.CANCELLED;
     }
 
+    /** The recipe was deleted; the plan keeps its copied name (mirrors {@code ON DELETE SET NULL}). */
+    public void detachFromDeletedRecipe() {
+        this.recipeId = null;
+    }
+
     private void requirePlanned() {
         if (status != MealPlanStatus.PLANNED) {
             throw new IllegalStateException("Meal plan is already " + status);

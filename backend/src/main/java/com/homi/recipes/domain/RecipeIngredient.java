@@ -47,6 +47,12 @@ public class RecipeIngredient {
         this.isEssential = line.isEssential();
     }
 
+    void update(Recipe.Line line) {
+        this.quantity = line.quantity();
+        this.unit = line.unit();
+        this.isEssential = line.isEssential();
+    }
+
     public UUID getIngredientId() {
         return key.ingredientId;
     }
