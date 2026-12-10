@@ -14,5 +14,13 @@ spring:
     password: ${DB_MIGRATION_PASSWORD:${DB_PASSWORD:}}
     locations: classpath:db/migration,classpath:db/seed
     validate-on-migrate: true
+    # The demo script (db/demo, dev and demo profiles only) may already be applied to a database
+    # that is later started without those profiles; that must not fail validation.
+    ignore-migration-patterns: "*:future,repeatable:missing"
     out-of-order: false
     clean-disabled: true
+  jpa:
+    # Flyway owns the schema; Hibernate only checks that entities match it (DATABASE.md §11).
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false

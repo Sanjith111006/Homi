@@ -1,0 +1,6 @@
+# Shared demo environment (ARCHITECTURE.md §13.1). Person 2 adds the other demo settings;
+# Person 3 owns the Flyway part.
+spring:
+  flyway:
+    # Demo household data (DR-07) is loaded only in dev and demo, never in prod (DATABASE.md §11.4).
+    locations: classpath:db/migration,classpath:db/seed,classpath:db/demo

@@ -2,7 +2,8 @@
 <!--
   Minimal backend skeleton (ARCHITECTURE.md §7.2, AD2 recommendation: Maven).
   Created by Person 3 so migrations and the pure Kitchen logic can be built and tested.
-  Person 2 owns the Spring Boot setup and will add web, security, JPA, validation,
+  Spring Data JPA (ARCHITECTURE.md §2) was added by Person 3 for the Kitchen persistence layer.
+  Person 2 owns the Spring Boot setup and will add web, security, validation,
   actuator, springdoc and ArchUnit when common/ is introduced.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -30,7 +31,7 @@
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
