@@ -1,0 +1,156 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  z-index: var(--z-overlay);
+  animation: fadeIn var(--motion-standard);
+}
+.overlay[data-state='closed'] {
+  animation: fadeOut var(--motion-standard-exit);
+}
+.sheet {
+  position: fixed;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  box-shadow: var(--elevation-3);
+  /* Mobile: bottom sheet (DESIGN §7.18) */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 90dvh;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  animation: slideUp var(--motion-sheet);
+  outline: none;
+}
+.sheet[data-state='closed'] {
+  animation: slideDown var(--motion-standard-exit);
+}
+.handle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-subtle);
+  margin: var(--space-2) auto 0;
+  flex-shrink: 0;
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2) 0 var(--space-4);
+  flex-shrink: 0;
+}
+.title {
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+  font-weight: var(--weight-semibold);
+  padding-top: 10px;
+}
+.description {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--color-text-secondary);
+  padding: var(--space-1) var(--space-4) 0;
+}
+.body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+.discard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.discardText {
+  font-weight: var(--weight-medium);
+}
+.discardActions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+@media (min-width: 600px) {
+  .sheet {
+    left: 50%;
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    width: min(var(--sheet-width), calc(100vw - 2 * var(--space-6)));
+    max-height: min(90dvh, 760px);
+    border-radius: var(--radius-lg);
+    transform: translate(-50%, -50%);
+    animation: popIn var(--motion-sheet);
+  }
+  .sheet[data-state='closed'] {
+    animation: popOut var(--motion-standard-exit);
+  }
+  .handle {
+    display: none;
+  }
+  .header {
+    padding-top: var(--space-3);
+  }
+  .footer,
+  .discardActions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  .footer {
+    padding-bottom: var(--space-3);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes slideDown {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+@keyframes popOut {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet[data-state='closed'] {
+    animation-name: fadeIn;
+  }
+}

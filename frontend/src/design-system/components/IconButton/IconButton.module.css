@@ -1,0 +1,47 @@
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: background-color var(--motion-instant);
+  -webkit-tap-highlight-color: transparent;
+}
+.iconButton:hover:not(:disabled),
+.iconButton:active:not(:disabled),
+.iconButton[data-state='open'] {
+  background: var(--color-bg-sunken);
+}
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.primary {
+  color: var(--color-primary);
+}
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
+  font-size: var(--type-caption-size);
+  line-height: 18px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  border: 2px solid var(--color-bg-canvas);
+  box-sizing: content-box;
+}

@@ -1,0 +1,30 @@
+.add {
+  margin-top: var(--space-2);
+}
+.group {
+  margin-top: var(--space-6);
+}
+.doneBar {
+  position: sticky;
+  bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+  z-index: var(--z-sticky);
+  margin: var(--space-6) calc(var(--page-margin) * -1) 0;
+  padding: var(--space-3) var(--page-margin);
+  background: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border-subtle);
+}
+@media (min-width: 1024px) {
+  .doneBar {
+    bottom: 0;
+  }
+}
+.restockRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.restockRow:last-child {
+  border-bottom: 0;
+}

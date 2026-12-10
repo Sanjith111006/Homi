@@ -1,0 +1,170 @@
+import type {
+  ChoreCategory,
+  ClothingCategory,
+  ClothingColour,
+  Cuisine,
+  DeviceType,
+  Diet,
+  Difficulty,
+  IngredientCategory,
+  MealType,
+  NotificationType,
+  Occasion,
+  Priority,
+  Recurrence,
+  Season,
+  StorageLocation,
+} from '@/api/contract';
+import { WEEKDAY_LABELS } from './dates';
+
+/** Sentence-case display labels for API enums (DESIGN §14.2, Indian English). */
+export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {
+  VEGETABLES: 'Vegetables',
+  FRUITS: 'Fruits',
+  DAIRY: 'Dairy',
+  GRAINS_PULSES: 'Grains and pulses',
+  SPICES: 'Spices',
+  MEAT_SEAFOOD: 'Meat and seafood',
+  BAKERY: 'Bakery',
+  SNACKS: 'Snacks',
+  BEVERAGES: 'Beverages',
+  CONDIMENTS: 'Condiments',
+  FROZEN: 'Frozen',
+  OTHER: 'Other',
+};
+export const STORAGE_LABELS: Record<StorageLocation, string> = { FRIDGE: 'Fridge', FREEZER: 'Freezer', SHELF: 'Shelf' };
+export const CHORE_CATEGORY_LABELS: Record<ChoreCategory, string> = {
+  CLEANING: 'Cleaning',
+  KITCHEN: 'Kitchen',
+  LAUNDRY: 'Laundry',
+  PLANTS: 'Plants',
+  PETS: 'Pets',
+  MAINTENANCE: 'Maintenance',
+  OTHER: 'Other',
+};
+export const PRIORITY_LABELS: Record<Priority, string> = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
+export const DIET_LABELS: Record<Diet, string> = {
+  VEGETARIAN: 'Veg',
+  VEGAN: 'Vegan',
+  EGGETARIAN: 'Eggetarian',
+  NON_VEGETARIAN: 'Non-veg',
+};
+export const DIET_LONG_LABELS: Record<Diet, string> = {
+  VEGETARIAN: 'Vegetarian',
+  VEGAN: 'Vegan',
+  EGGETARIAN: 'Eggetarian',
+  NON_VEGETARIAN: 'Non-vegetarian',
+};
+export const CUISINE_LABELS: Record<Cuisine, string> = {
+  INDIAN: 'Indian',
+  INDO_CHINESE: 'Indo-Chinese',
+  ITALIAN: 'Italian',
+  MEXICAN: 'Mexican',
+  CONTINENTAL: 'Continental',
+  OTHER: 'Other',
+};
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
+  BREAKFAST: 'Breakfast',
+  LUNCH: 'Lunch',
+  DINNER: 'Dinner',
+  SNACK: 'Snack',
+};
+/** Default cooking time per meal type for the Cook this sheet (DESIGN §15.5 S18). */
+export const MEAL_TYPE_DEFAULT_TIME: Record<MealType, string> = {
+  BREAKFAST: '08:00',
+  LUNCH: '13:00',
+  DINNER: '20:00',
+  SNACK: '17:00',
+};
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' };
+export const CLOTHING_CATEGORY_LABELS: Record<ClothingCategory, string> = {
+  TOP: 'Top',
+  BOTTOM: 'Bottom',
+  DRESS: 'Dress',
+  OUTERWEAR: 'Outerwear',
+  FOOTWEAR: 'Footwear',
+  ACCESSORY: 'Accessory',
+};
+export const COLOUR_LABELS: Record<ClothingColour, string> = {
+  BLACK: 'Black',
+  WHITE: 'White',
+  GREY: 'Grey',
+  NAVY: 'Navy',
+  BLUE: 'Blue',
+  LIGHT_BLUE: 'Light blue',
+  GREEN: 'Green',
+  OLIVE: 'Olive',
+  RED: 'Red',
+  MAROON: 'Maroon',
+  PINK: 'Pink',
+  YELLOW: 'Yellow',
+  ORANGE: 'Orange',
+  BROWN: 'Brown',
+  BEIGE: 'Beige',
+};
+export const OCCASION_LABELS: Record<Occasion, string> = {
+  COLLEGE_OFFICE: 'College or office',
+  CASUAL: 'Casual',
+  PARTY: 'Party',
+  FORMAL: 'Formal',
+  ETHNIC_FESTIVE: 'Ethnic or festive',
+  GYM: 'Gym',
+};
+export const SEASON_LABELS: Record<Season, string> = { SUMMER: 'Summer', MONSOON: 'Monsoon', WINTER: 'Winter', ALL: 'All seasons' };
+export const DEVICE_TYPE_LABELS: Record<DeviceType, string> = {
+  LIGHT: 'Light',
+  PLUG: 'Plug',
+  FAN: 'Fan',
+  AC: 'AC',
+  ROBOT_VACUUM: 'Robot vacuum',
+  WASHING_MACHINE: 'Washing machine',
+};
+export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, string> = {
+  TASK_REMINDER: 'Task reminders',
+  CHORE_DUE: 'Chore due',
+  CHORE_MISSED: 'Chore missed',
+  EXPIRY_ALERT: 'Expiry alerts',
+  LOW_STOCK: 'Running low',
+  COOKING_REMINDER: 'Cooking reminders',
+  MORNING_BRIEFING: 'Morning briefing',
+  HOUSEHOLD: 'Household updates',
+};
+
+/** "Repeats daily", "Every Saturday", "Every 3 days", "Monthly on the 5th". */
+export function formatRecurrence(r: Recurrence | null | undefined, style: 'task' | 'chore' = 'task'): string {
+  if (!r || r.type === 'NONE') return '';
+  switch (r.type) {
+    case 'DAILY':
+      return style === 'task' ? 'Repeats daily' : 'Every day';
+    case 'WEEKLY': {
+      const days = (r.weekdays ?? []).map((d) => WEEKDAY_LABELS[d]);
+      if (days.length === 7) return 'Every day';
+      if (days.length === 1) {
+        const full = new Intl.DateTimeFormat('en-IN', { weekday: 'long' });
+        const idx = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].indexOf(r.weekdays?.[0] ?? 'MON');
+        // 5 Jan 2026 is a Monday.
+        return `Every ${full.format(new Date(Date.UTC(2026, 0, 5 + idx, 12)))}`;
+      }
+      return `Every ${days.join(', ')}`;
+    }
+    case 'MONTHLY':
+      return r.monthDay ? `Monthly on day ${r.monthDay}` : 'Repeats monthly';
+    case 'EVERY_N_DAYS':
+      return `Every ${r.intervalDays ?? 2} days`;
+    default: {
+      const exhaustive: never = r.type;
+      return exhaustive;
+    }
+  }
+}
+
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? name;
+}

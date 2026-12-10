@@ -1,0 +1,60 @@
+/* Content widths from DESIGN §8.4: lists 720px, grids 1120px, reading 680px. */
+.list,
+.grid,
+.reading {
+  width: 100%;
+  margin-inline: auto;
+}
+.list {
+  max-width: var(--content-list);
+}
+.grid {
+  max-width: var(--content-grid);
+}
+.reading {
+  max-width: var(--content-reading);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.stackTight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.section {
+  margin-top: var(--space-6);
+}
+.formGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+.twoCol {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cards {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+@media (max-width: 599px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

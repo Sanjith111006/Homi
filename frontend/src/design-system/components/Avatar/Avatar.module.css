@@ -1,0 +1,45 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  color: var(--color-text-inverse);
+  font-weight: var(--weight-semibold);
+  flex-shrink: 0;
+  line-height: 1;
+  user-select: none;
+}
+.s24 {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+.s32 {
+  width: 32px;
+  height: 32px;
+  font-size: var(--type-caption-size);
+}
+.s40 {
+  width: 40px;
+  height: 40px;
+  font-size: var(--type-small-size);
+}
+.unassigned {
+  border: 1.5px dashed var(--color-border-strong);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface);
+}
+.stack {
+  display: inline-flex;
+  align-items: center;
+}
+.stack > * + * {
+  margin-left: -6px;
+}
+.stack > * {
+  box-shadow: 0 0 0 2px var(--color-bg-surface);
+}
+.more {
+  background: var(--color-bg-sunken);
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,20 @@
+.content {
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-2);
+  max-width: 260px;
+  z-index: var(--z-toast);
+  animation: fade var(--motion-standard);
+}
+.arrow {
+  fill: var(--color-text-primary);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

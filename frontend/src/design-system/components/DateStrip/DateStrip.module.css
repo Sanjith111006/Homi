@@ -1,0 +1,96 @@
+.wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.strip {
+  flex: 1 1 auto;
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+.day {
+  position: relative;
+  flex: 1 0 44px;
+  max-width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 64px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--motion-quick);
+}
+.day:hover:not(.selected) {
+  background: var(--color-bg-sunken);
+}
+.weekday {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+.num {
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.selected {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.selected .weekday {
+  color: var(--color-text-inverse);
+}
+.today:not(.selected) {
+  color: var(--color-primary);
+}
+.today:not(.selected) .weekday {
+  color: var(--color-primary);
+}
+.dot {
+  position: absolute;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+.dangerDot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-danger);
+}
+.selected .dot {
+  background: var(--color-text-inverse);
+}
+.picker {
+  position: relative;
+}
+.hiddenInput {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-target);
+}

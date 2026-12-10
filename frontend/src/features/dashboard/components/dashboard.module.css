@@ -1,0 +1,134 @@
+.layout {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+    gap: var(--space-6);
+  }
+}
+.greeting {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.cardHead h2 {
+  margin: 0;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nextRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  transition: opacity var(--motion-standard);
+}
+.nextRow:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.leaving {
+  opacity: 0;
+}
+.rank {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.nextText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.reason {
+  font-size: var(--type-small-size);
+  color: var(--color-text-secondary);
+}
+.DANGER {
+  color: var(--color-danger);
+}
+.ATTENTION {
+  color: var(--color-attention);
+}
+.INFO {
+  color: var(--color-info);
+}
+.summaryRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+.summaryRow:first-child {
+  border-top: 0;
+}
+.summaryRow:hover .summaryText {
+  text-decoration: underline;
+}
+.summaryRow > svg:first-child {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+}
+.summaryText {
+  flex: 1;
+  min-width: 0;
+}
+.chevron {
+  color: var(--color-text-muted);
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 72px));
+  gap: var(--space-2);
+}
+.caughtUp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  color: var(--color-text-secondary);
+}
+.caughtUp svg {
+  color: var(--color-success);
+}

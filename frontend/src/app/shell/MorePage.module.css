@@ -1,0 +1,19 @@
+.logout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  margin-top: var(--space-6);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-danger);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.logout:hover {
+  background: var(--color-danger-soft);
+}

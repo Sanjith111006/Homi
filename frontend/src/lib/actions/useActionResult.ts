@@ -1,0 +1,72 @@
+import { useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Archive, CalendarCheck, ChefHat, Shirt, ShoppingBasket, type LucideIcon } from 'lucide-react';
+import type { ActionResult, ChangeModule } from '@/api/contract';
+import { useToast } from '@/design-system';
+import { api } from '../apiClient';
+import { newId } from '../ids';
+import { errorMessage } from '../errors/messages';
+import { MODULE_ROOTS, QUERY_ROOTS } from '../queryRoots';
+
+const MODULE_ICONS: Record<ChangeModule, LucideIcon> = {
+  TASKS: CalendarCheck,
+  PANTRY: Archive,
+  RECIPES: ChefHat,
+  SHOPPING: ShoppingBasket,
+  WARDROBE: Shirt,
+};
+
+/**
+ * Shows the outcome of an ActionResult (API.md §7.2):
+ * - linked changes → the linked-change toast with one Undo (DESIGN §7.13)
+ * - warnings → info toast (API.md §14.3)
+ * and invalidates every affected module's cache.
+ */
+export function useActionResult() {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+
+  const invalidateModules = useCallback(
+    (modules: string[]) => {
+      const roots = new Set<string>();
+      modules.forEach((m) => (MODULE_ROOTS[m] ?? []).forEach((r) => roots.add(r)));
+      roots.forEach((root) => queryClient.invalidateQueries({ queryKey: [root] }));
+    },
+    [queryClient],
+  );
+
+  const undo = useCallback(
+    async (batchId: string, modules: string[]) => {
+      try {
+        await api.post(`/action-batches/${batchId}/undo`, undefined, { idempotencyKey: newId() });
+        invalidateModules(modules);
+        toast.show({ message: 'Changes undone', tone: 'success' });
+      } catch (error) {
+        toast.show({ message: errorMessage(error), tone: 'error' });
+      }
+    },
+    [invalidateModules, toast],
+  );
+
+  return useCallback(
+    <T,>(result: ActionResult<T>, successMessage: string, options: { undoable?: boolean } = {}) => {
+      const linked = result.linkedChanges;
+      if (linked && linked.changes.length > 0) {
+        const modules = Array.from(new Set(linked.changes.map((c) => c.module)));
+        invalidateModules(modules);
+        toast.show({
+          message: successMessage,
+          lines: linked.changes.map((c) => ({ icon: MODULE_ICONS[c.module], text: c.summary })),
+          action: options.undoable === false ? undefined : { label: 'Undo', isUndo: true, onAction: () => void undo(linked.actionBatchId, modules) },
+        });
+      } else if (result.warnings.length > 0) {
+        toast.show({ message: result.warnings.map((w) => w.message).join(' '), tone: 'info', duration: 6000 });
+      } else {
+        toast.show({ message: successMessage, tone: 'success' });
+      }
+      queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.whatsNext] });
+      return result;
+    },
+    [invalidateModules, queryClient, toast, undo],
+  );
+}
