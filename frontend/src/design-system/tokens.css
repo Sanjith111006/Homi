@@ -1,0 +1,141 @@
+/* HOMI design tokens — DESIGN.md §3–5, §11.2. The only place raw values live.
+ * Dark mode (DD1) is not in the MVP; every component reads these variables so a
+ * dark theme can be added later by redefining them. */
+:root {
+  /* 3.1 Neutrals */
+  --color-bg-canvas: #faf7f2;
+  --color-bg-surface: #ffffff;
+  --color-bg-sunken: #f2ede5;
+  --color-border-subtle: #e6dfd4;
+  --color-border-strong: #8c8478;
+  --color-text-primary: #1f1b16;
+  --color-text-secondary: #5c554c;
+  --color-text-muted: #6f665b;
+  --color-text-inverse: #ffffff;
+  --color-overlay: rgb(31 27 22 / 0.4);
+
+  /* 3.2 Brand ("Curry leaf") */
+  --color-primary: #2e6a4f;
+  --color-primary-hover: #245840;
+  --color-primary-soft: #e6f0ea;
+
+  /* 3.3 Status */
+  --color-success: #2e6a4f;
+  --color-success-soft: #e6f0ea;
+  --color-attention: #8a5a00; /* text */
+  --color-attention-fill: #e0a526; /* fills and icons only, never text */
+  --color-attention-soft: #fbf0d9;
+  --color-danger: #b3261e;
+  --color-danger-hover: #93201a;
+  --color-danger-soft: #fbe9e7;
+  --color-info: #3b5ba9;
+  --color-info-soft: #e9eef8;
+
+  /* 3.5 Member colours */
+  --member-1: #2e6a4f;
+  --member-2: #3b5ba9;
+  --member-3: #9a3f6b;
+  --member-4: #7a5200;
+  --member-5: #1f6f78;
+  --member-6: #6b4fa0;
+  --member-7: #a13d2d;
+  --member-8: #4e5b31;
+  --member-9: #5c554c;
+  --member-10: #2f4858;
+
+  /* 4 Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'DM Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --type-display-size: 32px;
+  --type-display-line: 40px;
+  --type-h1-size: 26px;
+  --type-h1-line: 32px;
+  --type-h2-size: 20px;
+  --type-h2-line: 28px;
+  --type-h3-size: 17px;
+  --type-h3-line: 24px;
+  --type-body-size: 16px;
+  --type-body-line: 24px;
+  --type-small-size: 14px;
+  --type-small-line: 20px;
+  --type-caption-size: 12px;
+  --type-caption-line: 16px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* 5.1 Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* 5.2 Layout */
+  --page-margin: 16px;
+  --sidebar-width: 240px;
+  --tabbar-height: 64px;
+  --header-height: 56px;
+  --content-list: 720px;
+  --content-grid: 1120px;
+  --content-reading: 680px;
+  --sheet-width: 560px;
+  --dialog-width: 400px;
+  --touch-target: 44px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* 5.3 Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* 5.4 Elevation */
+  --elevation-2: 0 4px 12px rgb(31 27 22 / 0.12);
+  --elevation-3: 0 12px 32px rgb(31 27 22 / 0.18);
+
+  /* 11.2 Motion */
+  --motion-instant: 100ms ease-out;
+  --motion-quick: 150ms ease-out;
+  --motion-standard: 200ms ease-out;
+  --motion-standard-exit: 200ms ease-in;
+  --motion-sheet: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-instant: 100ms;
+  --duration-quick: 150ms;
+  --duration-standard: 200ms;
+  --duration-sheet: 280ms;
+
+  /* Z layers */
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-fab: 30;
+  --z-overlay: 40;
+  --z-toast: 50;
+}
+
+@media (max-width: 599px) {
+  :root {
+    --type-display-size: 28px;
+    --type-display-line: 36px;
+    --type-h1-size: 24px;
+    --type-h1-line: 32px;
+  }
+}
+
+@media (min-width: 600px) {
+  :root {
+    --page-margin: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-margin: 32px;
+  }
+}

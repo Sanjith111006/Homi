@@ -1,0 +1,41 @@
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.track {
+  flex: 1 1 auto;
+  height: 6px;
+  min-width: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-sunken);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--motion-standard);
+}
+.high {
+  background: var(--color-primary);
+}
+.mid {
+  background: var(--color-attention-fill);
+}
+.low {
+  background: var(--color-border-strong);
+}
+.label {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.missing {
+  color: var(--color-danger);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+}

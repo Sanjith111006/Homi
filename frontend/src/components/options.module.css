@@ -1,0 +1,42 @@
+/* Large tappable option rows used by quick sheets (reschedule, templates). */
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font: inherit;
+  text-align: start;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: border-color var(--motion-instant);
+}
+.option:hover {
+  border-color: var(--color-border-strong);
+}
+.option:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.optionMeta {
+  color: var(--color-text-secondary);
+  font-size: var(--type-small-size);
+}
+.metaIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

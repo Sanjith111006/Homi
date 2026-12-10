@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import { Plus, Shirt } from 'lucide-react';
+import type { ClothingCategory, ClothingColour, ClothingItem, Occasion } from '@/api/contract';
+import { Button, ChipRow, EmptyState, ErrorState, Fab, FilterChip, FilteredEmpty, LoadingState, SkeletonCards } from '@/design-system';
+import { page } from '@/app/layout/page';
+import { useToday } from '@/app/hooks/useToday';
+import { errorMessage } from '@/lib/errors/messages';
+import { daysBetween } from '@/lib/format/dates';
+import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS } from '@/lib/format/labels';
+import { useSessionState } from '@/lib/hooks/useSessionState';
+import { useClothes } from '../api/queries';
+import { ClothingFormSheet } from '../components/ClothingFormSheet';
+import { ClothingPhoto } from '../components/ClothingPhoto';
+import { WardrobeHeader } from '../components/WardrobeHeader';
+import styles from '../components/wardrobe.module.css';
+
+interface Filters {
+  categories: ClothingCategory[];
+  colours: ClothingColour[];
+  occasions: Occasion[];
+}
+const NONE: Filters = { categories: [], colours: [], occasions: [] };
+
+function wornLabel(item: ClothingItem, today: string) {
+  if (!item.lastWornOn) return 'Not worn yet';
+  const d = daysBetween(item.lastWornOn, today);
+  return d <= 0 ? 'Worn today' : d === 1 ? 'Worn yesterday' : `Worn ${d} days ago`;
+}
+
+/** S24 Wardrobe items (DESIGN §15.6). Each member sees only their own clothes. */
+export function WardrobePage() {
+  const today = useToday();
+  const [filters, setFilters] = useSessionState<Filters>('wardrobe.filters', NONE);
+  const [sheet, setSheet] = useState<{ open: boolean; item: ClothingItem | null }>({ open: false, item: null });
+  const all = useClothes({});
+  const any = filters.categories.length + filters.colours.length + filters.occasions.length > 0;
+  const filtered = useClothes({ category: filters.categories, colour: filters.colours, occasion: filters.occasions });
+  const query = any ? filtered : all;
+  const items = query.data?.items ?? [];
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const coloursPresent = Array.from(new Set((all.data?.items ?? []).map((i) => i.colour)));
+  const empty = all.isSuccess && all.data.totalItems === 0;
+  const openNew = () => setSheet({ open: true, item: null });
+
+  return (
+    <div className={page.grid}>
+      <WardrobeHeader
+        documentTitle="Wardrobe"
+        primaryAction={
+          <Button variant="primary" icon={Plus} onClick={openNew}>
+            Add clothing
+          </Button>
+        }
+      />
+      {!empty ? (
+        <div className={styles.filters}>
+          <ChipRow label="Filter clothes" showClear={any} onClear={() => setFilters(NONE)}>
+            {(Object.keys(CLOTHING_CATEGORY_LABELS) as ClothingCategory[]).map((c) => (
+              <FilterChip key={c} label={CLOTHING_CATEGORY_LABELS[c]} selected={filters.categories.includes(c)} onToggle={() => setFilters((f) => ({ ...f, categories: toggle(f.categories, c) }))} />
+            ))}
+            {(Object.keys(OCCASION_LABELS) as Occasion[]).map((o) => (
+              <FilterChip key={o} label={OCCASION_LABELS[o]} selected={filters.occasions.includes(o)} onToggle={() => setFilters((f) => ({ ...f, occasions: toggle(f.occasions, o) }))} />
+            ))}
+            {coloursPresent.map((c) => (
+              <FilterChip key={c} label={COLOUR_LABELS[c]} selected={filters.colours.includes(c)} onToggle={() => setFilters((f) => ({ ...f, colours: toggle(f.colours, c) }))} />
+            ))}
+          </ChipRow>
+        </div>
+      ) : null}
+      {query.isPending ? (
+        <LoadingState>
+          <div style={{ marginTop: 'var(--space-4)' }}>
+            <SkeletonCards count={8} imageRatio="1 / 1" />
+          </div>
+        </LoadingState>
+      ) : query.error ? (
+        <ErrorState title="Couldn't load your wardrobe" reason={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+      ) : empty ? (
+        <EmptyState
+          icon={Shirt}
+          title="Your wardrobe is empty. Add your first clothing item."
+          description="Tag what you own and HOMI suggests outfits for the day."
+          action={
+            <Button variant="primary" icon={Plus} onClick={openNew}>
+              Upload item
+            </Button>
+          }
+        />
+      ) : items.length === 0 ? (
+        <FilteredEmpty title="No clothes match these filters." onClear={() => setFilters(NONE)} />
+      ) : (
+        <ul className={styles.grid} aria-label="Clothes">
+          {items.map((i) => (
+            <li key={i.id} className={styles.tile}>
+              <button type="button" className={styles.tileButton} onClick={() => setSheet({ open: true, item: i })} aria-label={`Edit ${i.name ?? `${COLOUR_LABELS[i.colour]} ${CLOTHING_CATEGORY_LABELS[i.category]}`.toLowerCase()}`}>
+                <ClothingPhoto item={i} />
+                <span className={styles.tileText}>
+                  <span className="t-small t-strong">{i.name ?? `${COLOUR_LABELS[i.colour]} ${CLOTHING_CATEGORY_LABELS[i.category].toLowerCase()}`}</span>
+                  <span className="t-caption t-secondary">{wornLabel(i, today)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Fab label="Add clothing" onClick={openNew} />
+      <ClothingFormSheet open={sheet.open} item={sheet.item} onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} />
+    </div>
+  );
+}

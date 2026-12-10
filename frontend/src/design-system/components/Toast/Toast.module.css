@@ -1,0 +1,124 @@
+.region {
+  position: fixed;
+  z-index: var(--z-toast);
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--tabbar-height) + var(--safe-bottom) + var(--space-4));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .region {
+    left: calc(var(--sidebar-width) + var(--page-margin));
+    right: auto;
+    bottom: var(--space-6);
+    justify-content: flex-start;
+  }
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: min(480px, 100%);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-2);
+  animation: in var(--motion-standard);
+}
+.leaving {
+  animation: out var(--motion-standard-exit) forwards;
+}
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.error .icon {
+  color: #f2b8b5; /* danger tint on ink, 8.6:1 */
+}
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 0;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+}
+.line svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.title {
+  font-weight: var(--weight-medium);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: -6px;
+  margin-bottom: -6px;
+}
+.action {
+  height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #b8dcc8; /* primary tint on ink, 9.9:1 */
+  font-weight: var(--weight-semibold);
+  font-size: var(--type-small-size);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.action:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.close {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.close:hover {
+  background: rgb(255 255 255 / 0.08);
+  opacity: 1;
+}
+.action:focus-visible,
+.close:focus-visible {
+  outline-color: #b8dcc8;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

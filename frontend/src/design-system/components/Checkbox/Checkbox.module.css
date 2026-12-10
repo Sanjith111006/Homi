@@ -1,0 +1,97 @@
+.target {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: -10px;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.box {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-inverse);
+  transition:
+    background-color var(--motion-quick),
+    border-color var(--motion-quick);
+}
+.input:focus-visible + .box {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.input:checked + .box {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset var(--motion-quick);
+}
+.input:checked + .box .check {
+  stroke-dashoffset: 0;
+}
+.input:disabled {
+  cursor: not-allowed;
+}
+.input:disabled + .box {
+  opacity: 0.4;
+}
+.locked {
+  background: var(--color-bg-sunken);
+  border-color: var(--color-bg-sunken);
+  color: var(--color-text-muted);
+}
+.lockTrigger:focus-visible {
+  outline: none;
+}
+.lockTrigger:focus-visible .box {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.shake {
+  animation: shake 200ms ease-in-out;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+}
+.hint {
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-2);
+  z-index: var(--z-toast);
+  max-width: 260px;
+}

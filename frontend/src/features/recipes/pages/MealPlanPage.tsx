@@ -1,0 +1,109 @@
+import { useMemo, useRef, useState } from 'react';
+import { CalendarRange, ChefHat, CookingPot, X } from 'lucide-react';
+import type { MealPlan } from '@/api/contract';
+import { Badge, EmptyState, ErrorState, LinkButton, ListContainer, ListRow, LoadingState, OverflowMenu, SectionHeading, SkeletonRows, useToast } from '@/design-system';
+import { page } from '@/app/layout/page';
+import { useToday } from '@/app/hooks/useToday';
+import { KitchenHeader } from '@/features/kitchen';
+import { useActionResult } from '@/lib/actions/useActionResult';
+import { errorMessage } from '@/lib/errors/messages';
+import { addDays, formatFullDate, formatRelativeDate } from '@/lib/format/dates';
+import { formatTime } from '@/lib/format/time';
+import { newId } from '@/lib/ids';
+import { useCancelMeal, useMealPlans } from '../api/queries';
+import { CookedConfirmationSheet } from '../components/CookedConfirmationSheet';
+import styles from '../components/recipes.module.css';
+
+const STATUS = {
+  PLANNED: { tone: 'info', label: 'Planned' },
+  COOKED: { tone: 'success', label: 'Cooked' },
+  CANCELLED: { tone: 'neutral', label: 'Cancelled' },
+} as const;
+
+/** S20 Meal plan: the next 7 days (DESIGN §15.5, FR-COOK-09). */
+export function MealPlanPage() {
+  const today = useToday();
+  const to = addDays(today, 6);
+  const meals = useMealPlans(today, to);
+  const cancel = useCancelMeal();
+  const showResult = useActionResult();
+  const toast = useToast();
+  const [cooking, setCooking] = useState<string | null>(null);
+  const cancelKeys = useRef(new Map<string, string>());
+
+  const days = useMemo(() => {
+    const list = (meals.data ?? []).filter((m) => m.status !== 'CANCELLED');
+    return Array.from({ length: 7 }, (_, i) => addDays(today, i))
+      .map((d) => ({ date: d, meals: list.filter((m) => m.plannedDate === d) }))
+      .filter((d) => d.meals.length > 0);
+  }, [meals.data, today]);
+
+  const cancelMeal = (m: MealPlan) => {
+    const key = cancelKeys.current.get(m.id) ?? newId();
+    cancelKeys.current.set(m.id, key);
+    cancel.mutate(
+      { id: m.id, key },
+      {
+        onSuccess: (r) => showResult(r, `Cancelled ${m.recipeName.toLowerCase()}`),
+        onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
+      },
+    );
+  };
+
+  return (
+    <div className={page.list}>
+      <KitchenHeader documentTitle="Meal plan" />
+      {meals.isPending ? (
+        <LoadingState>
+          <SkeletonRows count={5} />
+        </LoadingState>
+      ) : meals.error ? (
+        <ErrorState title="Couldn't load the meal plan" reason={errorMessage(meals.error)} onRetry={() => void meals.refetch()} />
+      ) : days.length === 0 ? (
+        <EmptyState
+          icon={CalendarRange}
+          title="No meals planned this week."
+          description="Pick a recipe and tap Cook this. HOMI adds what's missing to your shopping list."
+          action={
+            <LinkButton variant="primary" to="/kitchen/recipes" icon={ChefHat}>
+              Find a recipe
+            </LinkButton>
+          }
+        />
+      ) : (
+        days.map((d, i) => (
+          <section key={d.date} aria-labelledby={`day-${d.date}`} style={{ marginTop: 'var(--space-6)' }}>
+            <SectionHeading id={`day-${d.date}`} title={d.date === today || d.date === addDays(today, 1) ? `${formatRelativeDate(d.date, today)} · ${formatFullDate(d.date)}` : formatFullDate(d.date)} first={i === 0} />
+            <ListContainer>
+              {d.meals.map((m) => (
+                <ListRow
+                  key={m.id}
+                  className={styles.mealRow}
+                  leading={<CookingPot size={20} strokeWidth={1.75} aria-hidden className="t-secondary" />}
+                  title={m.recipeName}
+                  to={m.recipeId ? `/kitchen/recipes/${m.recipeId}` : undefined}
+                  meta={[formatTime(m.plannedTime) || 'Anytime', `${m.servings} ${m.servings === 1 ? 'serving' : 'servings'}`]}
+                  trailing={
+                    <>
+                      <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>
+                      {m.status === 'PLANNED' ? (
+                        <OverflowMenu
+                          label={`Options for ${m.recipeName}`}
+                          items={[
+                            { label: 'Mark as cooked', icon: CookingPot, onSelect: () => setCooking(m.id) },
+                            { label: 'Cancel meal', icon: X, danger: true, onSelect: () => cancelMeal(m) },
+                          ]}
+                        />
+                      ) : null}
+                    </>
+                  }
+                />
+              ))}
+            </ListContainer>
+          </section>
+        ))
+      )}
+      <CookedConfirmationSheet mealPlanId={cooking} onClose={() => setCooking(null)} />
+    </div>
+  );
+}
