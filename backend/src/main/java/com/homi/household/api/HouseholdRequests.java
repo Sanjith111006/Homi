@@ -78,4 +78,8 @@ final class HouseholdRequests {
 
     record InviteCodeResponse(String inviteCode) {
     }
+
+    /** 0–50 ingredient IDs; uniqueness and visibility are checked by the service. */
+    record ReplaceStaplesRequest(@NotNull List<UUID> ingredientIds) {
+    }
 }

@@ -9,9 +9,11 @@ import com.homi.household.domain.Household;
 import com.homi.household.domain.HouseholdMember;
 import com.homi.household.persistence.HouseholdMemberRepository;
 import com.homi.household.persistence.HouseholdRepository;
+import com.homi.household.persistence.PantryStapleStore;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -28,12 +30,14 @@ class HouseholdDirectoryService implements HouseholdDirectory, MembershipLookup,
     private final HouseholdRepository households;
     private final HouseholdMemberRepository members;
     private final UserDirectory userDirectory;
+    private final PantryStapleStore staples;
 
     HouseholdDirectoryService(HouseholdRepository households, HouseholdMemberRepository members,
-                              UserDirectory userDirectory) {
+                              UserDirectory userDirectory, PantryStapleStore staples) {
         this.households = households;
         this.members = members;
         this.userDirectory = userDirectory;
+        this.staples = staples;
     }
 
     @Override
@@ -58,6 +62,11 @@ class HouseholdDirectoryService implements HouseholdDirectory, MembershipLookup,
     @Override
     public boolean isMember(UUID householdId, UUID userId) {
         return members.existsByHouseholdIdAndUserId(householdId, userId);
+    }
+
+    @Override
+    public Set<UUID> stapleIngredientIds(UUID householdId) {
+        return staples.findIngredientIds(householdId);
     }
 
     @Override

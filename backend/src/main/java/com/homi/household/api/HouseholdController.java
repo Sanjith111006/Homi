@@ -5,11 +5,15 @@ import com.homi.household.api.HouseholdRequests.CreateHouseholdRequest;
 import com.homi.household.api.HouseholdRequests.DeleteHouseholdRequest;
 import com.homi.household.api.HouseholdRequests.InviteCodeResponse;
 import com.homi.household.api.HouseholdRequests.JoinHouseholdRequest;
+import com.homi.household.api.HouseholdRequests.ReplaceStaplesRequest;
 import com.homi.household.api.HouseholdRequests.TransferOwnershipRequest;
 import com.homi.household.api.HouseholdRequests.UpdateHouseholdRequest;
 import com.homi.household.application.HouseholdService;
+import com.homi.household.application.PantryStapleService;
 import com.homi.household.application.UpdateHouseholdCommand;
+import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,22 +21,21 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * API.md §8.3 Household. Pantry staples ({@code /household/pantry-staples}) are pending an
- * ingredient lookup from the pantry module; rule toggles ({@code /household/rules}) belong to the
- * intelligence module.
- */
+/** API.md §8.3 Household. Rule toggles ({@code /household/rules}) belong to the intelligence module. */
 @RestController
 class HouseholdController {
 
     private final HouseholdService householdService;
+    private final PantryStapleService stapleService;
 
-    HouseholdController(HouseholdService householdService) {
+    HouseholdController(HouseholdService householdService, PantryStapleService stapleService) {
         this.householdService = householdService;
+        this.stapleService = stapleService;
     }
 
     @PostMapping("/api/v1/households")
@@ -85,5 +88,18 @@ class HouseholdController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(HouseholdContext context, @Valid @RequestBody DeleteHouseholdRequest request) {
         householdService.delete(context, request.confirmName());
+    }
+
+    /** FR-COOK-04: any member may read the staples. */
+    @GetMapping("/api/v1/household/pantry-staples")
+    List<IngredientRef> pantryStaples(HouseholdContext context) {
+        return stapleService.list(context);
+    }
+
+    /** Owner only: replaces the whole list. */
+    @PutMapping("/api/v1/household/pantry-staples")
+    List<IngredientRef> replacePantryStaples(HouseholdContext context,
+                                             @Valid @RequestBody ReplaceStaplesRequest request) {
+        return stapleService.replace(context, request.ingredientIds());
     }
 }
