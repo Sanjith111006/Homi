@@ -719,6 +719,8 @@ Rules:
 
 Actions that trigger cross-module changes accept an `Idempotency-Key` header (a client-generated UUID): "Cook this", cooked confirmation, Done shopping and Undo. The server stores the key with the result for 24 hours; a repeated request with the same key returns the original result instead of repeating the action. This protects against double taps and network retries.
 
+**Implementation:** controllers of IK endpoints wrap their one service call in `common.web.IdempotentRequests.execute(context, request, action)`. It claims the key in its own transaction (so a concurrent retry gets `409 REQUEST_IN_PROGRESS`), then runs the action and stores its response in **one** transaction, so an action never commits without its stored result. A failed action rolls back completely and releases the key. Rows are deleted after 24 hours by the daily cleanup job (Section 4.5).
+
 ### 10.4 Error response format
 
 All errors use **RFC 9457 Problem Details** (supported natively by Spring), with two extra fields:

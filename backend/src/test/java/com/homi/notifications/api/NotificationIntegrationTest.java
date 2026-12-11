@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.homi.notifications.application.NewNotification;
-import com.homi.notifications.application.NotificationCleanupJob;
+import com.homi.common.jobs.DailyCleanupJob;
 import com.homi.notifications.application.NotificationService;
 import com.homi.notifications.application.NotificationType;
 import com.homi.notifications.application.ReminderDispatcherJob;
@@ -40,7 +40,7 @@ class NotificationIntegrationTest extends IntegrationTest {
     private ReminderDispatcherJob dispatcher;
 
     @Autowired
-    private NotificationCleanupJob cleanupJob;
+    private DailyCleanupJob cleanupJob;
 
     @Autowired
     private NotificationService notifications;

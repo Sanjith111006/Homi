@@ -120,6 +120,12 @@ Endpoints marked **IK** require an `Idempotency-Key` header: a client-generated 
 | Same key on a different endpoint | `422 IDEMPOTENCY_KEY_REUSED` |
 | Same key while the first request is still running | `409 REQUEST_IN_PROGRESS` |
 | Missing header on an IK endpoint | `400 IDEMPOTENCY_KEY_REQUIRED` |
+| Key that is not a UUID | `400 VALIDATION_FAILED` (field `Idempotency-Key`) |
+| First request failed (4xx/5xx) | Nothing was changed and nothing is stored: a retry with the same key runs the action again. Only successful (2xx) responses are stored and replayed |
+| First request died without finishing (e.g. a restart) | After 60 seconds the key can be taken over by a retry instead of returning `409 REQUEST_IN_PROGRESS` |
+| Key older than 24 hours | Treated as new |
+
+An "endpoint" is the method plus the path **template** (DATABASE.md §4.12), e.g. `POST /recipes/{id}/cook`. Keys are per user: two users may send the same key.
 
 ### 2.6 Optimistic locking
 

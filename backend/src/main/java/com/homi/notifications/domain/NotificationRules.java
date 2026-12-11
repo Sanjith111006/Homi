@@ -7,10 +7,6 @@ public final class NotificationRules {
 
     public static final int MAX_TITLE_LENGTH = 100;
     public static final int MAX_BODY_LENGTH = 300;
-    /** FR-NOT-02: notifications are kept for 30 days. */
-    public static final int RETENTION_DAYS = 30;
-    /** DATABASE.md §12: push subscriptions unused for 90 days are deleted. */
-    public static final int SUBSCRIPTION_RETENTION_DAYS = 90;
 
     private NotificationRules() {
     }

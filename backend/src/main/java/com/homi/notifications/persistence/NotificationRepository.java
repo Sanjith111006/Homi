@@ -45,8 +45,4 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     @Modifying
     @Query("delete from Notification n where n.householdId = :householdId and n.userId = :userId")
     int deleteByHouseholdIdAndUserId(@Param("householdId") UUID householdId, @Param("userId") UUID userId);
-
-    @Modifying
-    @Query("delete from Notification n where n.createdAt < :before")
-    int deleteCreatedBefore(@Param("before") Instant before);
 }
