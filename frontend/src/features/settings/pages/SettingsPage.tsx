@@ -320,17 +320,18 @@ function StaplesSection() {
         <InlineError message="Couldn't load staples." onRetry={() => void staples.refetch()} />
       ) : (
         <>
-          <div className={styles.chips} aria-label="Staples" role="list">
-            {staples.data.length ? (
-              staples.data.map((s) => (
+          {/* An empty list role is invalid (ARIA required children), so the empty text replaces the list. */}
+          {staples.data.length ? (
+            <div className={styles.chips} aria-label="Staples" role="list">
+              {staples.data.map((s) => (
                 <span role="listitem" key={s.id}>
                   <InputChip label={s.name} onRemove={() => save(ids.filter((id) => id !== s.id))} />
                 </span>
-              ))
-            ) : (
-              <span className="t-small t-secondary">No staples yet.</span>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p className="t-small t-secondary">No staples yet.</p>
+          )}
           <IngredientPicker
             key={pickerKey}
             label="Add a staple"

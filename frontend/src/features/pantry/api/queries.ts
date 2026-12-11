@@ -51,10 +51,15 @@ export function useCreateIngredient() {
   });
 }
 
+/**
+ * After any pantry change. Shopping is included because rule R1 adds low-stock items to the list, and the API does
+ * not always report that as a linked change.
+ */
 function useInvalidatePantry() {
   const qc = useQueryClient();
   return () => {
     void qc.invalidateQueries({ queryKey: pantryKeys.all });
+    void qc.invalidateQueries({ queryKey: [QUERY_ROOTS.shopping] });
     void qc.invalidateQueries({ queryKey: [QUERY_ROOTS.recipes] });
     void qc.invalidateQueries({ queryKey: [QUERY_ROOTS.whatsNext] });
     void qc.invalidateQueries({ queryKey: [QUERY_ROOTS.briefing] });

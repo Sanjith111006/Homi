@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Archive, CalendarCheck, ChefHat, Shirt, ShoppingBasket, type LucideIcon } from 'lucide-react';
+import { Archive, CalendarCheck, ChefHat, Link2, Shirt, ShoppingBasket, type LucideIcon } from 'lucide-react';
 import type { ActionResult, ChangeModule } from '@/api/contract';
 import { useToast } from '@/design-system';
 import { api } from '../apiClient';
@@ -15,6 +15,11 @@ const MODULE_ICONS: Record<ChangeModule, LucideIcon> = {
   SHOPPING: ShoppingBasket,
   WARDROBE: Shirt,
 };
+
+/** A module the UI does not know yet (the spec types `module` as a string) still gets an icon. */
+function moduleIcon(module: string): LucideIcon {
+  return module in MODULE_ICONS ? MODULE_ICONS[module as ChangeModule] : Link2;
+}
 
 /**
  * Shows the outcome of an ActionResult (API.md §7.2):
@@ -56,7 +61,7 @@ export function useActionResult() {
         invalidateModules(modules);
         toast.show({
           message: successMessage,
-          lines: linked.changes.map((c) => ({ icon: MODULE_ICONS[c.module], text: c.summary })),
+          lines: linked.changes.map((c) => ({ icon: moduleIcon(c.module), text: c.summary })),
           action: options.undoable === false ? undefined : { label: 'Undo', isUndo: true, onAction: () => void undo(linked.actionBatchId, modules) },
         });
       } else if (result.warnings.length > 0) {

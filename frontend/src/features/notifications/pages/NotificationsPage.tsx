@@ -47,7 +47,8 @@ export function NotificationsPage() {
 
   const open = (n: AppNotification) => {
     if (!n.read) markRead.mutate(n.id);
-    navigate(n.targetPath);
+    // A notification may have nowhere to go (API.md §7.7: targetPath is nullable); then reading it is enough.
+    if (n.targetPath) navigate(n.targetPath);
   };
 
   return (
@@ -92,7 +93,7 @@ export function NotificationsPage() {
                           {!n.read ? <span className="visually-hidden">Unread: </span> : null}
                           {n.title}
                         </span>
-                        <span className={styles.body}>{n.body}</span>
+                        {n.body ? <span className={styles.body}>{n.body}</span> : null}
                       </span>
                       <span className={styles.time}>{formatRelativeInstant(n.createdAt, new Date(), tz)}</span>
                     </button>

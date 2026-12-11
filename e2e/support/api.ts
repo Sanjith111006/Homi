@@ -57,7 +57,7 @@ export class Api {
     };
   }
 
-  private async send<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, data?: unknown): Promise<T> {
+  private async send<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, data?: unknown): Promise<T> {
     let res = await this.request.fetch(`/api/v1${path}`, { method, data, headers: this.headers(method !== 'GET') });
     // Sign-up and login are rate limited per client (API.md §12). Parallel tests can hit it, so wait as told.
     for (let attempt = 0; res.status() === 429 && attempt < 4; attempt++) {
@@ -82,6 +82,40 @@ export class Api {
 
   async joinHousehold(inviteCode: string): Promise<void> {
     await this.send('POST', '/households/join', { inviteCode });
+  }
+
+  get<T>(path: string): Promise<T> {
+    return this.send<T>('GET', path);
+  }
+
+  post<T>(path: string, data?: unknown): Promise<T> {
+    return this.send<T>('POST', path, data);
+  }
+
+  put<T>(path: string, data?: unknown): Promise<T> {
+    return this.send<T>('PUT', path, data);
+  }
+
+  /** A catalogue ingredient by name (DATABASE.md seed), for pantry, shopping and recipe data. */
+  async ingredient(name: string): Promise<{ id: string; name: string; canonicalUnit: string }> {
+    const found = await this.get<{ id: string; name: string; canonicalUnit: string }[]>(`/ingredients?q=${encodeURIComponent(name)}`);
+    const match = found.find((i) => i.name.toLowerCase() === name.toLowerCase()) ?? found[0];
+    expect(match, `ingredient "${name}" in the catalogue`).toBeTruthy();
+    return match!;
+  }
+
+  /** Adds stock to the pantry; expiry in days from today, or none. */
+  async addPantryStock(name: string, amount: number, expiresInDays?: number): Promise<{ id: string }> {
+    const ing = await this.ingredient(name);
+    return this.post('/pantry-items', {
+      ingredientId: ing.id,
+      quantity: { amount, unit: ing.canonicalUnit },
+      ...(expiresInDays === undefined ? {} : { expiryDate: isoDate(expiresInDays) }),
+    });
+  }
+
+  async addClothing(item: { name: string; category: string; colour: string; occasions: string[]; seasons?: string[] }): Promise<{ id: string }> {
+    return this.post('/wardrobe/items', { seasons: ['ALL'], ...item });
   }
 
   async createTask(task: { title: string; dueDate?: string | null; dueTime?: string | null; priority?: 'LOW' | 'MEDIUM' | 'HIGH' }): Promise<{ id: string }> {

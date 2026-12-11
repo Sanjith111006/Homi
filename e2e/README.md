@@ -39,7 +39,7 @@ cd ../e2e && npm run test:screens
 | `pages/` | One object per screen. Locators use roles and accessible names only, so a broken locator usually means a lost label. |
 | `support/api.ts` | Test-data builders through the real API. Tests create their own users and households; they never use the demo seed. |
 | `support/fixtures.ts` | `expectAccessible(page, screen)`: fails on any serious or critical axe issue. |
-| `journeys/` | One spec per journey. `pending.spec.ts` lists journeys whose backend is not built yet (`test.fixme`). |
+| `journeys/` | One spec per journey, plus `live-screens.spec.ts` (every screen against the real API with real data, failing on any 4xx/5xx, console error or crash) and `undo-linked-changes.spec.ts`. |
 | `screens/` | The mock-mode screen sweep (`playwright.screens.config.ts`). |
 
 ## Status
@@ -47,13 +47,14 @@ cd ../e2e && npm run test:screens
 | Journey | State |
 |---|---|
 | J1 Onboarding | Create, join with code, wrong code |
-| J2 What can I cook tonight? | Pending: recipes, pantry, shopping (Person 3) |
-| J3 Grocery restock | Pending: shopping, pantry (Person 3) |
-| J4 Laundry | Covered except the "Dry reminder in 60 min" suggestion (API does not send `NEXT_STEP_REMINDER` yet) |
+| J2 What can I cook tonight? | Covered: plan, missing item on the list, cooking task, "Update pantry?" deduction |
+| J3 Grocery restock | Covered: tick, Done shopping, restock into the pantry |
+| J4 Laundry | Covered, including the "Dry in 60 min" reminder suggestion (R7) |
 | J5 Household chores | Covered except the reminder push and end-of-day overdue (need a controllable clock) |
-| J6 Morning routine | Pending: briefing, What's Next (Person 4) |
-| J7 Getting dressed | Pending: wardrobe, outfits (Person 4) |
+| J6 Morning routine | Covered: What's Next and the briefing card. The 7:30 AM push is a backend scheduler test |
+| J7 Getting dressed | Covered: photo upload, suggestions for an occasion, Wear today, "Iron outfit" offer (R10) |
 | J8 Missed task recovery | Covered with "Tomorrow"; "Later today" depends on the time of day |
+| Undo (FR-INT-05) | `test.fixme`: kitchen endpoints return `linkedChanges: null`, so there is no Undo to press yet |
 
 ## Notes
 
