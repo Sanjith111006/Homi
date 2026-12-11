@@ -9,8 +9,6 @@ import com.homi.common.error.ErrorCode;
 import com.homi.common.error.HomiException;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.domain.Ingredient;
-import com.homi.pantry.domain.IngredientCategory;
-import com.homi.pantry.domain.Unit;
 import com.homi.pantry.persistence.IngredientRepository;
 
 import org.springframework.stereotype.Service;
@@ -30,15 +28,26 @@ public class IngredientService {
         this.ingredients = ingredients;
     }
 
+    /** {@code Ingredient} (API.md §7.5). */
+    public record IngredientView(UUID id, String name, List<String> aliases, IngredientCategory category,
+            Unit canonicalUnit, BigDecimal defaultThreshold, boolean isCustom) {
+
+        static IngredientView of(Ingredient ingredient) {
+            return new IngredientView(ingredient.getId(), ingredient.getName(), ingredient.getAliases() == null ? List.of() : List.copyOf(ingredient.getAliases()),
+                    ingredient.getCategory(), ingredient.getCanonicalUnit(), ingredient.getDefaultThreshold(),
+                    !ingredient.isSystem());
+        }
+    }
+
     /** Autocomplete over names and aliases, prefix matches; system and the household's own. */
     @Transactional(readOnly = true)
-    public List<IngredientRef> search(UUID householdId, String q, int limit) {
+    public List<IngredientView> search(UUID householdId, String q, int limit) {
         String prefix = Objects.requireNonNull(q).strip();
         if (prefix.isEmpty() || prefix.length() > MAX_NAME_LENGTH || limit < 1 || limit > MAX_LIMIT) {
             throw new HomiException(ErrorCode.VALIDATION_FAILED, "q must be 1–60 characters and limit 1–10");
         }
         return ingredients.searchVisible(householdId, escapeLike(prefix), limit).stream()
-                .map(DefaultPantryQueryService::toRef)
+                .map(IngredientView::of)
                 .toList();
     }
 
@@ -48,7 +57,7 @@ public class IngredientService {
      * @throws HomiException {@code DUPLICATE} with the existing ingredient in {@code current} when
      *         a system or own ingredient already has this name
      */
-    public IngredientRef createCustom(UUID householdId, String name, IngredientCategory category, Unit canonicalUnit,
+    public IngredientView createCustom(UUID householdId, String name, IngredientCategory category, Unit canonicalUnit,
             BigDecimal defaultThreshold) {
         String stripped = Objects.requireNonNull(name).strip();
         if (stripped.isEmpty() || stripped.length() > MAX_NAME_LENGTH) {
@@ -60,14 +69,14 @@ public class IngredientService {
         List<Ingredient> existing = ingredients.findVisibleByName(householdId, stripped);
         if (!existing.isEmpty()) {
             throw new HomiException(ErrorCode.DUPLICATE, "An ingredient with this name already exists",
-                    DefaultPantryQueryService.toRef(existing.getFirst()));
+                    IngredientView.of(existing.getFirst()));
         }
         Ingredient created = Ingredient.custom(householdId, stripped,
                 category == null ? IngredientCategory.OTHER : category, Objects.requireNonNull(canonicalUnit));
         if (defaultThreshold != null) {
             created.changeDefaultThreshold(defaultThreshold);
         }
-        return DefaultPantryQueryService.toRef(ingredients.save(created));
+        return IngredientView.of(ingredients.save(created));
     }
 
     /** Escapes LIKE wildcards so user input is matched literally (PostgreSQL's default escape is {@code \}). */

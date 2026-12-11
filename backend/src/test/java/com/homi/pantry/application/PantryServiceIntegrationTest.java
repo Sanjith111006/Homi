@@ -17,10 +17,8 @@ import com.homi.pantry.application.PantryCommandService.Deduction;
 import com.homi.pantry.application.PantryViews.ListQuery;
 import com.homi.pantry.application.PantryViews.PantryItemView;
 import com.homi.pantry.domain.BatchStatus;
-import com.homi.pantry.domain.IngredientCategory;
 import com.homi.pantry.domain.PantryChangeReason;
 import com.homi.pantry.domain.PantryItemStatus;
-import com.homi.pantry.domain.Unit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -211,9 +209,9 @@ class PantryServiceIntegrationTest extends PostgresIntegrationTest {
                 ingredients.createCustom(home.householdId(), "  RICE ", IngredientCategory.OTHER, Unit.G, null));
 
         assertThat(duplicate.code()).isEqualTo(ErrorCode.DUPLICATE);
-        assertThat(((PantryQueryService.IngredientRef) duplicate.current()).id()).isEqualTo(rice);
+        assertThat(((IngredientService.IngredientView) duplicate.current()).id()).isEqualTo(rice);
         assertThat(ingredients.search(home.householdId(), "%", 10)).isEmpty();
-        assertThat(ingredients.search(home.householdId(), "ric", 10)).extracting(PantryQueryService.IngredientRef::name)
+        assertThat(ingredients.search(home.householdId(), "ric", 10)).extracting(IngredientService.IngredientView::name)
                 .contains("Rice");
     }
 

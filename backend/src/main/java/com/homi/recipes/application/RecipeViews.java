@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 import com.homi.recipes.domain.AvailabilityState;
 import com.homi.recipes.domain.Cuisine;
 import com.homi.recipes.domain.Diet;
@@ -32,7 +32,12 @@ public final class RecipeViews {
 
     /** {@code Recipe} (API.md §7), with availability computed for {@code servings}. */
     public record RecipeDetail(RecipeCard card, String description, List<String> steps, int baseServings,
-            List<AvailabilityLine> availability, UUID createdByUserId, boolean canEdit, int version) {
+            List<RecipeLine> ingredients, List<AvailabilityLine> availability, UUID createdByUserId, boolean canEdit,
+            int version) {
+    }
+
+    /** {@code RecipeIngredient} (API.md §7.6) at the recipe's base servings. */
+    public record RecipeLine(IngredientRef ingredient, BigDecimal quantity, Unit unit, boolean isEssential) {
     }
 
     /** {@code IngredientAvailability} (API.md §7). {@code have} is null when not stocked or not convertible. */

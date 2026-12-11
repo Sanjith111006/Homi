@@ -13,7 +13,7 @@ import com.homi.common.error.ErrorCode;
 import com.homi.common.error.HomiException;
 import com.homi.database.PostgresIntegrationTest;
 import com.homi.database.TestHouseholds;
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 import com.homi.shopping.application.ShoppingCommandService.AddOutcome;
 import com.homi.shopping.application.ShoppingCommandService.AddRequest;
 import com.homi.shopping.application.ShoppingService.CompletedLine;

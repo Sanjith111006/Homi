@@ -1,11 +1,11 @@
 # HOMI — Database Design
 
 **Product:** HOMI — Smart Personal Household Assistant
-**Document status:** Draft v1.0, awaiting approval
-**Last updated:** 10 December 2026
+**Document status:** v1.1. DB1–DB3 and DB5–DB7 decided (ADRs 0001–0006); DB4 still open (decision owner: Person 4)
+**Last updated:** 11 December 2026
 **Depends on:** `PRD.md` v1.0 (product rules), `ARCHITECTURE.md` v1.0 (technical rules)
 
-> This document defines the complete MVP data model. The PRD and ARCHITECTURE.md win on product behaviour and architecture; this document is the source of truth for tables, columns, constraints, indexes and data lifecycle. Where this document refines or corrects ARCHITECTURE.md, the change is marked **[ARCH UPDATE]**. Decisions requiring approval are marked **[DB DECISION NEEDED: DBx]** and collected in [Section 14](#14-database-decisions-requiring-approval).
+> This document defines the complete MVP data model. The PRD and ARCHITECTURE.md win on product behaviour and architecture; this document is the source of truth for tables, columns, constraints, indexes and data lifecycle. Where this document refines or corrects ARCHITECTURE.md, the change is marked **[ARCH UPDATE]**. Open decisions are marked **[DB DECISION NEEDED: DBx]**; decisions accepted by an ADR in `docs/adr/` are marked **[DECIDED: DBx, ADR nnnn]**. Both are collected in [Section 14](#14-database-decisions-requiring-approval).
 >
 > Requirement IDs (FR-…, NFR-…, DR-…), journeys (J1–J8) and rules (R1–R11) refer to the PRD.
 
@@ -92,7 +92,7 @@
 - the data sets filtered are small (one user's wardrobe, about 500 recipes) and are filtered in application memory (ARCHITECTURE.md §8.4);
 - a join table per attribute would add 4–6 tables with no integrity benefit.
 
-Anything that refers to **another entity** (ingredients, members, outfits) always uses a proper foreign key or join table. **[DB DECISION NEEDED: DB5]**
+Anything that refers to **another entity** (ingredients, members, outfits) always uses a proper foreign key or join table. **[DECIDED: DB5, ADR 0004]**
 
 ### 2.5 Shared enumerations
 
@@ -239,7 +239,7 @@ Column notation: **PK** primary key · **FK** foreign key · **UQ** unique · **
 | `password_changed_at` | timestamptz | ✓ | `now()` | Audit only |
 | `created_at`, `updated_at` | timestamptz | ✓ | `now()` | — |
 
-Dietary preference and preferred cuisines are stored on `households`, not here. **[DB DECISION NEEDED: DB1]**
+Dietary preference and preferred cuisines are stored on `households`, not here. **[DECIDED: DB1, ADR 0001]**
 
 #### `refresh_tokens`
 
@@ -1001,7 +1001,7 @@ For every household-scoped or user-scoped table, repository methods **must** tak
 
 ### 9.1 MVP decision: application-level scoping, RLS not enabled
 
-PostgreSQL Row-Level Security (RLS) is **not enabled in the MVP**. **[DB DECISION NEEDED: DB2]**
+PostgreSQL Row-Level Security (RLS) is **not enabled in the MVP**. **[DECIDED: DB2, ADR 0002]**
 
 Reasons:
 
@@ -1082,11 +1082,11 @@ Least-privilege roles are used even without RLS.
 
 **[ARCH UPDATE]** ARCHITECTURE.md AD6 recommends number blocks per module (accounts V100–V199, household V200–V299…). This **does not work with Flyway's default ordering**: once `V201` (household) is applied, a new `V102` (accounts) is rejected as out of order, and allowing out-of-order migrations makes the schema history depend on deployment timing.
 
-Revised recommendation **[DB DECISION NEEDED: DB3]**:
+Decision **[DECIDED: DB3, ADR 0003]**:
 
 - Use a **single global sequence with timestamps**: `V2026_12_15_1030__pantry_add_storage_location.sql`.
-- Before merging a pull request with a migration, the author rebases on `main`; if a newer migration exists on `main`, they rename theirs with a new timestamp.
-- CI fails if a pull request adds a migration whose version is lower than the latest on `main`.
+- Before pushing a migration, the author pulls the latest `main` (the team works directly on `main`, AGENTS.md §13.2); if a newer migration exists there, they rename theirs with a new timestamp.
+- The `migrations` job in `.github/workflows/ci.yml` runs on every push to `main` and fails if a merged migration was edited, renamed or deleted, or if a new migration does not sort after the ones already on `main`.
 
 ### 11.3 Initial migration order
 
@@ -1146,9 +1146,9 @@ Implemented by the daily cleanup job (ARCHITECTURE.md §4.5), in batches of at m
 | `pantry_log` | Delete when older than 90 days | DR-06 |
 | `tasks` | Delete top-level `DONE` and `SKIPPED` tasks (with steps) whose `completed_at` or due date is older than 90 days, except the latest occurrence of a recurring series (needed to generate the next one) | DR-06 |
 | `chore_occurrences` | Delete when `due_date` older than 1 year | DR-06 |
-| `meal_plans` | Delete `COOKED` and `CANCELLED` plans older than 90 days | **[ASSUMPTION]** (not specified in PRD; matches tasks) |
-| `device_state_log` | Delete when older than 30 days | **[ASSUMPTION]** (not specified in PRD) |
-| `outfit_wears` | Delete when older than 90 days | **[ASSUMPTION]** (only `last_worn_on` is needed for suggestions) |
+| `meal_plans` | Delete `COOKED` and `CANCELLED` plans older than 90 days | ADR 0005 (not specified in PRD; matches tasks) |
+| `device_state_log` | Delete when older than 30 days | ADR 0005 (not specified in PRD) |
+| `outfit_wears` | Delete when older than 90 days | ADR 0005 (only `last_worn_on` is needed for suggestions) |
 | `refresh_tokens` | Delete when expired or revoked more than 7 days ago | Security hygiene |
 | `password_reset_tokens` | Delete when expired or used more than 1 day ago | Security hygiene |
 | `idempotency_keys` | Delete when older than 24 hours | ARCHITECTURE.md §10.3 |
@@ -1176,6 +1176,15 @@ Implemented by the daily cleanup job (ARCHITECTURE.md §4.5), in batches of at m
 | Logical dump (`pg_dump`, custom format) | Weekly during the evaluation period, and before the final demo | 4 weeks, stored in private, access-controlled storage (not the code repository) | Person 3 |
 | Cloudinary images | Not backed up separately in the MVP | — | Losing images loses only clothing photos and custom recipe images; items remain usable (DESIGN §6.3 fallbacks) |
 
+The logical dump and restore are scripted, so they work the same on any host. Both scripts run the PostgreSQL 16 client tools inside the `postgres:16-alpine` image (only Docker is needed), and both read the standard libpq variables `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` and `PGSSLMODE` (use `require` for hosted databases). These are operator settings for the scripts, not application environment variables.
+
+| Script | What it does |
+|---|---|
+| `docker/postgres/backup.sh [dir]` | `pg_dump` in custom format, without owners or grants, to `dir/homi-<UTC timestamp>.dump` (default `./backups`, git-ignored as `*.dump`), then lists the dump and fails if it holds no tables. Run it as the migration user (`homi_owner`): the read-only user cannot see the secret tables, so its dump would be incomplete |
+| `docker/postgres/restore.sh <file>` | Restores into the database named by `PGDATABASE` in one transaction and stops at the first error. **Refuses** if that database already has tables, so it cannot overwrite live data. Prints the time taken (for the RTO check), the applied migration count and the household count |
+
+A restored database keeps Flyway's history table, so the application starts on it without re-running migrations. Grants are not restored: for anything other than the drill, re-apply them by running the grants migration's statements as the schema owner, or connect as the owner on single-user hosts (ADR 0006).
+
 ### 13.3 Recovery procedures
 
 | Scenario | Procedure |
@@ -1187,7 +1196,12 @@ Implemented by the daily cleanup job (ARCHITECTURE.md §4.5), in batches of at m
 
 ### 13.4 Verification
 
-- **Restore drill:** at least once before the final evaluation, restore the latest backup into a temporary database, run the application's smoke test against it, and record the time taken (to check RTO).
+- **Restore drill:** at least once before the final evaluation, restore the latest backup into a temporary database, run the application's smoke test against it, and record the time taken (to check RTO). Steps:
+  1. Take a fresh dump with `backup.sh`, or download the latest one from private storage.
+  2. Create an empty database (for example `homi_drill`) at the hosting provider, next to production but separate from it. Never use a laptop: the dump holds real personal data (Section 10.2). To practise the scripts themselves, use a dump of the local Compose database (`PGHOST=host.docker.internal`).
+  3. Run `restore.sh` against it and note the printed time, migration count and household count.
+  4. Start the application with `DB_URL` pointing at `homi_drill` and both `DB_USERNAME` and `DB_MIGRATION_USERNAME` set to the restoring user. Flyway must report the schema as up to date, and the smoke test must pass.
+  5. Record the date, dump name, total time and result in the team's evaluation notes, then drop `homi_drill` and delete any local copy of the dump.
 - **Slow-query check:** after loading demo data, review the slowest queries (the provider's query insights or `pg_stat_statements` if available) and adjust indexes per Section 7.3.
 - **Backup alerting:** check the provider's backup status weekly during the evaluation period.
 
@@ -1195,15 +1209,17 @@ Implemented by the daily cleanup job (ARCHITECTURE.md §4.5), in batches of at m
 
 ## 14. Database Decisions Requiring Approval
 
-| ID | Decision | Options | Recommendation |
-|---|---|---|---|
-| **DB1** | Where dietary preference and preferred cuisines live. PRD US-07 puts them on the user, FR-HH-07 on the household | A) Household only (one shared kitchen) · B) User only · C) Household default + user override | **A**: recipes are cooked for the household; avoids duplicate settings. Update PRD US-07 wording |
-| **DB2** | PostgreSQL Row-Level Security | A) Not in MVP, documented for later (Section 9.2) · B) Enable for all household tables in the MVP | **A** |
-| **DB3** | Migration version numbering (replaces ARCHITECTURE AD6) | A) Global timestamp versions with rebase rule · B) Per-module number blocks with `outOfOrder` enabled | **A** |
-| **DB4** | Colour compatibility table location | A) Application constant · B) Seeded reference table | **A**: fixed data, never user-edited; easier to unit test |
-| **DB5** | Multi-value enum attributes | A) `text[]` columns with checks (this document) · B) Join tables (ARCHITECTURE §8.1) | **A**: fewer tables, same integrity for fixed enums |
-| **DB6** | Retention for meal plans, device log and outfit wears (not specified in PRD) | Accept the values in Section 12, or specify others | Accept |
-| **DB7** | Separate migration and application database users | A) Two users (Section 9.3) · B) One user if the host's free tier requires it | **A** where available |
+| ID | Decision | Options | Recommendation | Status |
+|---|---|---|---|---|
+| **DB1** | Where dietary preference and preferred cuisines live. PRD US-07 puts them on the user, FR-HH-07 on the household | A) Household only (one shared kitchen) · B) User only · C) Household default + user override | **A**: recipes are cooked for the household; avoids duplicate settings. Update PRD US-07 wording | **A**, ADR 0001 |
+| **DB2** | PostgreSQL Row-Level Security | A) Not in MVP, documented for later (Section 9.2) · B) Enable for all household tables in the MVP | **A** | **A**, ADR 0002 |
+| **DB3** | Migration version numbering (replaces ARCHITECTURE AD6) | A) Global timestamp versions with rebase rule · B) Per-module number blocks with `outOfOrder` enabled | **A** | **A**, ADR 0003 |
+| **DB4** | Colour compatibility table location | A) Application constant · B) Seeded reference table | **A**: fixed data, never user-edited; easier to unit test | Open (decision owner: Person 4) |
+| **DB5** | Multi-value enum attributes | A) `text[]` columns with checks (this document) · B) Join tables (ARCHITECTURE §8.1) | **A**: fewer tables, same integrity for fixed enums | **A**, ADR 0004 |
+| **DB6** | Retention for meal plans, device log and outfit wears (not specified in PRD) | Accept the values in Section 12, or specify others | Accept | Accepted, ADR 0005 |
+| **DB7** | Separate migration and application database users | A) Two users (Section 9.3) · B) One user if the host's free tier requires it | **A** where available | **A** (B as fallback), ADR 0006 |
+
+ADRs 0001–0006 were accepted by the decision owner (Person 3) and are to be confirmed at the next weekly sync. ADR 0007 decides PRD D8 (the recipe library is written by hand), which shapes `R__seed_recipes.sql`.
 
 ---
 

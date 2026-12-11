@@ -7,7 +7,6 @@ import java.util.UUID;
 
 import com.homi.pantry.domain.PantryChangeReason;
 import com.homi.pantry.domain.StorageLocation;
-import com.homi.pantry.domain.Unit;
 
 /**
  * The pantry module's public command interface (API.md §9.1), used by rules R5 (cooked) and R9

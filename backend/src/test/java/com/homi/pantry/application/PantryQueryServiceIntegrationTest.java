@@ -14,7 +14,6 @@ import com.homi.pantry.application.PantryQueryService.StockState;
 import com.homi.pantry.domain.PantryBatch;
 import com.homi.pantry.domain.PantryItem;
 import com.homi.pantry.domain.StorageLocation;
-import com.homi.pantry.domain.Unit;
 import com.homi.pantry.persistence.PantryBatchRepository;
 import com.homi.pantry.persistence.PantryItemRepository;
 

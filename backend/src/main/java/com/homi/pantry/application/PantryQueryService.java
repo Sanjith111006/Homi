@@ -9,8 +9,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.homi.pantry.domain.IngredientCategory;
-import com.homi.pantry.domain.Unit;
 
 /**
  * The pantry module's public read interface (API.md §9.1), used by {@code recipes},

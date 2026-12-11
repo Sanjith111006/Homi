@@ -2,6 +2,7 @@ package com.homi.shopping.application;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -17,8 +18,8 @@ import com.homi.common.error.ErrorCode;
 import com.homi.common.error.HomiException;
 import com.homi.pantry.application.PantryQueryService;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
-import com.homi.pantry.domain.IngredientCategory;
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.IngredientCategory;
+import com.homi.pantry.application.Unit;
 import com.homi.shopping.domain.ShoppingItem;
 import com.homi.shopping.domain.ShoppingSource;
 import com.homi.shopping.persistence.ShoppingItemRepository;
@@ -51,7 +52,8 @@ public class ShoppingService {
 
     /** {@code ShoppingItem} (API.md §7). {@code category} is {@code OTHER} for free-text items (FR-SHOP-02). */
     public record ShoppingItemView(UUID id, IngredientRef ingredient, String customName, BigDecimal quantity,
-            Unit unit, IngredientCategory category, boolean bought, List<SourceView> sources, UUID addedByUserId) {
+            Unit unit, IngredientCategory category, boolean bought, List<SourceView> sources, UUID addedByUserId,
+            Instant createdAt) {
 
         public String displayName() {
             return ingredient != null ? ingredient.name() : customName;
@@ -206,7 +208,7 @@ public class ShoppingService {
                             .map(source -> new SourceView(source.getSource(), source.getMealPlanId(),
                                     source.getSource() != ShoppingSource.MANUAL))
                             .toList(),
-                    item.getAddedByUserId());
+                    item.getAddedByUserId(), item.getCreatedAt());
         }).toList();
     }
 
