@@ -1,7 +1,7 @@
 # HOMI — Database Design
 
 **Product:** HOMI — Smart Personal Household Assistant
-**Document status:** v1.1. DB1–DB3 and DB5–DB7 decided (ADRs 0001–0006); DB4 still open (decision owner: Person 4)
+**Document status:** v1.1. DB1–DB7 decided (ADRs 0001–0006, DB4 in ADR 0009)
 **Last updated:** 11 December 2026
 **Depends on:** `PRD.md` v1.0 (product rules), `ARCHITECTURE.md` v1.0 (technical rules)
 
@@ -151,7 +151,7 @@ These value lists are reused by several tables. Every check constraint that uses
 | Automation rule toggles (US-75) | `households.disabled_rules text[]` | Fixed list of 11 rules; default is "all on" |
 | Briefing "already sent today" | `users.last_briefing_sent_on date` | One value per user |
 | Login lockout state | Columns on `users` | One state per user |
-| Colour compatibility table | Application constant (code) | Fixed reference data, never edited by users. **[DB DECISION NEEDED: DB4]** |
+| Colour compatibility table | Application constant (code) | Fixed reference data, never edited by users. **[DECIDED: DB4, ADR 0009]** |
 | Rate-limit counters | Application memory | ARCHITECTURE.md §15.3 |
 
 ### 3.2 ER diagram
@@ -1214,7 +1214,7 @@ A restored database keeps Flyway's history table, so the application starts on i
 | **DB1** | Where dietary preference and preferred cuisines live. PRD US-07 puts them on the user, FR-HH-07 on the household | A) Household only (one shared kitchen) · B) User only · C) Household default + user override | **A**: recipes are cooked for the household; avoids duplicate settings. Update PRD US-07 wording | **A**, ADR 0001 |
 | **DB2** | PostgreSQL Row-Level Security | A) Not in MVP, documented for later (Section 9.2) · B) Enable for all household tables in the MVP | **A** | **A**, ADR 0002 |
 | **DB3** | Migration version numbering (replaces ARCHITECTURE AD6) | A) Global timestamp versions with rebase rule · B) Per-module number blocks with `outOfOrder` enabled | **A** | **A**, ADR 0003 |
-| **DB4** | Colour compatibility table location | A) Application constant · B) Seeded reference table | **A**: fixed data, never user-edited; easier to unit test | Open (decision owner: Person 4) |
+| **DB4** | Colour compatibility table location | A) Application constant · B) Seeded reference table | **A**: fixed data, never user-edited; easier to unit test | **A**, ADR 0009 |
 | **DB5** | Multi-value enum attributes | A) `text[]` columns with checks (this document) · B) Join tables (ARCHITECTURE §8.1) | **A**: fewer tables, same integrity for fixed enums | **A**, ADR 0004 |
 | **DB6** | Retention for meal plans, device log and outfit wears (not specified in PRD) | Accept the values in Section 12, or specify others | Accept | Accepted, ADR 0005 |
 | **DB7** | Separate migration and application database users | A) Two users (Section 9.3) · B) One user if the host's free tier requires it | **A** where available | **A** (B as fallback), ADR 0006 |
