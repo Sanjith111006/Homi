@@ -49,3 +49,12 @@ describe('formatQuantity', () => {
     expect(formatQuantity(1.5, 'L')).toMatch(/^1\.5 /);
   });
 });
+
+describe('member names (API.md §7.1 former members)', () => {
+  it('falls back when a user has left', async () => {
+    const { refFirstName, refName } = await import('./labels');
+    expect(refFirstName({ id: 'u1', name: 'Asha Rao', colourIndex: 1, formerMember: false })).toBe('Asha');
+    expect(refFirstName({ id: null, name: null, colourIndex: null, formerMember: true })).toBe('a former member');
+    expect(refName(null)).toBe('Former member');
+  });
+});

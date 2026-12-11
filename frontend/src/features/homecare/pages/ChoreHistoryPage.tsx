@@ -6,7 +6,7 @@ import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { errorMessage } from '@/lib/errors/messages';
 import { formatFullDate, formatRelativeDate } from '@/lib/format/dates';
-import { CHORE_CATEGORY_LABELS } from '@/lib/format/labels';
+import { CHORE_CATEGORY_LABELS, refFirstName, refName } from '@/lib/format/labels';
 import { formatInstantTime } from '@/lib/format/time';
 import { useChoreHistory } from '../api/queries';
 import styles from '../components/homecare.module.css';
@@ -38,11 +38,11 @@ export function ChoreHistoryPage() {
           <section aria-labelledby="by-member">
             <SectionHeading id="by-member" title="By member" first />
             <ListContainer>
-              {history.data.summary.map((s) => (
+              {history.data.summary.map((s, i) => (
                 <ListRow
-                  key={s.member.id}
+                  key={s.member.id ?? `former-${i}`}
                   leading={<Avatar name={s.member.name} colourIndex={s.member.colourIndex} size={32} decorative />}
-                  title={s.member.name + (s.member.formerMember ? ' (former member)' : '')}
+                  title={refName(s.member)}
                   meta={[`${s.done} done`, s.missed ? <StatusText key="m" tone="danger">{`${s.missed} missed`}</StatusText> : '0 missed']}
                 />
               ))}
@@ -60,7 +60,7 @@ export function ChoreHistoryPage() {
                     meta={[
                       CHORE_CATEGORY_LABELS[o.category],
                       o.status === 'DONE' ? (
-                        <StatusText key="d" tone="success">{`Done by ${o.completedBy?.name.split(' ')[0] ?? 'someone'}${o.completedAt ? ` at ${formatInstantTime(o.completedAt)}` : ''}`}</StatusText>
+                        <StatusText key="d" tone="success">{`Done by ${refFirstName(o.completedBy, 'someone')}${o.completedAt ? ` at ${formatInstantTime(o.completedAt)}` : ''}`}</StatusText>
                       ) : (
                         <StatusText key="m" tone="danger">
                           Missed

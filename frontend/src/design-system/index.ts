@@ -32,3 +32,4 @@ export * from './components/Tooltip';
 export * from './hooks/useMediaQuery';
 export * from './hooks/useScrollDirection';
 export * from './hooks/useDelayedFlag';
+export * from './hooks/useReturnFocus';

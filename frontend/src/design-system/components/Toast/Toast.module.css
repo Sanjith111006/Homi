@@ -37,7 +37,7 @@
   margin-top: 2px;
 }
 .error .icon {
-  color: #f2b8b5; /* danger tint on ink, 8.6:1 */
+  color: var(--color-on-ink-danger);
 }
 .body {
   flex: 1 1 auto;
@@ -77,7 +77,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: #b8dcc8; /* primary tint on ink, 9.9:1 */
+  color: var(--color-on-ink-primary);
   font-weight: var(--weight-semibold);
   font-size: var(--type-small-size);
   cursor: pointer;
@@ -108,7 +108,7 @@
 }
 .action:focus-visible,
 .close:focus-visible {
-  outline-color: #b8dcc8;
+  outline-color: var(--color-on-ink-primary);
 }
 @keyframes in {
   from {

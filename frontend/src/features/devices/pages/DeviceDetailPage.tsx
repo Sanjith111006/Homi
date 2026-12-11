@@ -25,7 +25,7 @@ import { page } from '@/app/layout/page';
 import { DEVICE_TYPE_ICONS } from '@/components/icons';
 import { errorMessage } from '@/lib/errors/messages';
 import { WEEKDAY_CODES, WEEKDAY_LABELS } from '@/lib/format/dates';
-import { DEVICE_TYPE_LABELS } from '@/lib/format/labels';
+import { DEVICE_TYPE_LABELS, refFirstName } from '@/lib/format/labels';
 import { formatInstantTime, formatRelativeInstant, formatTime } from '@/lib/format/time';
 import { useDeleteDevice, useDevice, useDeviceLog, useSchedules, useSetDeviceState, useToggleSchedule } from '../api/queries';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
@@ -121,7 +121,7 @@ export function DeviceDetailPage() {
               {device.lastChangedAt ? (
                 <p className="t-small t-secondary" style={{ margin: 0 }}>
                   {formatRelativeInstant(device.lastChangedAt)}
-                  {device.lastChangedBy ? ` by ${device.lastChangedBy.name.split(' ')[0]}` : ''}
+                  {device.lastChangedBy ? ` by ${refFirstName(device.lastChangedBy)}` : ''}
                 </p>
               ) : null}
             </div>
@@ -185,7 +185,7 @@ export function DeviceDetailPage() {
               <ListRow
                 key={e.createdAt + String(e.isOn)}
                 title={`Turned ${e.isOn ? 'on' : 'off'}`}
-                meta={[formatRelativeInstant(e.createdAt), e.source === 'SCHEDULE' ? 'By schedule' : e.user ? `By ${e.user.name.split(' ')[0]}` : null]}
+                meta={[formatRelativeInstant(e.createdAt), e.source === 'SCHEDULE' ? 'By schedule' : e.user ? `By ${refFirstName(e.user)}` : null]}
               />
             ))}
           </ListContainer>

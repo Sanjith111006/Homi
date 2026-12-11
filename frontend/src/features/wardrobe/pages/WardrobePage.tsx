@@ -92,7 +92,9 @@ export function WardrobePage() {
         <ul className={styles.grid} aria-label="Clothes">
           {items.map((i) => (
             <li key={i.id} className={styles.tile}>
-              <button type="button" className={styles.tileButton} onClick={() => setSheet({ open: true, item: i })} aria-label={`Edit ${i.name ?? `${COLOUR_LABELS[i.colour]} ${CLOTHING_CATEGORY_LABELS[i.category]}`.toLowerCase()}`}>
+              {/* Named by its visible text, with "Edit" in front for screen readers (WCAG 2.5.3 label in name). */}
+              <button type="button" className={styles.tileButton} onClick={() => setSheet({ open: true, item: i })}>
+                <span className="visually-hidden">Edit</span>{' '}
                 <ClothingPhoto item={i} />
                 <span className={styles.tileText}>
                   <span className="t-small t-strong">{i.name ?? `${COLOUR_LABELS[i.colour]} ${CLOTHING_CATEGORY_LABELS[i.category].toLowerCase()}`}</span>

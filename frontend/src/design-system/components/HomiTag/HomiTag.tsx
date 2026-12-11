@@ -16,7 +16,7 @@ export function HomiTag({ reason }: HomiTagProps) {
         HOMI
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content side="top" align="end" sideOffset={6} className={styles.popover}>
+        <Popover.Content side="top" align="end" sideOffset={6} className={styles.popover} aria-label="Added by HOMI">
           <p className={styles.popoverTitle}>
             <Link2 size={14} strokeWidth={2} aria-hidden /> Added by HOMI
           </p>

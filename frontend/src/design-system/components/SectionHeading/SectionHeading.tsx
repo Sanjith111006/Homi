@@ -23,7 +23,8 @@ export function SectionHeading({ title, count, icon: Icon, tone = 'default', act
     <>
       {Icon ? <Icon size={20} strokeWidth={1.75} aria-hidden /> : null}
       <span>{title}</span>
-      {count !== undefined ? <span className={styles.count}>{count}</span> : null}
+      {/* The space keeps the accessible name "Overdue 2", not "Overdue2"; flex layout does not render it. */}
+      {count !== undefined ? <>{' '}<span className={styles.count}>{count}</span></> : null}
     </>
   );
   return (

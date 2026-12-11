@@ -3,6 +3,7 @@ import { SprayCan } from 'lucide-react';
 import type { ChoreOccurrence } from '@/api/contract';
 import { Avatar, Checkbox, ListRow, StatusText } from '@/design-system';
 import { formatRelativeDate } from '@/lib/format/dates';
+import { refFirstName } from '@/lib/format/labels';
 import { formatTime } from '@/lib/format/time';
 import { highlightDomId } from '@/lib/hooks/useHighlight';
 
@@ -35,7 +36,7 @@ export function ChoreRow({ occurrence: o, today, onToggle, showChoreIcon, showDa
           onChange={onToggle}
           label={label}
           locked={!o.canComplete && !done}
-          lockedHint={o.assignee ? `Assigned to ${o.assignee.name.split(' ')[0]}` : undefined}
+          lockedHint={o.assignee ? `Assigned to ${refFirstName(o.assignee)}` : undefined}
         />
       }
       title={
@@ -60,7 +61,7 @@ export function ChoreRow({ occurrence: o, today, onToggle, showChoreIcon, showDa
           </StatusText>
         ) : null,
         when || null,
-        done && o.completedBy ? `Done by ${o.completedBy.name.split(' ')[0]}` : null,
+        done && o.completedBy ? `Done by ${refFirstName(o.completedBy)}` : null,
       ]}
       trailing={
         <>

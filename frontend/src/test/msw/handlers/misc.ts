@@ -11,7 +11,7 @@ import type {
   Weekday,
   WhatsNextItem,
 } from '@/api/contract';
-import { addDays, timeToMinutes, weekdayCode } from '@/lib/format/dates';
+import { addDays, formatShortDate, timeToMinutes, weekdayCode } from '@/lib/format/dates';
 import { formatTime } from '@/lib/format/time';
 import { OCCASION_LABELS } from '@/lib/format/labels';
 import {
@@ -140,7 +140,7 @@ function whatsNext(userId: string, householdId: string): WhatsNextItem[] {
         title: pendingStep ? `${pendingStep.title} · ${task.title}` : task.title,
         reason: overdue
           ? (task.dueDate ?? t) < t
-            ? 'Overdue since ' + (task.dueDate === addDays(t, -1) ? 'yesterday' : task.dueDate)
+            ? 'Overdue since ' + (task.dueDate === addDays(t, -1) ? 'yesterday' : formatShortDate(task.dueDate ?? t))
             : `Overdue since ${formatTime(task.dueTime)}`
           : soon !== null && soon <= 120
             ? `Due in ${soon < 60 ? `${soon} min` : `${Math.round(soon / 60)} hr`}`
@@ -160,7 +160,7 @@ function whatsNext(userId: string, householdId: string): WhatsNextItem[] {
       items.push({
         kind: 'CHORE',
         title: o.title,
-        reason: overdue ? 'Missed ' + (o.dueDate === addDays(t, -1) ? 'yesterday' : o.dueDate) : o.dueTime ? `Due at ${formatTime(o.dueTime)}` : 'Due today',
+        reason: overdue ? 'Missed ' + (o.dueDate === addDays(t, -1) ? 'yesterday' : formatShortDate(o.dueDate)) : o.dueTime ? `Due at ${formatTime(o.dueTime)}` : 'Due today',
         reasonSeverity: overdue ? 'DANGER' : 'INFO',
         targetId: o.id,
         targetPath: `/homecare?highlight=${o.id}`,
@@ -398,7 +398,7 @@ export const miscHandlers = [
     const { hh } = requireMember(request);
     const d = db.devices.find((x) => x.id === params.id && x.householdId === hh.id);
     if (!d) return notFound();
-    if (db.schedules.filter((s) => s.deviceId === d.id).length >= 10) return problem(409, 'LIMIT_REACHED');
+    if (db.schedules.filter((s) => s.deviceId === d.id).length >= 10) return problem(409, 'INVALID_STATE', 'A device can have up to 10 schedules.');
     const b = await body<{ turnOn: boolean; timeOfDay: string; weekdays: Weekday[]; active: boolean }>(request);
     if (!b.weekdays?.length) return problem(400, 'VALIDATION_FAILED', 'Pick a day', { fieldErrors: [{ field: 'weekdays', code: 'REQUIRED', message: 'Required' }] });
     const s: ScheduleRec = { id: uid('sch'), deviceId: d.id, turnOn: b.turnOn, timeOfDay: b.timeOfDay, weekdays: WEEKDAYS.filter((w) => b.weekdays.includes(w)), active: b.active ?? true, nextRunAt: null };

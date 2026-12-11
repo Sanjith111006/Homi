@@ -1,4 +1,5 @@
 import type {
+  UserRef,
   ChoreCategory,
   ClothingCategory,
   ClothingColour,
@@ -167,4 +168,15 @@ export function initials(name: string): string {
 
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
+}
+
+/** First name of a UserRef; people who left show as "a former member" (API.md §7.1, DR-03). */
+export function refFirstName(ref: UserRef | null | undefined, formerLabel = 'a former member'): string {
+  if (!ref || ref.formerMember || !ref.name) return formerLabel;
+  return firstName(ref.name);
+}
+
+/** Full name of a UserRef, or "Former member". */
+export function refName(ref: UserRef | null | undefined): string {
+  return ref?.name && !ref.formerMember ? ref.name : 'Former member';
 }

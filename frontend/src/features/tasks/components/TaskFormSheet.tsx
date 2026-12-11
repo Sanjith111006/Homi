@@ -140,7 +140,7 @@ export function TaskFormSheet({ open, onOpenChange, task, defaultDate = null, st
   );
 
   const sheetTitle = isEdit ? 'Edit task' : pickingTemplate ? 'Use a template' : template ? template.name : 'New task';
-  const summary = useMemo(() => (template ? `${template.steps.length} steps · ${formatRecurrence(template.defaultRecurrence)}` : ''), [template]);
+  const summary = useMemo(() => (template ? templateMeta(template) : ''), [template]);
 
   return (
     <Sheet
@@ -173,6 +173,8 @@ export function TaskFormSheet({ open, onOpenChange, task, defaultDate = null, st
                   className={styles.option}
                   onClick={() => {
                     setTemplate(t);
+                    // The Title field is hidden for a template, but the schema still checks it.
+                    setValue('title', t.name, { shouldDirty: true });
                     setValue('dueDate', defaultDate ?? today, { shouldDirty: true });
                     setPickingTemplate(false);
                   }}
@@ -182,7 +184,7 @@ export function TaskFormSheet({ open, onOpenChange, task, defaultDate = null, st
                     {t.name}
                   </span>
                   <span className={styles.optionMeta}>
-                    {t.steps.length} steps · {formatRecurrence(t.defaultRecurrence)}
+                    {templateMeta(t)}
                   </span>
                 </button>
               </li>
@@ -306,4 +308,9 @@ export function TaskFormSheet({ open, onOpenChange, task, defaultDate = null, st
       )}
     </Sheet>
   );
+}
+
+/** "4 steps · Every day", or just "4 steps" when the template doesn't repeat. */
+function templateMeta(t: TaskTemplate): string {
+  return [`${t.steps.length} steps`, formatRecurrence(t.defaultRecurrence)].filter(Boolean).join(' · ');
 }

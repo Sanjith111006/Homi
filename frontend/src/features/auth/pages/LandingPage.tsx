@@ -10,7 +10,7 @@ import styles from './LandingPage.module.css';
  * with sample data, not stock imagery. No testimonials, pricing or statistics.
  */
 export function LandingPage() {
-  useDocumentTitle('HOMI · Your home, in one place');
+  useDocumentTitle('Your home, in one place');
   return (
     <div className={styles.page}>
       <a href="#main" className={styles.skip}>

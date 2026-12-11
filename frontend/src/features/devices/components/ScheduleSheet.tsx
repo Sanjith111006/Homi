@@ -38,7 +38,7 @@ export function ScheduleSheet({ deviceId, open, onOpenChange, schedule }: { devi
       toast.show({ message: schedule ? 'Schedule updated' : 'Schedule added', tone: 'success' });
       onOpenChange(false);
     } catch (e) {
-      toast.show({ message: isApiError(e) && e.code === 'LIMIT_REACHED' ? 'A device can have up to 10 schedules.' : errorMessage(e), tone: 'error' });
+      toast.show({ message: !schedule && isApiError(e) && e.status === 409 && e.code !== 'STALE_VERSION' ? 'A device can have up to 10 schedules.' : errorMessage(e), tone: 'error' });
     }
   };
 
