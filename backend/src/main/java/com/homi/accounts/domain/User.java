@@ -7,9 +7,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -37,6 +44,11 @@ public class User {
 
     @Column(name = "briefing_time", nullable = false)
     private LocalTime briefingTime;
+
+    /** Notification types the user turned off (US-74); every other type is on. */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "disabled_notification_types", nullable = false, columnDefinition = "text[]")
+    private List<String> disabledNotificationTypes = new ArrayList<>();
 
     @Column(name = "failed_login_count", nullable = false)
     private short failedLoginCount;
@@ -101,6 +113,14 @@ public class User {
     public void changePassword(String newHash, Instant now) {
         this.passwordHash = Objects.requireNonNull(newHash);
         this.passwordChangedAt = now;
+    }
+
+    public Set<String> getDisabledNotificationTypes() {
+        return Set.copyOf(disabledNotificationTypes);
+    }
+
+    public void replaceDisabledNotificationTypes(Collection<String> types) {
+        this.disabledNotificationTypes = new ArrayList<>(new TreeSet<>(types));
     }
 
     public LoginLockout.State lockoutState() {

@@ -1,5 +1,6 @@
 package com.homi.tasks.api;
 
+import com.homi.common.web.RecurrenceDto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.homi.tasks.application.TaskView;

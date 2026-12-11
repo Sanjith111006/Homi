@@ -1,15 +1,17 @@
-package com.homi.tasks.domain;
+package com.homi.common.time;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.EnumSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
 /**
- * A recurrence rule (FR-TASK-03, API.md §7.1 {@code Recurrence}). Pure logic: no Spring, no database.
+ * A recurrence rule shared by tasks and chores (FR-TASK-03, FR-CHORE-01, API.md §7.1
+ * {@code Recurrence}). Pure calendar logic: no Spring, no database, no module knowledge.
  *
  * @param weekdays     only for {@code WEEKLY}, 1–7 days
  * @param monthDay     only for {@code MONTHLY}, 1–31; short months use their last day
@@ -76,6 +78,20 @@ public record Recurrence(RecurrenceType type, Set<DayOfWeek> weekdays, Integer m
             next = nextAfter(next);
         }
         return next;
+    }
+
+    /** Whether the rule produces an occurrence on {@code date}, counting from {@code start} (FR-CHORE-02). */
+    public boolean occursOn(LocalDate date, LocalDate start) {
+        if (date.isBefore(start)) {
+            return false;
+        }
+        return switch (type) {
+            case NONE -> date.equals(start);
+            case DAILY -> true;
+            case WEEKLY -> weekdays.contains(date.getDayOfWeek());
+            case MONTHLY -> date.equals(onMonthDay(YearMonth.from(date)));
+            case EVERY_N_DAYS -> ChronoUnit.DAYS.between(start, date) % intervalDays == 0;
+        };
     }
 
     /** Monday = 1 … Sunday = 64 ({@code tasks.recurrence_weekdays}). */

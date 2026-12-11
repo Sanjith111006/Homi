@@ -1,5 +1,6 @@
 package com.homi.tasks.domain;
 
+import com.homi.common.time.RecurrenceType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

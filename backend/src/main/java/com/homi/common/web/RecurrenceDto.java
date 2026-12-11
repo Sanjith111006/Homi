@@ -1,7 +1,7 @@
-package com.homi.tasks.api;
+package com.homi.common.web;
 
-import com.homi.tasks.domain.Recurrence;
-import com.homi.tasks.domain.RecurrenceType;
+import com.homi.common.time.Recurrence;
+import com.homi.common.time.RecurrenceType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.DayOfWeek;
@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * API.md §7.1 {@code Recurrence}. Field/type consistency is checked by the service so it can
- * report the exact field.
+ * API.md §7.1 {@code Recurrence} on the wire, shared by tasks and chores. Field/type consistency
+ * is checked by the service so it can report the exact field.
  */
 public record RecurrenceDto(
         @NotNull RecurrenceType type,
@@ -32,14 +32,14 @@ public record RecurrenceDto(
         }
     }
 
-    Recurrence toDomain() {
+    public Recurrence toDomain() {
         return new Recurrence(type,
                 weekdays == null ? null
                         : weekdays.stream().map(Weekday::toDayOfWeek).collect(Collectors.toSet()),
                 monthDay, intervalDays);
     }
 
-    static RecurrenceDto from(Recurrence recurrence) {
+    public static RecurrenceDto from(Recurrence recurrence) {
         List<Weekday> days = recurrence.weekdays().stream()
                 .sorted(Comparator.naturalOrder())
                 .map(Weekday::of)

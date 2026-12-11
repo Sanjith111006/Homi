@@ -1,7 +1,7 @@
 package com.homi.tasks.application;
 
 import com.homi.tasks.domain.Priority;
-import com.homi.tasks.domain.Recurrence;
+import com.homi.common.time.Recurrence;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;

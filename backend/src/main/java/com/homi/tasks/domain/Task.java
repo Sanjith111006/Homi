@@ -1,5 +1,7 @@
 package com.homi.tasks.domain;
 
+import com.homi.common.time.Recurrence;
+import com.homi.common.time.RecurrenceType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -196,6 +198,11 @@ public class Task {
         } else if (seriesId == null) {
             this.seriesId = UUID.randomUUID();
         }
+    }
+
+    /** The reminder notification was created (FR-NOT-05). */
+    public void markReminderSent(Instant now) {
+        this.reminderSentAt = now;
     }
 
     public void moveToPosition(int order) {

@@ -2,7 +2,7 @@ package com.homi.tasks.application;
 
 import com.homi.common.error.FieldError;
 import com.homi.common.error.ValidationException;
-import com.homi.tasks.domain.Recurrence;
+import com.homi.common.time.Recurrence;
 import com.homi.tasks.domain.TaskSchedule;
 import java.time.LocalDate;
 import java.time.LocalTime;

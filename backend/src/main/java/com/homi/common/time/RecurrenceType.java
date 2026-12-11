@@ -1,4 +1,4 @@
-package com.homi.tasks.domain;
+package com.homi.common.time;
 
 /** DATABASE.md §2.5 {@code recurrence_type} (FR-TASK-03). */
 public enum RecurrenceType {

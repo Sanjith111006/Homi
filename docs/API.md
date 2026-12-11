@@ -754,6 +754,7 @@ Modules communicate only through public service interfaces and domain events (AR
 | homecare | `ChoreQueryService` | Today's, overdue and yesterday-missed occurrences for a user | intelligence |
 | wardrobe | `OutfitQueryService` | One suggestion for a user and occasion | intelligence (briefing) |
 | notifications | `NotificationService` | Create notification with `dedupeKey` (push sent after commit) | All modules and jobs |
+| tasks, homecare | `ReminderSource` (port defined by notifications) | Claim due reminders and mark them sent, returning the notifications to create | notifications (reminder dispatcher) |
 | intelligence | `ActionBatchRecorder` | Start a batch for the current user action; record a change; attach to the response | recipes, pantry, shopping, tasks, wardrobe |
 
 Rules:
@@ -830,6 +831,7 @@ Every rule checks `HouseholdDirectory` for disabled rules first and records a `r
 | Client setup | The frontend uses the **public** Firebase web config and VAPID public key to obtain an FCM token, then registers it with `POST /push-subscriptions` |
 | When | After the notification row is committed (ARCHITECTURE.md §6.4), only if the type is enabled for the user (US-74) and the user has subscriptions |
 | Payload | `title` (≤ 100 chars), `body` (≤ 300 chars), `targetPath`, `notificationId`, `type`. No email, user name of others beyond what the notification text already shows, or tokens |
+| Message format | **Data-only** (all fields in `data`, no `notification` block): the service worker builds the notification itself, so a `notification` block would show it twice |
 | Timeout / retry | 5 s; 1 retry on network error or 5xx/429 |
 | Invalid token responses (`UNREGISTERED`, `INVALID_ARGUMENT`) | Delete that `push_subscriptions` row |
 | Failure | Notification stays in the in-app centre (INT-01); `push_sent_at` stays null; logged as WARN |

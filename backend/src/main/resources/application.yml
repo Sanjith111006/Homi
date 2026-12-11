@@ -62,6 +62,9 @@ homi:
     secure-cookie: true
     # Header the host sets with the real client IP; empty = use the socket address (API.md §12.1).
     trusted-proxy-header: ${TRUSTED_PROXY_HEADER:}
+  push:
+    # Firebase service-account JSON (secret, API.md §13.1). Empty = pushes are logged, not sent.
+    firebase-credentials-json: ${FIREBASE_CREDENTIALS_JSON:}
 
 springdoc:
   api-docs:

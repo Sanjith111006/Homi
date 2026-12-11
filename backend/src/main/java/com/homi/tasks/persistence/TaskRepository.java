@@ -2,11 +2,13 @@ package com.homi.tasks.persistence;
 
 import com.homi.tasks.domain.Task;
 import com.homi.tasks.domain.TaskStatus;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -62,6 +64,14 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findByHouseholdIdAndRemindAtIsNotNull(UUID householdId);
 
     Optional<Task> findBySourceKey(String sourceKey);
+
+    /** Pending reminders due now (index {@code ix_tasks__remind_at_pending}), oldest first. */
+    @Query("""
+            select t from Task t
+            where t.remindAt <= :now and t.reminderSentAt is null
+              and t.status = com.homi.tasks.domain.TaskStatus.PENDING
+            order by t.remindAt""")
+    List<Task> findDueReminders(@Param("now") Instant now, Pageable page);
 
     List<Task> findByHouseholdIdAndMealPlanId(UUID householdId, UUID mealPlanId);
 

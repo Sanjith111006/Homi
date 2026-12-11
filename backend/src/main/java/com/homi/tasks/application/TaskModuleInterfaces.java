@@ -1,7 +1,7 @@
 package com.homi.tasks.application;
 
 import com.homi.household.application.HouseholdTime;
-import com.homi.tasks.domain.Recurrence;
+import com.homi.common.time.Recurrence;
 import com.homi.tasks.domain.StepLocking;
 import com.homi.tasks.domain.Task;
 import com.homi.tasks.domain.TaskSchedule;

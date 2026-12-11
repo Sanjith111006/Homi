@@ -1,4 +1,4 @@
-package com.homi.tasks.domain;
+package com.homi.common.time;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -66,5 +66,22 @@ class RecurrenceTest {
         assertThat(new Recurrence(RecurrenceType.DAILY, null, 5, null).invalidField()).contains("monthDay");
         assertThat(Recurrence.daily().invalidField()).isEmpty();
         assertThat(Recurrence.NONE.invalidField()).isEmpty();
+    }
+
+    @Test
+    void occursOnMatchesTheRuleFromTheStartDate_FR_CHORE_02() {
+        LocalDate start = THURSDAY;
+
+        assertThat(Recurrence.daily().occursOn(start.minusDays(1), start)).isFalse();
+        assertThat(Recurrence.daily().occursOn(start, start)).isTrue();
+        Recurrence everyThree = new Recurrence(RecurrenceType.EVERY_N_DAYS, null, null, 3);
+        assertThat(everyThree.occursOn(start.plusDays(3), start)).isTrue();
+        assertThat(everyThree.occursOn(start.plusDays(4), start)).isFalse();
+        Recurrence fridays = new Recurrence(RecurrenceType.WEEKLY, Set.of(DayOfWeek.FRIDAY), null, null);
+        assertThat(fridays.occursOn(start.plusDays(1), start)).isTrue();
+        assertThat(fridays.occursOn(start, start)).isFalse();
+        Recurrence on31st = new Recurrence(RecurrenceType.MONTHLY, null, 31, null);
+        assertThat(on31st.occursOn(LocalDate.of(2027, 2, 28), start)).isTrue();
+        assertThat(on31st.occursOn(LocalDate.of(2027, 3, 30), start)).isFalse();
     }
 }
