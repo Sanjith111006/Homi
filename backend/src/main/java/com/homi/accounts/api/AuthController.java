@@ -9,6 +9,10 @@ import com.homi.common.error.ErrorCode;
 import com.homi.common.error.ProblemResponses;
 import com.homi.common.error.UnauthorizedException;
 import com.homi.common.security.HouseholdContext;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -41,6 +45,7 @@ class AuthController {
     }
 
     @PostMapping("/signup")
+    @ApiResponse(responseCode = "201", description = "Signed up; the refresh token is set as the homi_rt cookie")
     ResponseEntity<TokenResponse> signUp(@Valid @RequestBody SignupRequest request) {
         TokenPair tokens = authService.signUp(request.name(), request.email(), request.password());
         return withCookie(HttpStatus.CREATED, tokens);
@@ -52,8 +57,12 @@ class AuthController {
     }
 
     @PostMapping("/refresh")
+    @ApiResponse(responseCode = "200", description = "New access token; the homi_rt cookie is rotated",
+            content = @Content(schema = @Schema(implementation = TokenResponse.class)))
     ResponseEntity<?> refresh(HttpServletRequest request,
+                              @Parameter(required = true, description = "Always 1 (CSRF guard, API.md §3.4)")
                               @RequestHeader(value = REFRESH_HEADER, required = false) String guard,
+                              @Parameter(hidden = true)
                               @CookieValue(value = RefreshCookies.NAME, required = false) String token) {
         if (!"1".equals(guard)) {
             throw new UnauthorizedException(ErrorCode.REFRESH_INVALID);
@@ -71,7 +80,10 @@ class AuthController {
     }
 
     @PostMapping("/logout")
-    ResponseEntity<Void> logOut(@RequestHeader(value = REFRESH_HEADER, required = false) String guard,
+    @ApiResponse(responseCode = "204", description = "Logged out; the homi_rt cookie is cleared")
+    ResponseEntity<Void> logOut(@Parameter(required = true, description = "Always 1 (CSRF guard, API.md §3.4)")
+                                @RequestHeader(value = REFRESH_HEADER, required = false) String guard,
+                                @Parameter(hidden = true)
                                 @CookieValue(value = RefreshCookies.NAME, required = false) String token) {
         if ("1".equals(guard)) {
             authService.logOut(token);
@@ -80,7 +92,9 @@ class AuthController {
     }
 
     @PostMapping("/password")
+    @ApiResponse(responseCode = "204", description = "Password changed; other sessions are ended")
     ResponseEntity<Void> changePassword(HouseholdContext context, @Valid @RequestBody ChangePasswordRequest request,
+                                        @Parameter(hidden = true)
                                         @CookieValue(value = RefreshCookies.NAME, required = false) String token) {
         authService.changePassword(context, request.currentPassword(), request.newPassword(), token);
         return ResponseEntity.noContent().build();

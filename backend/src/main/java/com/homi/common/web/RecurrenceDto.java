@@ -1,9 +1,12 @@
 package com.homi.common.web;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.homi.common.time.Recurrence;
 import com.homi.common.time.RecurrenceType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.annotation.Nullable;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.DayOfWeek;
 import java.util.Comparator;
 import java.util.List;
@@ -11,13 +14,15 @@ import java.util.stream.Collectors;
 
 /**
  * API.md §7.1 {@code Recurrence} on the wire, shared by tasks and chores. Field/type consistency
- * is checked by the service so it can report the exact field.
+ * is checked by the service so it can report the exact field. Fields that do not apply to the type
+ * are omitted (API.md §7.1: {@code weekdays} only for {@code WEEKLY}, and so on).
  */
+@Schema(name = "Recurrence")
 public record RecurrenceDto(
         @NotNull RecurrenceType type,
-        @Size(max = 7) List<Weekday> weekdays,
-        Integer monthDay,
-        Integer intervalDays) {
+        @Nullable @JsonInclude(JsonInclude.Include.NON_NULL) @Size(max = 7) List<Weekday> weekdays,
+        @Nullable @JsonInclude(JsonInclude.Include.NON_NULL) Integer monthDay,
+        @Nullable @JsonInclude(JsonInclude.Include.NON_NULL) Integer intervalDays) {
 
     /** Weekday names on the wire (API.md §7.1). */
     public enum Weekday {

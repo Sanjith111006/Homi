@@ -69,6 +69,8 @@ homi:
 springdoc:
   api-docs:
     path: /api/v1/openapi.json
+    # OpenAPI 3.0: its `nullable` flag becomes `| null` in the generated frontend types
+    version: openapi_3_0
   swagger-ui:
     enabled: false
   paths-to-match: /api/v1/**

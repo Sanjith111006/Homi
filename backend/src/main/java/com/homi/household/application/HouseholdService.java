@@ -34,9 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
  * Household use cases (API.md §8.3; US-03 to US-05, FR-HH-01 to FR-HH-07). Owner-only actions are
  * checked here, whatever the UI shows (ARCHITECTURE.md §9.4).
  *
- * <p>Not yet included: default pantry staples on create and the staples endpoints (need an
- * ingredient lookup from pantry, Person 3), the {@code HOUSEHOLD} notification to existing members
- * on join (needs the notifications module), and rule toggles (intelligence, Person 4).
+ * <p>Not yet included: default pantry staples on create (needs a lookup of system ingredients by
+ * seed key from pantry, Person 3). Staples are in {@link PantryStapleService}; the join
+ * notification is sent by the notifications module; rule toggles belong to intelligence.
  */
 @Service
 public class HouseholdService {

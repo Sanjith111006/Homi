@@ -11,7 +11,6 @@ import com.homi.household.api.HouseholdRequests.UpdateHouseholdRequest;
 import com.homi.household.application.HouseholdService;
 import com.homi.household.application.PantryStapleService;
 import com.homi.household.application.UpdateHouseholdCommand;
-import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -92,14 +91,14 @@ class HouseholdController {
 
     /** FR-COOK-04: any member may read the staples. */
     @GetMapping("/api/v1/household/pantry-staples")
-    List<IngredientRef> pantryStaples(HouseholdContext context) {
-        return stapleService.list(context);
+    List<StapleResponse> pantryStaples(HouseholdContext context) {
+        return stapleService.list(context).stream().map(StapleResponse::from).toList();
     }
 
     /** Owner only: replaces the whole list. */
     @PutMapping("/api/v1/household/pantry-staples")
-    List<IngredientRef> replacePantryStaples(HouseholdContext context,
-                                             @Valid @RequestBody ReplaceStaplesRequest request) {
-        return stapleService.replace(context, request.ingredientIds());
+    List<StapleResponse> replacePantryStaples(HouseholdContext context,
+                                              @Valid @RequestBody ReplaceStaplesRequest request) {
+        return stapleService.replace(context, request.ingredientIds()).stream().map(StapleResponse::from).toList();
     }
 }

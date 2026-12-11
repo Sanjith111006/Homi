@@ -7,6 +7,8 @@ import com.homi.tasks.application.TaskView;
 import com.homi.tasks.domain.Priority;
 import com.homi.tasks.domain.TaskSource;
 import com.homi.tasks.domain.TaskStatus;
+import jakarta.annotation.Nullable;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -14,28 +16,32 @@ import java.util.List;
 import java.util.UUID;
 
 /** API.md §7.4 {@code Task}. */
+@Schema(name = "Task")
 public record TaskResponse(
         UUID id,
         String title,
-        String notes,
-        LocalDate dueDate,
-        @JsonFormat(pattern = "HH:mm") LocalTime dueTime,
+        @Nullable String notes,
+        @Nullable LocalDate dueDate,
+        @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime,
         Priority priority,
-        Integer reminderOffsetMinutes,
+        @Nullable Integer reminderOffsetMinutes,
         RecurrenceDto recurrence,
         TaskStatus status,
-        Instant completedAt,
+        @Nullable Instant completedAt,
         @JsonProperty("isOverdue") boolean isOverdue,
         TaskSource source,
-        UUID mealPlanId,
+        @Nullable UUID mealPlanId,
         List<Step> steps,
         StepProgress stepProgress,
         int version) {
 
     /** API.md §7.4 {@code TaskStep}. */
-    public record Step(UUID id, String title, int order, TaskStatus status, boolean locked, Instant completedAt) {
+    @Schema(name = "TaskStep")
+    public record Step(UUID id, String title, int order, TaskStatus status, boolean locked,
+                       @Nullable Instant completedAt) {
     }
 
+    @Schema(name = "TaskStepProgress")
     public record StepProgress(int done, int total) {
     }
 

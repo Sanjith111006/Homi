@@ -166,12 +166,26 @@ class TaskIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.data.steps[1].locked").value(false))
                 .andExpect(jsonPath("$.data.stepProgress.done").value(1))
                 .andExpect(jsonPath("$.linkedChanges").value(nullValue()))
-                .andExpect(jsonPath("$.suggestions", hasSize(0)))
                 .andExpect(jsonPath("$.warnings", hasSize(0)));
         mvc.perform(post("/api/v1/tasks/" + dry + "/complete").with(owner.auth())).andExpect(status().isOk());
         mvc.perform(post("/api/v1/tasks/" + fold + "/complete").with(owner.auth()))
                 .andExpect(jsonPath("$.data.status").value("DONE"))
                 .andExpect(jsonPath("$.data.completedAt").value("2026-12-10T08:00:00Z"));
+    }
+
+    @Test
+    void completingALaundryStepSuggestsAReminderForTheNextStep_R7_J4() throws Exception {
+        JsonNode task = createTask(Map.of("title", "Laundry", "steps",
+                List.of(Map.of("title", "Wash"), Map.of("title", "Dry"))));
+
+        mvc.perform(post("/api/v1/tasks/" + task.at("/steps/0/id").asText() + "/complete").with(owner.auth()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.suggestions", hasSize(1)))
+                .andExpect(jsonPath("$.suggestions[0].type").value("NEXT_STEP_REMINDER"))
+                .andExpect(jsonPath("$.suggestions[0].acceptAction.method").value("POST"));
+        // The suggestion belongs to that one response only
+        mvc.perform(post("/api/v1/tasks/" + task.at("/steps/1/id").asText() + "/complete").with(owner.auth()))
+                .andExpect(jsonPath("$.suggestions", hasSize(0)));
     }
 
     @Test

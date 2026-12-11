@@ -9,10 +9,14 @@ import com.homi.notifications.application.NotificationSettingsService;
 import com.homi.notifications.application.NotificationType;
 import com.homi.notifications.application.NotificationView;
 import com.homi.notifications.application.PushSubscriptionService;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.annotation.Nullable;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
@@ -92,6 +96,10 @@ class NotificationController {
     }
 
     @PostMapping("/push-subscriptions")
+    @ApiResponse(responseCode = "201", description = "This browser is now registered",
+            content = @Content(schema = @Schema(implementation = SubscriptionId.class)))
+    @ApiResponse(responseCode = "200", description = "Already registered (or moved from another user)",
+            content = @Content(schema = @Schema(implementation = SubscriptionId.class)))
     ResponseEntity<SubscriptionId> register(HouseholdContext context, @Valid @RequestBody RegisterRequest request) {
         PushSubscriptionService.Registration registration =
                 subscriptions.register(context, request.fcmToken(), request.userAgent());
@@ -107,7 +115,9 @@ class NotificationController {
     }
 
     /** API.md §7.7 {@code Notification}. */
-    record NotificationResponse(UUID id, NotificationType type, String title, String body, String targetPath,
+    @Schema(name = "Notification")
+    record NotificationResponse(UUID id, NotificationType type, String title, @Nullable String body,
+                                @Nullable String targetPath,
                                 boolean read, Instant createdAt) {
 
         static NotificationResponse from(NotificationView view) {
@@ -121,6 +131,7 @@ class NotificationController {
 
     record SettingsRequest(@NotNull @Size(min = 8, max = 8) List<@Valid @NotNull TypeToggle> types) {
 
+        @Schema(name = "NotificationTypeToggle")
         record TypeToggle(@NotNull NotificationType type, @NotNull Boolean enabled) {
         }
     }
@@ -131,6 +142,7 @@ class NotificationController {
     record UnregisterRequest(@NotBlank @Size(max = 4096) String fcmToken) {
     }
 
+    @Schema(name = "PushSubscriptionId")
     record SubscriptionId(UUID id) {
     }
 }

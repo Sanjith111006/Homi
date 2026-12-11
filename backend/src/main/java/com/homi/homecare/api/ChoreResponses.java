@@ -10,6 +10,8 @@ import com.homi.homecare.application.ChoreView;
 import com.homi.homecare.application.OccurrenceView;
 import com.homi.homecare.domain.ChoreCategory;
 import com.homi.homecare.domain.OccurrenceStatus;
+import jakarta.annotation.Nullable;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,8 +25,10 @@ final class ChoreResponses {
     }
 
     /** API.md §7.4 {@code Chore}. */
+    @Schema(name = "Chore")
     record ChoreResponse(UUID id, String title, ChoreCategory category, RecurrenceDto recurrence, LocalDate startDate,
-                         @JsonFormat(pattern = "HH:mm") LocalTime dueTime, UserRef assignee, UserRef createdBy,
+                         @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime, @Nullable UserRef assignee,
+                         UserRef createdBy,
                          boolean active, boolean canDelete, int version) {
 
         static ChoreResponse from(ChoreView view) {
@@ -35,10 +39,12 @@ final class ChoreResponses {
     }
 
     /** API.md §7.4 {@code ChoreOccurrence}. */
+    @Schema(name = "ChoreOccurrence")
     record OccurrenceResponse(UUID id, UUID choreId, String title, ChoreCategory category, LocalDate dueDate,
-                              @JsonFormat(pattern = "HH:mm") LocalTime dueTime, LocalDate scheduledDate,
-                              UserRef assignee, OccurrenceStatus status, @JsonProperty("isOverdue") boolean isOverdue,
-                              UserRef completedBy, Instant completedAt, boolean canComplete) {
+                              @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime, LocalDate scheduledDate,
+                              @Nullable UserRef assignee, OccurrenceStatus status,
+                              @JsonProperty("isOverdue") boolean isOverdue, @Nullable UserRef completedBy,
+                              @Nullable Instant completedAt, boolean canComplete) {
 
         static OccurrenceResponse from(OccurrenceView view) {
             return new OccurrenceResponse(view.id(), view.choreId(), view.title(), view.category(), view.dueDate(),
@@ -48,8 +54,10 @@ final class ChoreResponses {
     }
 
     /** API.md §8.5 history response. */
+    @Schema(name = "ChoreHistory")
     record HistoryResponse(List<SummaryLine> summary, PageResponse<OccurrenceResponse> occurrences) {
 
+        @Schema(name = "ChoreHistorySummary")
         record SummaryLine(UserRef member, long done, long missed) {
         }
 

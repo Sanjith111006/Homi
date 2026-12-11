@@ -1,5 +1,7 @@
 package com.homi.common.web;
 
+import jakarta.annotation.Nullable;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +11,7 @@ import java.util.UUID;
  * Response of endpoints that can trigger intelligence rules (API.md §7.2): the primary resource
  * plus linked changes (with undo), suggestions and non-fatal warnings.
  */
-public record ActionResult<T>(T data, LinkedChanges linkedChanges, List<Suggestion> suggestions,
+public record ActionResult<T>(T data, @Nullable LinkedChanges linkedChanges, List<Suggestion> suggestions,
                               List<Warning> warnings) {
 
     public static <T> ActionResult<T> of(T data) {
@@ -25,7 +27,8 @@ public record ActionResult<T>(T data, LinkedChanges linkedChanges, List<Suggesti
      * @param kind    {@code CREATED}, {@code UPDATED} or {@code DELETED}
      * @param summary user-facing sentence, at most 200 characters
      */
-    public record Change(String module, String kind, String summary, UUID targetId, String targetPath) {
+    @Schema(name = "LinkedChange")
+    public record Change(String module, String kind, String summary, UUID targetId, @Nullable String targetPath) {
     }
 
     /** A follow-up needing confirmation; {@code acceptAction} is the exact request to send if accepted. */

@@ -50,6 +50,11 @@
 ### 1.2 Principles
 
 1. **One contract.** The OpenAPI spec generated from the backend is the contract. Frontend types are generated from it (ARCHITECTURE.md §2.2).
+   - The spec is OpenAPI 3.0, served at `/api/v1/openapi.json`. Types are generated into `frontend/src/api/generated/schema.ts` with `npm run generate:api` (backend running) or `npx openapi-typescript ../backend/target/openapi/openapi.json -o src/api/generated/schema.ts` after the backend tests have written the spec. Nobody edits the generated file.
+   - Schema names are the names in Section 7 (`Me`, `Task`, `ChoreOccurrence`…), whatever the Java class is called.
+   - Response fields are always present (`required`); a field that can be empty is `nullable` (`T | null`), except fields that are omitted when empty (e.g. a Member's `inviteCode`, the recurrence fields that do not apply to its type), which are optional. Request fields that PATCH can clear are `nullable`.
+   - Every operation documents its errors as `ProblemDetails` (Section 5.2).
+   - Two request or response classes must never share a schema name; a duplicate silently replaces the other in the spec.
 2. **Server decides.** Every authorization and business rule is enforced on the server. The UI hiding a button is never a security control.
 3. **Scope from the session, never from the request.** The household and user are taken from the authenticated session. No endpoint accepts a `householdId` parameter.
 4. **Secrets stay on the server.** The browser receives only public configuration (Section 13.2).

@@ -3,8 +3,7 @@ package com.homi.household.application;
 import com.homi.common.error.ValidationException;
 import com.homi.common.security.HouseholdContext;
 import com.homi.household.persistence.PantryStapleStore;
-import com.homi.pantry.application.PantryQueryService;
-import com.homi.pantry.application.PantryQueryService.IngredientRef;
+import com.homi.household.application.IngredientCatalog.Ingredient;
 import java.time.Clock;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -26,19 +25,19 @@ public class PantryStapleService {
     public static final int MAX_STAPLES = 50;
 
     private final PantryStapleStore staples;
-    private final PantryQueryService pantry;
+    private final IngredientCatalog catalog;
     private final Clock clock;
 
-    PantryStapleService(PantryStapleStore staples, PantryQueryService pantry, Clock clock) {
+    PantryStapleService(PantryStapleStore staples, IngredientCatalog catalog, Clock clock) {
         this.staples = staples;
-        this.pantry = pantry;
+        this.catalog = catalog;
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
-    public List<IngredientRef> list(HouseholdContext context) {
+    public List<Ingredient> list(HouseholdContext context) {
         UUID householdId = context.requireHouseholdId();
-        return sorted(pantry.ingredients(householdId, staples.findIngredientIds(householdId)));
+        return sorted(catalog.findVisible(householdId, staples.findIngredientIds(householdId)));
     }
 
     /**
@@ -46,14 +45,14 @@ public class PantryStapleService {
      * ingredients or its own custom ones), otherwise {@code 400}.
      */
     @Transactional
-    public List<IngredientRef> replace(HouseholdContext context, List<UUID> ingredientIds) {
+    public List<Ingredient> replace(HouseholdContext context, List<UUID> ingredientIds) {
         UUID householdId = context.requireOwnerHouseholdId();
         Set<UUID> unique = new HashSet<>(ingredientIds);
         if (ingredientIds.size() > MAX_STAPLES || unique.size() != ingredientIds.size() || unique.contains(null)) {
             throw ValidationException.ofField("ingredientIds", "INVALID_VALUE",
                     "Choose up to 50 different ingredients.");
         }
-        Map<UUID, IngredientRef> visible = pantry.ingredients(householdId, unique);
+        Map<UUID, Ingredient> visible = catalog.findVisible(householdId, unique);
         if (!visible.keySet().containsAll(unique)) {
             throw ValidationException.ofField("ingredientIds", "INVALID_VALUE", "Some ingredients don't exist.");
         }
@@ -61,9 +60,9 @@ public class PantryStapleService {
         return sorted(visible);
     }
 
-    private static List<IngredientRef> sorted(Map<UUID, IngredientRef> refs) {
+    private static List<Ingredient> sorted(Map<UUID, Ingredient> refs) {
         return refs.values().stream()
-                .sorted(Comparator.comparing(IngredientRef::name, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(Ingredient::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 }

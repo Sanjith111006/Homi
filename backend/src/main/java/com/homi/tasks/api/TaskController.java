@@ -3,6 +3,7 @@ package com.homi.tasks.api;
 import com.homi.common.web.RecurrenceDto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.homi.common.security.HouseholdContext;
+import com.homi.common.web.ActionBatchRecorder;
 import com.homi.common.web.ActionResult;
 import com.homi.tasks.api.TaskRequests.CreateTaskRequest;
 import com.homi.tasks.api.TaskRequests.FromTemplateRequest;
@@ -14,6 +15,8 @@ import com.homi.tasks.application.TaskService;
 import com.homi.tasks.application.TaskView;
 import com.homi.tasks.domain.TaskTemplate;
 import jakarta.validation.Valid;
+import jakarta.annotation.Nullable;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -36,9 +39,11 @@ import org.springframework.web.bind.annotation.RestController;
 class TaskController {
 
     private final TaskService taskService;
+    private final ActionBatchRecorder recorder;
 
-    TaskController(TaskService taskService) {
+    TaskController(TaskService taskService, ActionBatchRecorder recorder) {
         this.taskService = taskService;
+        this.recorder = recorder;
     }
 
     @GetMapping("/tasks")
@@ -79,11 +84,16 @@ class TaskController {
         taskService.delete(context, id, scope);
     }
 
+    /**
+     * The service commits before this returns, so the after-commit rules (R4 "Update pantry?", R7
+     * next-step reminder) have already added their suggestions, which {@code attach} puts in the
+     * response (API.md §7.2).
+     */
     @PostMapping("/tasks/{id}/complete")
     ActionResult<TaskResponse> complete(HouseholdContext context, @PathVariable UUID id) {
         ActionResult<TaskView> result = taskService.complete(context, id);
-        return new ActionResult<>(TaskResponse.from(result.data()), result.linkedChanges(), result.suggestions(),
-                result.warnings());
+        return recorder.attach(new ActionResult<>(TaskResponse.from(result.data()), result.linkedChanges(),
+                result.suggestions(), result.warnings()));
     }
 
     @PostMapping("/tasks/{id}/reopen")
@@ -109,9 +119,11 @@ class TaskController {
     }
 
     /** API.md §7.4 {@code RescheduleOptions}. */
-    record RescheduleOptionsResponse(Slot laterToday, Slot tomorrow) {
+    @Schema(name = "RescheduleOptions")
+    record RescheduleOptionsResponse(@Nullable Slot laterToday, Slot tomorrow) {
 
-        record Slot(LocalDate dueDate, @JsonFormat(pattern = "HH:mm") LocalTime dueTime) {
+        @Schema(name = "RescheduleSlot")
+        record Slot(LocalDate dueDate, @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime) {
         }
 
         static RescheduleOptionsResponse from(RescheduleOptions options) {
@@ -124,6 +136,7 @@ class TaskController {
     }
 
     /** API.md §7.4 {@code TaskTemplate}. */
+    @Schema(name = "TaskTemplate")
     record TaskTemplateResponse(UUID id, String code, String name, RecurrenceDto defaultRecurrence,
                                 List<String> steps) {
 
