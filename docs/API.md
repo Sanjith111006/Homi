@@ -380,7 +380,7 @@ Endpoints that can trigger intelligence rules (Section 9.3) return an `ActionRes
 
 | Field | Type | Description |
 |---|---|---|
-| `type` | enum | `NEXT_STEP_REMINDER` (R7), `RESCHEDULE` (R8), `IRON_OUTFIT` (R10) |
+| `type` | enum | `UPDATE_PANTRY` (R4), `NEXT_STEP_REMINDER` (R7), `RESCHEDULE` (R8), `IRON_OUTFIT` (R10) |
 | `message` | string | e.g. "Remind you to dry clothes in 60 min?" |
 | `acceptAction` | object | `method`, `path`, `body`: the exact request the client sends if the user accepts. It always calls an endpoint the user could call directly, so the user's normal permissions apply |
 
@@ -758,10 +758,11 @@ Modules communicate only through public service interfaces and domain events (AR
 | tasks | `TaskCommandService` | Create rule task with `sourceKey` and reminder; delete task by meal plan; create suggested reminder | intelligence (R3, R7, R10) |
 | tasks | `TaskQueryService` | Overdue, due-soon and next-unlocked-step tasks for a user | intelligence (What's Next, briefing) |
 | homecare | `ChoreQueryService` | Today's, overdue and yesterday-missed occurrences for a user | intelligence |
-| wardrobe | `OutfitQueryService` | One suggestion for a user and occasion | intelligence (briefing) |
+| wardrobe | `OutfitQueryService` | Today's best suggestion for a user (College/Office on weekdays, Casual at weekends) | intelligence (briefing) |
+| wardrobe | `OutfitCommandService` | Undo a "Wear today" (remove the wear, restore last-worn dates) | intelligence (undo) |
 | notifications | `NotificationService` | Create notification with `dedupeKey` (push sent after commit) | All modules and jobs |
 | tasks, homecare | `ReminderSource` (port defined by notifications) | Claim due reminders and mark them sent, returning the notifications to create | notifications (reminder dispatcher) |
-| intelligence | `ActionBatchRecorder` | Start a batch for the current user action; record a change; attach to the response | recipes, pantry, shopping, tasks, wardrobe |
+| intelligence (interface in `common.web`) | `ActionBatchRecorder` | Start a batch for the current user action; record a change; add a suggestion; attach linked changes and suggestions to the response | recipes, pantry, shopping, tasks, wardrobe |
 
 Rules:
 
@@ -786,7 +787,7 @@ Rules:
 | `ShoppingCompleted` | shopping | householdId, userId, items (ingredientId, quantity, expiryDate), actionBatchId | In transaction |
 | `OutfitSelected` | wardrobe | householdId, userId, outfitId, wornOn | After commit |
 | `MemberJoined` / `MemberRemoved` | household | householdId, userId | After commit; personal-data cleanup on `MemberRemoved` listens in transaction (DATABASE.md §5.1) |
-| `HouseholdTimezoneChanged` | household | householdId | In transaction (tasks and homecare recompute reminder instants) |
+| `HouseholdTimezoneChanged` | household | householdId | In transaction (tasks and homecare recompute reminder instants; devices recompute schedule runs) |
 
 Event payloads contain IDs and values only, never names, emails or tokens.
 
