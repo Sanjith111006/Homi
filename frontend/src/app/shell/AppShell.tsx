@@ -3,8 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
 import { Avatar, Banner, SkeletonRows } from '@/design-system';
 import { useOnline } from '@/lib/hooks/useOnline';
-import { useShoppingCount } from '@/features/shopping';
-import { useHasOverdueToday } from '@/features/tasks';
+// Import the query modules, not the feature barrels: a barrel would pull its forms (zod, react-hook-form) into the first download.
+import { useShoppingCount } from '@/features/shopping/api/queries';
+import { useHasOverdueToday } from '@/features/tasks/api/queries';
 import { useMe } from '../providers/AuthProvider';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 import { KITCHEN_ITEMS, PRIMARY_TABS, SIDEBAR_BOTTOM, SIDEBAR_MORE, isActive, type NavItem } from './navItems';

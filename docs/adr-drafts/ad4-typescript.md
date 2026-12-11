@@ -1,0 +1,20 @@
+# ADR draft — AD4: The frontend is written in TypeScript
+
+- **Status:** Draft, not decided. Decision owner: Person 1.
+- **Decides:** ARCHITECTURE.md §17 AD4 (referenced in §2.2)
+
+## Context
+
+Options: A) TypeScript · B) JavaScript. Recommendation: **A**, because typed API contracts prevent mismatches
+between Person 1 and Persons 2–4.
+
+## Proposed decision
+
+Option **A**, in strict mode: no `any`, no `@ts-ignore` (AGENTS.md). CI runs `tsc -b`.
+
+## Consequences
+
+- The whole frontend and `e2e/` are TypeScript. `src/api/contract.ts` mirrors API.md and caught real mismatches
+  during integration (the login response shape, nullable former-member fields).
+- ARCHITECTURE §2.2 plans types generated from the backend's OpenAPI spec. Until the backend publishes it,
+  `contract.ts` is maintained by hand.

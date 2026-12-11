@@ -15,6 +15,8 @@ interface AuthContextValue {
   meLoading: boolean;
   /** Set when a 401 could not be refreshed; the login page shows the PRD message. */
   sessionExpired: boolean;
+  /** True after a deliberate logout, so the guard sends people to a plain login page (no `?next=`). */
+  signedOut: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -33,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(tokenStore.get());
   const [started, setStarted] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
 
   useEffect(() => tokenStore.subscribe(setToken), []);
 
@@ -63,9 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const acceptToken = useCallback(
     async (res: TokenResponse) => {
+      // The token response already carries the user (API.md §3.2), so no extra /me round trip.
+      queryClient.setQueryData(meKey, res.user);
       tokenStore.set(res.accessToken);
       setSessionExpired(false);
-      await queryClient.fetchQuery({ queryKey: meKey, queryFn: () => api.get<Me>('/me') });
+      setSignedOut(false);
     },
     [queryClient],
   );
@@ -95,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.post('/auth/logout', undefined, { headers: { 'X-HOMI-Refresh': '1' } });
     } finally {
+      setSignedOut(true);
       tokenStore.set(null);
       queryClient.clear();
       clearSessionState();
@@ -109,12 +115,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       me: meQuery.data ?? null,
       meLoading: Boolean(token) && meQuery.isPending,
       sessionExpired,
+      signedOut,
       login,
       signup,
       logout,
       refetchMe: meQuery.refetch,
     }),
-    [status, meQuery.data, meQuery.isPending, meQuery.refetch, token, sessionExpired, login, signup, logout],
+    [status, meQuery.data, meQuery.isPending, meQuery.refetch, token, sessionExpired, signedOut, login, signup, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

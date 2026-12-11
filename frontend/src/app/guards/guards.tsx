@@ -19,10 +19,12 @@ export function PublicOnly({ children }: { children: ReactNode }) {
 
 /** Not logged in → login, then back to the requested URL. */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { status, me, meLoading } = useAuth();
+  const { status, me, meLoading, signedOut } = useAuth();
   const location = useLocation();
   if (status === 'starting' || meLoading) return <AppLoading />;
   if (status !== 'authenticated' || !me) {
+    // A deliberate logout starts fresh; only an expired session or a deep link keeps where you were.
+    if (signedOut) return <Navigate to="/login" replace />;
     const next = `${location.pathname}${location.search}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
@@ -36,10 +38,13 @@ export function RequireHousehold({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** S4 is only for users without a household. */
+/**
+ * S4 is only for users without a household. Right after create/join this guard re-renders before the
+ * page's own navigation lands, so it sends people on to S5 (quick start), which links to Home.
+ */
 export function RequireNoHousehold({ children }: { children: ReactNode }) {
   const { me } = useAuth();
-  if (me?.household) return <Navigate to="/home" replace />;
+  if (me?.household) return <Navigate to="/onboarding/start" replace />;
   return <>{children}</>;
 }
 

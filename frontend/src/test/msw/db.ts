@@ -549,8 +549,8 @@ export function userIdFromToken(token: string | null): string | null {
 export function userRef(id: string | null): UserRef | null {
   if (!id) return null;
   const u = db.users.find((x) => x.id === id);
-  if (!u || !u.householdId) return { id, name: 'Former member', colourIndex: 9, formerMember: true };
-  return { id: u.id, name: u.name, colourIndex: u.colourIndex ?? 9 };
+  if (!u || !u.householdId) return { id: null, name: null, colourIndex: null, formerMember: true };
+  return { id: u.id, name: u.name, colourIndex: u.colourIndex ?? 9, formerMember: false };
 }
 export function householdOf(userId: string): HouseholdRec | undefined {
   const u = db.users.find((x) => x.id === userId);

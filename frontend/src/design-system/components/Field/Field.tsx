@@ -24,7 +24,7 @@ export function Field({ label, optional, helper, error, hideLabel, children }: F
     <div className={styles.field}>
       <label htmlFor={id} className={hideLabel ? 'visually-hidden' : styles.label}>
         {label}
-        {optional ? <span className={styles.optional}> (optional)</span> : null}
+        {optional ? <>{' '}<span className={styles.optional}>(optional)</span></> : null}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error ? (

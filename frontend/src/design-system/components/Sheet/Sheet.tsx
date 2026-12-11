@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { Button } from '../Button';
+import { useReturnFocus } from '../../hooks/useReturnFocus';
 import { IconButton } from '../IconButton';
 import styles from './Sheet.module.css';
 
@@ -26,6 +27,7 @@ export interface SheetProps {
  */
 export function Sheet({ open, onOpenChange, title, description, children, footer, dirty, onSubmit }: SheetProps) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const onCloseAutoFocus = useReturnFocus(open);
 
   useEffect(() => {
     if (!open) setConfirmDiscard(false);
@@ -71,7 +73,7 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content
           className={styles.sheet}
-          aria-describedby={description ? undefined : undefined}
+          onCloseAutoFocus={onCloseAutoFocus}
           onOpenAutoFocus={(e) => {
             // Autofocus the first field on desktop only, so the keyboard doesn't cover the form on mobile (DESIGN §9.1).
             if (window.matchMedia('(max-width: 599px)').matches) {

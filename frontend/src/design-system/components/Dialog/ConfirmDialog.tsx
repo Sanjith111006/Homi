@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '../Button';
 import styles from './Dialog.module.css';
+import { useReturnFocus } from '../../hooks/useReturnFocus';
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -21,11 +22,12 @@ export interface ConfirmDialogProps {
 
 /** Confirmations only: permanent, destructive or multi-item changes (DESIGN §2.6, §7.18). */
 export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, tone = 'danger', loading, confirmDisabled, children }: ConfirmDialogProps) {
+  const onCloseAutoFocus = useReturnFocus(open);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
-        <Dialog.Content className={styles.dialog} role="alertdialog">
+        <Dialog.Content className={styles.dialog} role="alertdialog" onCloseAutoFocus={onCloseAutoFocus}>
           <Dialog.Title className={styles.title}>{title}</Dialog.Title>
           <Dialog.Description className={styles.text}>{description}</Dialog.Description>
           {children}

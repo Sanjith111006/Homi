@@ -72,9 +72,11 @@ export type LocalTime = string;
 export type Instant = string;
 
 // ---- §3.2 Token response ----
+/** API.md §3.2. The refresh token is only ever a cookie. */
 export interface TokenResponse {
   accessToken: string;
-  expiresIn: number;
+  accessTokenExpiresAt: Instant;
+  user: Me;
 }
 
 // ---- §6.1 Page envelope ----
@@ -110,11 +112,12 @@ export interface Quantity {
   amount: number;
   unit: Unit;
 }
+/** API.md §7.1: `id`, `name` and `colourIndex` are null with `formerMember: true` once the user has left (DR-03). */
 export interface UserRef {
-  id: string;
-  name: string;
-  colourIndex: number;
-  formerMember?: boolean;
+  id: string | null;
+  name: string | null;
+  colourIndex: number | null;
+  formerMember: boolean;
 }
 export interface IngredientRef {
   id: string;
@@ -125,9 +128,10 @@ export interface IngredientRef {
 }
 export interface Recurrence {
   type: RecurrenceType;
-  weekdays?: Weekday[];
-  monthDay?: number;
-  intervalDays?: number;
+  /** The API sends unused fields as null. */
+  weekdays?: Weekday[] | null;
+  monthDay?: number | null;
+  intervalDays?: number | null;
 }
 
 // ---- §7.2 Action results ----

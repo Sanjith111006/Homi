@@ -42,7 +42,8 @@ function newCode(): string {
 
 function tokenResponse(u: UserRec, status = 200) {
   setSessionUserId(u.id);
-  return HttpResponse.json({ accessToken: tokenFor(u.id), expiresIn: 900 }, { status });
+  const accessTokenExpiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+  return HttpResponse.json({ accessToken: tokenFor(u.id), accessTokenExpiresAt, user: toMe(u) }, { status });
 }
 
 export const accountHandlers = [

@@ -12,6 +12,9 @@
   --color-text-secondary: #5c554c;
   --color-text-muted: #6f665b;
   --color-text-inverse: #ffffff;
+  /* Tints for text and focus rings on the ink toast surface (DESIGN §7.19): 10.0:1 and 11.5:1 on #1f1b16. */
+  --color-on-ink-danger: #f2b8b5;
+  --color-on-ink-primary: #b8dcc8;
   --color-overlay: rgb(31 27 22 / 0.4);
 
   /* 3.2 Brand ("Curry leaf") */

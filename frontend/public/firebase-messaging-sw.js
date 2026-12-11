@@ -16,13 +16,16 @@ const config = {
 if (config.apiKey && config.projectId) {
   firebase.initializeApp(config);
   const messaging = firebase.messaging();
+  // Messages are data-only (API.md §8.12), so this worker is the only place a notification is shown.
   messaging.onBackgroundMessage((payload) => {
     const data = payload.data || {};
-    const title = (payload.notification && payload.notification.title) || data.title || 'HOMI';
-    const body = (payload.notification && payload.notification.body) || data.body || '';
+    const title = data.title || 'HOMI';
+    const body = data.body || '';
     self.registration.showNotification(title, {
       body,
       icon: '/icons/icon.svg',
+      // One entry per notification even if FCM delivers the message twice.
+      tag: data.notificationId || undefined,
       data: { targetPath: typeof data.targetPath === 'string' && data.targetPath.startsWith('/') ? data.targetPath : '/notifications' },
     });
   });

@@ -23,7 +23,7 @@ export function FilterChip({ label, selected, onToggle, leading, count }: Filter
     >
       {leading ?? (selected ? <Check size={16} strokeWidth={2} aria-hidden /> : null)}
       {label}
-      {count !== undefined ? <span className="tabular">{count}</span> : null}
+      {count !== undefined ? <>{' '}<span className="tabular">{count}</span></> : null}
     </button>
   );
 }

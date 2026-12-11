@@ -19,7 +19,8 @@ export function Tabs<T extends string>({ label, value, onValueChange, tabs, chil
         {tabs.map((t) => (
           <RadixTabs.Trigger key={t.value} value={t.value} className={styles.tab}>
             {t.label}
-            {t.count ? <span className={styles.count}>{t.count}</span> : null}
+            {/* The space keeps the accessible name "Today 3", not "Today3"; flex layout does not render it. */}
+            {t.count ? <>{' '}<span className={styles.count}>{t.count}</span></> : null}
           </RadixTabs.Trigger>
         ))}
       </RadixTabs.List>
@@ -50,9 +51,12 @@ export function TabLinks({ label, links }: TabLinksProps) {
           <NavLink key={l.to} to={l.to} end={l.end} className={styles.tab}>
             {l.label}
             {l.count ? (
-              <span className={styles.count} aria-label={`${l.count} to buy`}>
-                {l.count}
-              </span>
+              <>
+                {' '}
+                <span className={styles.count} aria-label={`${l.count} to buy`}>
+                  {l.count}
+                </span>
+              </>
             ) : null}
           </NavLink>
         ))}
