@@ -12,6 +12,11 @@ const ACCEPT_LABELS: Partial<Record<Suggestion['type'], string>> = {
   IRON_OUTFIT: 'Add task',
 };
 
+const ACCEPTED_MESSAGES: Partial<Record<Suggestion['type'], string>> = {
+  NEXT_STEP_REMINDER: 'Reminder set',
+  IRON_OUTFIT: 'Task added',
+};
+
 /**
  * Rules that need the user's OK (R7, R10) come back as suggestions (API.md §7.2).
  * Shows each as a toast with one accept action that replays the server-provided request.
@@ -34,7 +39,7 @@ export function useSuggestionToasts() {
             try {
               await request(s.acceptAction.method, s.acceptAction.path, { body: s.acceptAction.body, idempotencyKey: newId() });
               void qc.invalidateQueries({ queryKey: [QUERY_ROOTS.tasks] });
-              toast.show({ message: 'Reminder set', tone: 'success' });
+              toast.show({ message: ACCEPTED_MESSAGES[s.type] ?? 'Done', tone: 'success' });
             } catch (error) {
               toast.show({ message: errorMessage(error), tone: 'error' });
             }

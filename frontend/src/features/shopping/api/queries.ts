@@ -63,10 +63,19 @@ export interface RestockLine {
   expiryDate?: string | null;
 }
 
+/**
+ * Done shopping (J3). Refreshes the list and the pantry itself: the response usually has no linked changes
+ * (API.md §8.8), so the linked-change toast does not invalidate anything here.
+ */
 export function useCompleteShopping() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ items, key }: { items: RestockLine[]; key: string }) =>
       api.post<ActionResult<PantryItem[]>>('/shopping/complete', { items }, { idempotencyKey: key }),
+    onSuccess: () =>
+      [QUERY_ROOTS.shopping, QUERY_ROOTS.pantry, QUERY_ROOTS.recipes, QUERY_ROOTS.whatsNext, QUERY_ROOTS.briefing].forEach(
+        (root) => void qc.invalidateQueries({ queryKey: [root] }),
+      ),
   });
 }
 

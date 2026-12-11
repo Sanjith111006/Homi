@@ -14,6 +14,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': { target: 'http://localhost:8080', changeOrigin: false },
+      // Wardrobe photos when the backend stores them on local disk (no CLOUDINARY_URL).
+      '/dev-images': { target: 'http://localhost:8080', changeOrigin: false },
     },
   },
   build: {

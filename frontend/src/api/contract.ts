@@ -1,68 +1,40 @@
 /**
- * TEMPORARY mirror of the API contract in docs/API.md §7 and DATABASE.md §2.5.
+ * The API contract (docs/API.md §7) as the frontend uses it.
  *
- * AGENTS.md §6.1 says API types must come from `src/api/generated/` (openapi-typescript).
- * The backend's OpenAPI spec does not exist yet, so these types are transcribed from API.md
- * to let the frontend be built against MSW mocks first (TEAM.md §3.1).
- * When `npm run generate:api` works, replace this file with re-exports of the generated types
- * and fix any differences on the side that is wrong (usually the backend contract).
+ * AGENTS.md §6.1: API types come from `src/api/generated/schema.ts` (`npm run generate:api`, never edited by hand).
+ * - Modules whose backend follows the contract conventions (common, accounts, household, tasks, homecare,
+ *   notifications: backend `ContractConventions`) are re-exported from the generated schema below.
+ * - The other modules' schemas are still generated with every field optional and some names differ from API.md
+ *   (`PantryItemResponse` for `PantryItem`). Until their backend owners annotate them, those types stay written
+ *   from API.md here, and `contract.check.ts` fails the type check if a field is added, removed or renamed on
+ *   either side.
  */
+import type { components } from './generated/schema';
 
-// ---- DATABASE.md §2.5 shared enumerations ----
-export type Role = 'OWNER' | 'MEMBER';
-export type Diet = 'VEGETARIAN' | 'VEGAN' | 'EGGETARIAN' | 'NON_VEGETARIAN';
-export type Cuisine = 'INDIAN' | 'INDO_CHINESE' | 'ITALIAN' | 'MEXICAN' | 'CONTINENTAL' | 'OTHER';
-export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK';
-export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
-export type Priority = 'LOW' | 'MEDIUM' | 'HIGH';
-export type RecurrenceType = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'EVERY_N_DAYS';
-export type ChoreCategory = 'CLEANING' | 'KITCHEN' | 'LAUNDRY' | 'PLANTS' | 'PETS' | 'MAINTENANCE' | 'OTHER';
-export type IngredientCategory =
-  | 'VEGETABLES'
-  | 'FRUITS'
-  | 'DAIRY'
-  | 'GRAINS_PULSES'
-  | 'SPICES'
-  | 'MEAT_SEAFOOD'
-  | 'BAKERY'
-  | 'SNACKS'
-  | 'BEVERAGES'
-  | 'CONDIMENTS'
-  | 'FROZEN'
-  | 'OTHER';
-export type Unit = 'G' | 'KG' | 'ML' | 'L' | 'PCS' | 'PACKET' | 'DOZEN' | 'TBSP' | 'TSP';
-export type StorageLocation = 'FRIDGE' | 'FREEZER' | 'SHELF';
-export type ClothingCategory = 'TOP' | 'BOTTOM' | 'DRESS' | 'OUTERWEAR' | 'FOOTWEAR' | 'ACCESSORY';
-export type ClothingColour =
-  | 'BLACK'
-  | 'WHITE'
-  | 'GREY'
-  | 'NAVY'
-  | 'BLUE'
-  | 'LIGHT_BLUE'
-  | 'GREEN'
-  | 'OLIVE'
-  | 'RED'
-  | 'MAROON'
-  | 'PINK'
-  | 'YELLOW'
-  | 'ORANGE'
-  | 'BROWN'
-  | 'BEIGE';
-export type Occasion = 'COLLEGE_OFFICE' | 'CASUAL' | 'PARTY' | 'FORMAL' | 'ETHNIC_FESTIVE' | 'GYM';
-export type Season = 'SUMMER' | 'MONSOON' | 'WINTER' | 'ALL';
-export type DeviceType = 'LIGHT' | 'PLUG' | 'FAN' | 'AC' | 'ROBOT_VACUUM' | 'WASHING_MACHINE';
+type S = components['schemas'];
+
+// ---- DATABASE.md §2.5 shared enumerations, taken from the generated schema ----
+export type Role = S['HouseholdMember']['role'];
+export type Diet = S['CreateRecipeRequest']['diet'];
+export type Cuisine = S['CreateRecipeRequest']['cuisine'];
+export type MealType = S['CreateRecipeRequest']['mealTypes'][number];
+export type Difficulty = S['CreateRecipeRequest']['difficulty'];
+export type Priority = S['Task']['priority'];
+export type RecurrenceType = S['Recurrence']['type'];
+export type ChoreCategory = S['Chore']['category'];
+export type IngredientCategory = NonNullable<S['CreateIngredientRequest']['category']>;
+export type Unit = S['QuantityDto']['unit'];
+export type StorageLocation = NonNullable<S['AddStockRequest']['storageLocation']>;
+export type ClothingCategory = S['CreateItemRequest']['category'];
+export type ClothingColour = S['CreateItemRequest']['colour'];
+export type Occasion = S['OutfitRequest']['occasion'];
+export type Season = NonNullable<S['CreateItemRequest']['seasons']>[number];
+export type DeviceType = S['CreateDeviceRequest']['type'];
+/** Not in the generated schema: RuleSettingResponse.ruleId is a plain string. */
 export type RuleId = 'R1' | 'R2' | 'R3' | 'R4' | 'R5' | 'R6' | 'R7' | 'R8' | 'R9' | 'R10' | 'R11';
-export type NotificationType =
-  | 'TASK_REMINDER'
-  | 'CHORE_DUE'
-  | 'CHORE_MISSED'
-  | 'EXPIRY_ALERT'
-  | 'LOW_STOCK'
-  | 'COOKING_REMINDER'
-  | 'MORNING_BRIEFING'
-  | 'HOUSEHOLD';
-export type Weekday = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN';
+export type NotificationType = S['Notification']['type'];
+export type Weekday = NonNullable<S['Recurrence']['weekdays']>[number];
+export type ErrorCode = S['ProblemDetails']['code'];
 
 /** ISO local date, `YYYY-MM-DD`. */
 export type LocalDate = string;
@@ -73,11 +45,7 @@ export type Instant = string;
 
 // ---- §3.2 Token response ----
 /** API.md §3.2. The refresh token is only ever a cookie. */
-export interface TokenResponse {
-  accessToken: string;
-  accessTokenExpiresAt: Instant;
-  user: Me;
-}
+export type TokenResponse = S['TokenResponse'];
 
 // ---- §6.1 Page envelope ----
 export interface Page<T> {
@@ -89,23 +57,12 @@ export interface Page<T> {
 }
 
 // ---- §5.2 Problem details ----
-export interface FieldError {
-  field: string;
+export type FieldError = S['FieldError'];
+export type ProblemDetails = Omit<S['ProblemDetails'], 'code' | 'current'> & {
+  /** A known `ErrorCode`; kept as string so a code added on the server degrades to the generic message. */
   code: string;
-  message: string;
-}
-export interface ProblemDetails {
-  type: string;
-  title: string;
-  status: number;
-  detail: string;
-  instance: string;
-  code: string;
-  requestId: string;
-  fieldErrors?: FieldError[];
   current?: unknown;
-  retryAfterSeconds?: number;
-}
+};
 
 // ---- §7.1 Common value objects ----
 export interface Quantity {
@@ -113,12 +70,7 @@ export interface Quantity {
   unit: Unit;
 }
 /** API.md §7.1: `id`, `name` and `colourIndex` are null with `formerMember: true` once the user has left (DR-03). */
-export interface UserRef {
-  id: string | null;
-  name: string | null;
-  colourIndex: number | null;
-  formerMember: boolean;
-}
+export type UserRef = S['UserRef'];
 export interface IngredientRef {
   id: string;
   name: string;
@@ -126,28 +78,17 @@ export interface IngredientRef {
   canonicalUnit: Unit;
   isCustom: boolean;
 }
-export interface Recurrence {
-  type: RecurrenceType;
-  /** The API sends unused fields as null. */
-  weekdays?: Weekday[] | null;
-  monthDay?: number | null;
-  intervalDays?: number | null;
-}
+/** The API sends the fields that do not apply to the type as null. */
+export type Recurrence = S['Recurrence'];
 
 // ---- §7.2 Action results ----
 export type ChangeModule = 'TASKS' | 'PANTRY' | 'RECIPES' | 'SHOPPING' | 'WARDROBE';
-export interface LinkedChange {
-  module: ChangeModule;
-  kind: 'CREATED' | 'UPDATED' | 'DELETED';
-  summary: string;
-  targetId: string;
-  targetPath: string;
-}
-export interface LinkedChanges {
-  actionBatchId: string;
-  undoExpiresAt: Instant;
-  changes: LinkedChange[];
-}
+/** `module` and `kind` are plain strings in the spec; the UI knows the `ChangeModule` values and falls back for others. */
+export type LinkedChange = Omit<S['LinkedChange'], 'module' | 'kind'> & {
+  module: string;
+  kind: string;
+};
+export type LinkedChanges = Omit<S['LinkedChanges'], 'changes'> & { changes: LinkedChange[] };
 export type SuggestionType = 'NEXT_STEP_REMINDER' | 'RESCHEDULE' | 'IRON_OUTFIT' | 'UPDATE_PANTRY';
 export interface Suggestion {
   type: SuggestionType;
@@ -167,67 +108,15 @@ export interface ActionResult<T> {
 }
 
 // ---- §7.3 Account and household ----
-export interface HouseholdSummary {
-  id: string;
-  name: string;
-  timezone: string;
-}
-export interface Me {
-  id: string;
-  name: string;
-  email: string;
-  briefingTime: LocalTime;
-  household: HouseholdSummary | null;
-  role: Role | null;
-  colourIndex: number | null;
-}
-export interface HouseholdMember {
-  userId: string;
-  name: string;
-  role: Role;
-  colourIndex: number;
-  joinedAt: Instant;
-  isCurrentUser: boolean;
-}
-export interface Household {
-  id: string;
-  name: string;
-  timezone: string;
-  dietaryPreference: Diet | null;
-  preferredCuisines: Cuisine[];
-  inviteCode?: string;
-  members: HouseholdMember[];
-  version: number;
-}
+export type HouseholdSummary = S['HouseholdSummary'];
+export type Me = S['Me'];
+export type HouseholdMember = S['HouseholdMember'];
+export type Household = S['Household'];
 
 // ---- §7.4 Tasks and chores ----
-export type TaskStatus = 'PENDING' | 'DONE' | 'SKIPPED';
-export interface TaskStep {
-  id: string;
-  title: string;
-  order: number;
-  status: 'PENDING' | 'DONE';
-  locked: boolean;
-  completedAt: Instant | null;
-}
-export interface Task {
-  id: string;
-  title: string;
-  notes: string | null;
-  dueDate: LocalDate | null;
-  dueTime: LocalTime | null;
-  priority: Priority;
-  reminderOffsetMinutes: number | null;
-  recurrence: Recurrence;
-  status: TaskStatus;
-  completedAt: Instant | null;
-  isOverdue: boolean;
-  source: 'MANUAL' | 'TEMPLATE' | 'RULE';
-  mealPlanId: string | null;
-  steps: TaskStep[];
-  stepProgress: { done: number; total: number };
-  version: number;
-}
+export type TaskStatus = S['Task']['status'];
+export type TaskStep = S['TaskStep'];
+export type Task = S['Task'];
 export interface TaskWrite {
   title: string;
   notes?: string | null;
@@ -239,30 +128,9 @@ export interface TaskWrite {
   steps?: { id?: string; title: string }[];
   version?: number;
 }
-export interface TaskTemplate {
-  id: string;
-  code: string;
-  name: string;
-  defaultRecurrence: Recurrence;
-  steps: string[];
-}
-export interface RescheduleOptions {
-  laterToday: { dueDate: LocalDate; dueTime: LocalTime } | null;
-  tomorrow: { dueDate: LocalDate; dueTime: LocalTime | null };
-}
-export interface Chore {
-  id: string;
-  title: string;
-  category: ChoreCategory;
-  recurrence: Recurrence;
-  startDate: LocalDate;
-  dueTime: LocalTime | null;
-  assignee: UserRef | null;
-  createdBy: UserRef;
-  active: boolean;
-  canDelete: boolean;
-  version: number;
-}
+export type TaskTemplate = S['TaskTemplate'];
+export type RescheduleOptions = S['RescheduleOptions'];
+export type Chore = S['Chore'];
 export interface ChoreWrite {
   title: string;
   category?: ChoreCategory;
@@ -273,26 +141,9 @@ export interface ChoreWrite {
   active?: boolean;
   version?: number;
 }
-export type ChoreOccurrenceStatus = 'PENDING' | 'DONE' | 'MISSED';
-export interface ChoreOccurrence {
-  id: string;
-  choreId: string;
-  title: string;
-  category: ChoreCategory;
-  dueDate: LocalDate;
-  dueTime: LocalTime | null;
-  scheduledDate: LocalDate;
-  assignee: UserRef | null;
-  status: ChoreOccurrenceStatus;
-  isOverdue: boolean;
-  completedBy: UserRef | null;
-  completedAt: Instant | null;
-  canComplete: boolean;
-}
-export interface ChoreHistory {
-  summary: { member: UserRef; done: number; missed: number }[];
-  occurrences: Page<ChoreOccurrence>;
-}
+export type ChoreOccurrenceStatus = S['ChoreOccurrence']['status'];
+export type ChoreOccurrence = S['ChoreOccurrence'];
+export type ChoreHistory = S['ChoreHistory'];
 
 // ---- §7.5 Pantry ----
 export interface Ingredient {
@@ -523,16 +374,6 @@ export interface RuleSetting {
   description: string;
   enabled: boolean;
 }
-export interface AppNotification {
-  id: string;
-  type: NotificationType;
-  title: string;
-  body: string;
-  targetPath: string;
-  read: boolean;
-  createdAt: Instant;
-}
-export interface NotificationSettings {
-  pushPermissionRegistered: boolean;
-  types: { type: NotificationType; enabled: boolean }[];
-}
+/** `body` and `targetPath` may be null (a notification with nowhere to go). */
+export type AppNotification = S['Notification'];
+export type NotificationSettings = S['NotificationSettings'];

@@ -16,5 +16,7 @@ Option **A**, in strict mode: no `any`, no `@ts-ignore` (AGENTS.md). CI runs `ts
 
 - The whole frontend and `e2e/` are TypeScript. `src/api/contract.ts` mirrors API.md and caught real mismatches
   during integration (the login response shape, nullable former-member fields).
-- ARCHITECTURE §2.2 plans types generated from the backend's OpenAPI spec. Until the backend publishes it,
-  `contract.ts` is maintained by hand.
+- The backend now publishes its OpenAPI spec and `npm run generate:api` writes `src/api/generated/schema.ts`.
+  `contract.ts` re-exports the generated types for the modules that follow the contract conventions (account,
+  household, tasks, chores, notifications). The rest stay hand-written until their schemas are annotated, and
+  `contract.check.ts` fails the type check if their fields drift from the generated schema.

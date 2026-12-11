@@ -34,18 +34,40 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler): void {
   onSessionExpired = handler;
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 let refreshInFlight: Promise<boolean> | null = null;
 
-/** Calls POST /auth/refresh once even if several requests hit 401 together. */
+/** A busy server (429 rate limit, 503) says when to try again; refresh waits that long, up to this many times. */
+const REFRESH_BUSY_RETRIES = 3;
+const REFRESH_MAX_WAIT_MS = 15_000;
+
+/** Seconds to wait from the Problem Details `retryAfterSeconds` (API.md §12.1) or the Retry-After header. */
+async function retryAfterMs(res: Response): Promise<number> {
+  let seconds = Number(res.headers.get('Retry-After'));
+  try {
+    const problem = (await res.clone().json()) as Partial<ProblemDetails>;
+    if (typeof problem.retryAfterSeconds === 'number') seconds = problem.retryAfterSeconds;
+  } catch {
+    // No JSON body: keep the header value.
+  }
+  return Math.min(REFRESH_MAX_WAIT_MS, Math.max(1000, (Number.isFinite(seconds) ? seconds : 1) * 1000));
+}
+
+/**
+ * Calls POST /auth/refresh once even if several requests hit 401 together.
+ * Only a refusal (401) signs the user out. A rate limit or a busy server is waited out: every page load refreshes,
+ * and people sharing one home IP share the refresh limit (30 a minute, API.md §12.1).
+ */
 export function refreshAccessToken(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
-        const res = await fetch(`${API_BASE}/auth/refresh`, {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'X-HOMI-Refresh': '1', 'X-Request-Id': newId() },
-        });
+        let res = await postRefresh();
+        for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < REFRESH_BUSY_RETRIES; attempt++) {
+          await wait(await retryAfterMs(res));
+          res = await postRefresh();
+        }
         if (!res.ok) {
           tokenStore.set(null);
           return false;
@@ -63,6 +85,14 @@ export function refreshAccessToken(): Promise<boolean> {
     })();
   }
   return refreshInFlight;
+}
+
+function postRefresh(): Promise<Response> {
+  return fetch(`${API_BASE}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-HOMI-Refresh': '1', 'X-Request-Id': newId() },
+  });
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -88,7 +118,6 @@ async function toApiError(res: Response): Promise<ApiError> {
   return ApiError.fromProblem(problem, res.status);
 }
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function send(method: Method, path: string, options: RequestOptions, attempt: number, refreshed: boolean): Promise<Response> {
   const headers: Record<string, string> = { 'X-Request-Id': newId(), Accept: 'application/json', ...options.headers };

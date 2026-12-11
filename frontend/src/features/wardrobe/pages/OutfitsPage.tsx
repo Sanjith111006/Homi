@@ -4,6 +4,7 @@ import type { Occasion, OutfitSuggestion, Season } from '@/api/contract';
 import { Button, ChipRow, EmptyState, ErrorState, FilterChip, LoadingState, SegmentedControl, SkeletonCards, useToast } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useActionResult } from '@/lib/actions/useActionResult';
+import { useSuggestionToasts } from '@/lib/actions/useSuggestions';
 import { errorMessage } from '@/lib/errors/messages';
 import { CLOTHING_CATEGORY_LABELS, OCCASION_LABELS, SEASON_LABELS } from '@/lib/format/labels';
 import { useSessionState } from '@/lib/hooks/useSessionState';
@@ -20,6 +21,7 @@ const SEASONS: Season[] = ['SUMMER', 'MONSOON', 'WINTER'];
 export function OutfitsPage() {
   const toast = useToast();
   const showResult = useActionResult();
+  const showSuggestions = useSuggestionToasts();
   const [occasion, setOccasion] = useSessionState<Occasion>('outfits.occasion', 'COLLEGE_OFFICE');
   const [season, setSeason] = useSessionState<Season | null>('outfits.season', null);
   const [shuffle, setShuffle] = useState(0);
@@ -91,7 +93,15 @@ export function OutfitsPage() {
                       onClick={() =>
                         wear.mutate(
                           { clothingItemIds: ids(s), occasion },
-                          { onSuccess: (r) => showResult(r, 'Have a good day'), onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) },
+                          {
+                            onSuccess: (r) => {
+                              // One toast at a time (DESIGN §7.19): R10's "Iron outfit" offer (J7 step 5) replaces the
+                              // plain confirmation, as on My Day.
+                              if (r.linkedChanges || r.warnings.length || !r.suggestions.length) showResult(r, 'Have a good day');
+                              showSuggestions(r.suggestions);
+                            },
+                            onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
+                          },
                         )
                       }
                     >

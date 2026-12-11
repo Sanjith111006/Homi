@@ -22,11 +22,17 @@ test('J4 Laundry: steps unlock in order and the parent completes itself', async 
   for (const [i, title] of STEPS.slice(1).entries()) await expect(detail.lockedStep(i + 2, title)).toBeVisible();
   await expectAccessible(page, 'S10 Task detail');
 
-  // Step 4 of J4 (suggest a Dry reminder) needs the NEXT_STEP_REMINDER suggestion, which the API does not send yet.
-  for (const [i, title] of STEPS.entries()) await detail.completeStep(i + 1, title);
+  // Completing Wash suggests a Dry reminder in 60 minutes (rule R7); accepting it creates that reminder task.
+  await detail.completeStep(1, 'Wash');
+  await detail.expectToast('Remind you to dry in 60 min?');
+  await page.getByRole('button', { name: 'Remind me' }).filter({ visible: true }).click();
+  await detail.expectToast('Reminder set');
+
+  for (const [i, title] of STEPS.entries()) if (i > 0) await detail.completeStep(i + 1, title);
 
   await expect(detail.doneBadge).toBeVisible();
   await myDay.open();
   await myDay.showCompleted();
   await expect(myDay.taskLink('Laundry')).toHaveAccessibleName(/4 of 4 steps done/);
+  await expect(myDay.taskLink('Dry (Laundry)')).toBeVisible();
 });
