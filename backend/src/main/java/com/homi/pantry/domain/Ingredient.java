@@ -1,5 +1,8 @@
 package com.homi.pantry.domain;
 
+import com.homi.pantry.application.IngredientCategory;
+import com.homi.pantry.application.Unit;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;

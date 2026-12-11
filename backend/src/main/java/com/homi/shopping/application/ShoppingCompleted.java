@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 
 /**
  * Published in the transaction by Done shopping (FR-SHOP-04, API.md §9.2). Rule R9 adds the

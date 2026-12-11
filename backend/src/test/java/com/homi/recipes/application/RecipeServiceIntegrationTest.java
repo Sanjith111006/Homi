@@ -16,7 +16,7 @@ import com.homi.database.PostgresIntegrationTest;
 import com.homi.database.TestHouseholds;
 import com.homi.pantry.application.PantryCommandService;
 import com.homi.pantry.domain.PantryChangeReason;
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 import com.homi.recipes.application.RecipeViews.ConfirmedDeduction;
 import com.homi.recipes.application.RecipeViews.DeductionLine;
 import com.homi.recipes.application.RecipeViews.IngredientInput;

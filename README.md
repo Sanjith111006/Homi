@@ -81,3 +81,17 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs all of these on
 - Never edit, rename or delete a migration that is on `main`. Fix forward with a new one (CI enforces this).
 - Seeds are insert-or-update by seed key and never delete rows (DATABASE.md §11.4).
 - Every migration or seed change needs Person 3's review (TEAM.md §6.2).
+
+## Database backups
+
+Both scripts need only Docker. Connection settings come from the standard `PG*` variables. Run the commands from Git Bash or another POSIX shell. The examples use the local Compose database (`PGHOST=host.docker.internal`); for the demo or production database, use its host and `PGSSLMODE=require`.
+
+```sh
+# Back up (as the schema owner) to ./backups/homi-<timestamp>.dump
+PGHOST=host.docker.internal PGDATABASE=homi PGUSER=homi_owner PGPASSWORD=... docker/postgres/backup.sh
+
+# Restore into a NEW, empty database (the script refuses one that already has tables)
+PGHOST=host.docker.internal PGDATABASE=homi_drill PGUSER=homi_owner PGPASSWORD=... docker/postgres/restore.sh backups/homi-<timestamp>.dump
+```
+
+Dumps contain personal data. Never commit them (`*.dump` is git-ignored) and never restore production or demo dumps onto a laptop. The schedule, the recovery procedures and the restore drill are in DATABASE.md §13.

@@ -96,6 +96,18 @@ public class PantryService {
         return new AddResult(get(householdId, change.pantryItemId(), today), change.itemCreated());
     }
 
+    /** Current items for these ingredients, hidden ones included (the Done shopping response). */
+    @Transactional(readOnly = true)
+    public List<PantryItemView> itemsForIngredients(UUID householdId, java.util.Collection<UUID> ingredientIds,
+            LocalDate today) {
+        if (ingredientIds.isEmpty()) {
+            return List.of();
+        }
+        return list(householdId, new ListQuery(null, null, null, null, true, PantryViews.Sort.NAME), today).stream()
+                .filter(item -> ingredientIds.contains(item.ingredient().id()))
+                .toList();
+    }
+
     /** {@code PATCH /pantry-items/{id}} (US-31). Quantities change only through {@link #adjust}. */
     public PantryItemView updateSettings(UUID householdId, UUID userId, UUID itemId, BigDecimal lowStockThreshold,
             StorageLocation storageLocation, LocalDate today) {

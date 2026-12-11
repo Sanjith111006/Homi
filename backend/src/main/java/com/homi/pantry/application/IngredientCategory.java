@@ -1,4 +1,4 @@
-package com.homi.pantry.domain;
+package com.homi.pantry.application;
 
 /** Ingredient categories (DATABASE.md §4, {@code ingredients.category}). */
 public enum IngredientCategory {

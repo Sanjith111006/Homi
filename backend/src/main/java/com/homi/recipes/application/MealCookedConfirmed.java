@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 
 /**
  * Published in the transaction by cooked confirmation (API.md §9.2). Rule R5 deducts the

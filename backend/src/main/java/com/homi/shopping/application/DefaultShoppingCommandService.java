@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 import com.homi.shopping.domain.ShoppingItem;
 import com.homi.shopping.domain.ShoppingItemSource;
 import com.homi.shopping.persistence.ShoppingItemRepository;

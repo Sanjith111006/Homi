@@ -15,7 +15,7 @@ import java.util.function.ToIntFunction;
 import com.homi.pantry.application.PantryQueryService;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.PantryQueryService.IngredientStock;
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 import com.homi.recipes.domain.AvailabilityState;
 import com.homi.recipes.domain.IngredientLine;
 import com.homi.recipes.domain.Recipe;

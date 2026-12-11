@@ -11,13 +11,13 @@ import java.util.UUID;
 import com.homi.database.PostgresIntegrationTest;
 import com.homi.database.TestHouseholds;
 import com.homi.pantry.domain.Ingredient;
-import com.homi.pantry.domain.IngredientCategory;
+import com.homi.pantry.application.IngredientCategory;
 import com.homi.pantry.domain.PantryBatch;
 import com.homi.pantry.domain.PantryChangeReason;
 import com.homi.pantry.domain.PantryItem;
 import com.homi.pantry.domain.PantryLogEntry;
 import com.homi.pantry.domain.StorageLocation;
-import com.homi.pantry.domain.Unit;
+import com.homi.pantry.application.Unit;
 
 import jakarta.persistence.EntityManager;
 

@@ -1,4 +1,4 @@
-package com.homi.pantry.domain;
+package com.homi.pantry.application;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

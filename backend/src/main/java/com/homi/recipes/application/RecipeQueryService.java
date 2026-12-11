@@ -1,7 +1,9 @@
 package com.homi.recipes.application;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +18,7 @@ public interface RecipeQueryService {
 
     /** Ranked recipes that use an ingredient, all scores included (R6: highlight recipes for expiring items). */
     List<RecipeCard> recipesUsing(UUID householdId, UUID ingredientId, LocalDate today);
+
+    /** Recipe names copied onto meal plans, for showing where a shopping line came from (API.md §7.6). */
+    Map<UUID, String> mealPlanNames(UUID householdId, Collection<UUID> mealPlanIds);
 }

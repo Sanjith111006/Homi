@@ -15,7 +15,6 @@ import com.homi.pantry.domain.Ingredient;
 import com.homi.pantry.domain.PantryBatch;
 import com.homi.pantry.domain.PantryItem;
 import com.homi.pantry.domain.PantryStatusRules;
-import com.homi.pantry.domain.Unit;
 import com.homi.pantry.persistence.IngredientRepository;
 import com.homi.pantry.persistence.PantryBatchRepository;
 import com.homi.pantry.persistence.PantryItemRepository;

@@ -17,7 +17,9 @@ import java.util.stream.Collectors;
 import com.homi.common.error.ErrorCode;
 import com.homi.common.error.HomiException;
 import com.homi.pantry.application.PantryQueryService;
+import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.PantryQueryService.IngredientStock;
+import com.homi.pantry.application.Unit;
 import com.homi.recipes.application.RecipeMatching.Evaluated;
 import com.homi.recipes.application.RecipeViews.AvailabilityLine;
 import com.homi.recipes.application.RecipeViews.ConfirmedDeduction;
@@ -40,7 +42,6 @@ import com.homi.recipes.domain.RecipeRanking.RankedRecipe;
 import com.homi.recipes.persistence.FavouriteRecipeRepository;
 import com.homi.recipes.persistence.MealPlanRepository;
 import com.homi.recipes.persistence.RecipeRepository;
-import com.homi.shopping.application.ShoppingCommandService;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -66,19 +67,17 @@ public class RecipeService implements RecipeQueryService {
     private final FavouriteRecipeRepository favourites;
     private final RecipeMatching matching;
     private final PantryQueryService pantry;
-    private final ShoppingCommandService shopping;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RecipeService(RecipeRepository recipes, MealPlanRepository mealPlans, FavouriteRecipeRepository favourites,
-            RecipeMatching matching, PantryQueryService pantry, ShoppingCommandService shopping,
+            RecipeMatching matching, PantryQueryService pantry,
             ApplicationEventPublisher events, Clock clock) {
         this.recipes = recipes;
         this.mealPlans = mealPlans;
         this.favourites = favourites;
         this.matching = matching;
         this.pantry = pantry;
-        this.shopping = shopping;
         this.events = events;
         this.clock = clock;
     }
@@ -116,8 +115,14 @@ public class RecipeService implements RecipeQueryService {
                 .map(line -> new AvailabilityLine(line.ingredient(), line.needed(), line.unit(), line.have(),
                         line.state(), line.isEssential()))
                 .toList();
+        Map<UUID, IngredientRef> refs = evaluated.lines().stream()
+                .collect(Collectors.toMap(line -> line.ingredient().id(), RecipeMatching.Line::ingredient, (a, b) -> a));
+        List<RecipeViews.RecipeLine> lines = recipe.getIngredients().stream()
+                .map(line -> new RecipeViews.RecipeLine(refs.get(line.getIngredientId()), line.getQuantity(),
+                        Unit.valueOf(line.getUnit()), line.isEssential()))
+                .toList();
         return new RecipeDetail(card(evaluated.recipe(), evaluated.match(), isFavourite), recipe.getDescription(),
-                recipe.getSteps(), recipe.getServings(), availability, recipe.getCreatedByUserId(),
+                recipe.getSteps(), recipe.getServings(), lines, availability, recipe.getCreatedByUserId(),
                 canEdit(recipe, userId, callerIsOwner), recipe.getVersion());
     }
 
@@ -128,6 +133,16 @@ public class RecipeService implements RecipeQueryService {
                 .filter(recipe -> recipe.getMealTypes().contains(mealType))
                 .toList();
         return rankedCards(householdId, forMeal, Set.of(), false, today).stream().findFirst();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> mealPlanNames(UUID householdId, java.util.Collection<UUID> mealPlanIds) {
+        if (mealPlanIds.isEmpty()) {
+            return Map.of();
+        }
+        return mealPlans.findByHouseholdIdAndIdIn(householdId, mealPlanIds).stream()
+                .collect(Collectors.toMap(MealPlan::getId, MealPlan::getRecipeName));
     }
 
     @Override
@@ -225,7 +240,7 @@ public class RecipeService implements RecipeQueryService {
                 .toList();
     }
 
-    /** {@code POST /meal-plans/{id}/cancel}: removes this meal's unbought shopping contributions. */
+    /** {@code POST /meal-plans/{id}/cancel}. Shopping removes the unbought contributions on {@link MealPlanCancelled}. */
     public MealPlanView cancel(UUID householdId, UUID mealPlanId, UUID actionBatchId) {
         MealPlan plan = findPlan(householdId, mealPlanId);
         cancelPlan(plan, actionBatchId);
@@ -331,7 +346,6 @@ public class RecipeService implements RecipeQueryService {
     private void cancelPlan(MealPlan plan, UUID actionBatchId) {
         requirePlanned(plan);
         plan.cancel();
-        shopping.removeMealPlanContributions(plan.getHouseholdId(), plan.getId());
         events.publishEvent(new MealPlanCancelled(plan.getHouseholdId(), plan.getId(), actionBatchId));
     }
 

@@ -9,11 +9,9 @@ import java.util.UUID;
 
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.domain.BatchStatus;
-import com.homi.pantry.domain.IngredientCategory;
 import com.homi.pantry.domain.PantryChangeReason;
 import com.homi.pantry.domain.PantryItemStatus;
 import com.homi.pantry.domain.StorageLocation;
-import com.homi.pantry.domain.Unit;
 
 /** Read models returned by {@link PantryService}; the web layer maps them to API.md §7 schemas. */
 public final class PantryViews {

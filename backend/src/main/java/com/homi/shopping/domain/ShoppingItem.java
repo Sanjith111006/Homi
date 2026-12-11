@@ -159,6 +159,10 @@ public class ShoppingItem extends AssignedIdEntity {
         return bought;
     }
 
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
     public Instant getBoughtAt() {
         return boughtAt;
     }
