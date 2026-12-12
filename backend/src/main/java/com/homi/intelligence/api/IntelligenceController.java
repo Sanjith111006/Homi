@@ -53,7 +53,7 @@ class IntelligenceController {
     /** {@code 204} before the user's briefing time. */
     @GetMapping("/briefing/today")
     ResponseEntity<BriefingResponse> briefing(HouseholdContext context) {
-        return briefings.today(context.requireHouseholdId(), context.userId())
+        return briefings.today(context)
                 .map(briefing -> ResponseEntity.ok(BriefingResponse.from(briefing)))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }

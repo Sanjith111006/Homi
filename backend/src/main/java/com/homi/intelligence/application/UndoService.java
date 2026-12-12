@@ -58,7 +58,7 @@ public class UndoService {
         List<ActionBatchChange> newestFirst = changes.findByActionBatchIdOrderBySeqDesc(batch.getId());
         List<ChangeReverter> plan = newestFirst.stream().map(this::reverterFor).toList();
         for (int i = 0; i < newestFirst.size(); i++) {
-            plan.get(i).revert(householdId, newestFirst.get(i));
+            plan.get(i).revert(householdId, context.userId(), newestFirst.get(i));
         }
         batch.markUndone(now);
         return newestFirst.stream().map(ActionBatchChange::getSummary).toList();

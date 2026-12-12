@@ -1,5 +1,8 @@
 package com.homi.intelligence.application;
 
+import com.homi.accounts.application.MeService;
+import com.homi.accounts.application.UserDirectory;
+import com.homi.common.security.HouseholdContext;
 import com.homi.homecare.application.ChoreQueryService;
 import com.homi.homecare.application.ChoreQueryService.ChoreSummary;
 import com.homi.household.application.HouseholdTime;
@@ -12,6 +15,7 @@ import com.homi.tasks.application.TaskQueryService;
 import com.homi.tasks.application.TaskQueryService.TaskSummary;
 import com.homi.wardrobe.application.OutfitQueryService;
 import com.homi.wardrobe.application.WardrobeViews.OutfitSuggestionView;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -32,10 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BriefingService {
 
-    /**
-     * FR-INT-04 default briefing time. {@code users.briefing_time} is not yet exposed to other
-     * modules by {@code accounts}, so every user gets the default until it is.
-     */
+    /** FR-INT-04 default briefing time, used when the user's own time cannot be read. */
     public static final LocalTime DEFAULT_BRIEFING_TIME = LocalTime.of(7, 30);
     /** API.md §7.7: at most 5 items per list. */
     static final int MAX_LIST_ITEMS = 5;
@@ -48,27 +49,47 @@ public class BriefingService {
     private final RecipeQueryService recipes;
     private final OutfitQueryService outfits;
     private final HouseholdTime householdTime;
+    private final MeService me;
+    private final UserDirectory users;
     private final Clock clock;
 
     BriefingService(TaskQueryService tasks, ChoreQueryService chores, PantryQueryService pantry,
-                    RecipeQueryService recipes, OutfitQueryService outfits, HouseholdTime householdTime, Clock clock) {
+                    RecipeQueryService recipes, OutfitQueryService outfits, HouseholdTime householdTime, MeService me,
+                    UserDirectory users, Clock clock) {
         this.tasks = tasks;
         this.chores = chores;
         this.pantry = pantry;
         this.recipes = recipes;
         this.outfits = outfits;
         this.householdTime = householdTime;
+        this.me = me;
+        this.users = users;
         this.clock = clock;
     }
 
     /** Empty before the user's briefing time ({@code 204}). */
     @Transactional(readOnly = true)
-    public Optional<Briefing> today(UUID householdId, UUID userId) {
+    public Optional<Briefing> today(HouseholdContext context) {
+        UUID householdId = context.requireHouseholdId();
         LocalDateTime now = householdTime.now(householdId);
-        if (now.toLocalTime().isBefore(DEFAULT_BRIEFING_TIME)) {
+        if (now.toLocalTime().isBefore(briefingTime(context))) {
             return Optional.empty();
         }
-        return Optional.of(build(householdId, userId, now));
+        return Optional.of(build(householdId, context.userId(), now));
+    }
+
+    /**
+     * FR-INT-04: the user's own briefing time ({@code PATCH /me}), in household-local time; the
+     * default if it cannot be read.
+     */
+    @Transactional(readOnly = true)
+    public LocalTime briefingTime(HouseholdContext context) {
+        // getMe fails for a deleted user, which would mark the shared transaction rollback-only.
+        if (!users.findNames(List.of(context.userId())).containsKey(context.userId())) {
+            return DEFAULT_BRIEFING_TIME;
+        }
+        LocalTime time = me.getMe(context).briefingTime();
+        return time == null ? DEFAULT_BRIEFING_TIME : time;
     }
 
     /** The briefing at household-local {@code now}, whatever the time (also used by the briefing job). */
@@ -131,6 +152,7 @@ public class BriefingService {
     public record SectionItem(UUID id, String title, LocalTime dueTime) {
     }
 
+    @Schema(name = "BriefingExpiringItem")
     public record ExpiringItem(UUID pantryItemId, String name, LocalDate expiryDate) {
     }
 

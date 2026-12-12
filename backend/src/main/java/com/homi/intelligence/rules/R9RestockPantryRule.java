@@ -6,6 +6,7 @@ import com.homi.common.web.ActionBatchRecorder.RecordedChange;
 import com.homi.household.application.HouseholdTime;
 import com.homi.intelligence.application.RuleRunner;
 import com.homi.intelligence.application.RuleRunner.Outcome;
+import com.homi.intelligence.application.UndoTargets;
 import com.homi.intelligence.domain.RuleId;
 import com.homi.pantry.application.PantryCommandService;
 import com.homi.pantry.application.PantryCommandService.AddStock;
@@ -67,17 +68,16 @@ class R9RestockPantryRule {
         String name = pantry.ingredient(event.householdId(), item.ingredientId())
                 .map(PantryQueryService.IngredientRef::name)
                 .orElse("An item");
-        if (change.itemCreated()) {
-            return RecordedChange.created(ChangeModule.PANTRY, "pantry_items", change.pantryItemId(),
-                    "Added " + name + " to Pantry", LinkedChangeWriter.PANTRY_PATH);
-        }
+        // Always an UPDATE with the amount added, also for a new item, so undo can take it out again.
         Map<String, Object> previous = new LinkedHashMap<>();
-        previous.put("ingredientId", item.ingredientId().toString());
-        previous.put("added", item.quantity().toPlainString());
-        previous.put("addedUnit", item.unit().name());
+        previous.put(UndoTargets.INGREDIENT_ID, item.ingredientId().toString());
+        previous.put(UndoTargets.ADDED, item.quantity().toPlainString());
+        previous.put(UndoTargets.ADDED_UNIT, item.unit().name());
         previous.put("expiryDate", item.expiryDate() == null ? null : item.expiryDate().toString());
         previous.put("newTotal", change.newTotal().toPlainString());
-        return new RecordedChange(ChangeModule.PANTRY, ChangeType.UPDATE, "pantry_items", change.pantryItemId(),
-                previous, "Restocked " + name + " in Pantry", LinkedChangeWriter.PANTRY_PATH);
+        previous.put("itemCreated", change.itemCreated());
+        String summary = change.itemCreated() ? "Added " + name + " to Pantry" : "Restocked " + name + " in Pantry";
+        return new RecordedChange(ChangeModule.PANTRY, ChangeType.UPDATE, UndoTargets.PANTRY_ITEMS,
+                change.pantryItemId(), previous, summary, LinkedChangeWriter.PANTRY_PATH);
     }
 }

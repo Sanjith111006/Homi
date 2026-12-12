@@ -1,5 +1,6 @@
 package com.homi.intelligence.application;
 
+import com.homi.common.security.HouseholdContext;
 import com.homi.household.application.HouseholdDirectory;
 import com.homi.intelligence.application.BriefingService.Briefing;
 import com.homi.notifications.application.NewNotification;
@@ -19,7 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Morning briefing sender (ARCHITECTURE.md §4.5, FR-INT-04, J6): every 5 minutes, tells each
- * member whose briefing time has arrived that the briefing is ready. The content itself is
+ * member whose own briefing time has arrived that the briefing is ready. The content itself is
  * computed when the dashboard asks for it. The dedupe key sends at most one per user per day,
  * however often the job runs (NFR-REL-01); one household failing does not stop the others.
  */
@@ -64,12 +65,14 @@ public class MorningBriefingJob {
 
     private int sendFor(UUID householdId, ZoneId zone) {
         LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), zone);
-        LocalDateTime briefingAt = now.toLocalDate().atTime(BriefingService.DEFAULT_BRIEFING_TIME);
-        if (now.isBefore(briefingAt) || !now.isBefore(briefingAt.plus(SEND_WINDOW))) {
-            return 0;
-        }
         int sent = 0;
         for (HouseholdDirectory.MemberInfo member : directory.listMembers(householdId)) {
+            // Each member has their own briefing time (PATCH /me), in household-local time.
+            HouseholdContext context = HouseholdContext.member(member.userId(), householdId, member.role());
+            LocalDateTime briefingAt = now.toLocalDate().atTime(briefings.briefingTime(context));
+            if (now.isBefore(briefingAt) || !now.isBefore(briefingAt.plus(SEND_WINDOW))) {
+                continue;
+            }
             Briefing briefing = briefings.build(householdId, member.userId(), now);
             String dedupeKey = "MORNING_BRIEFING:" + member.userId() + ":" + now.toLocalDate();
             if (notifications.notify(new NewNotification(householdId, member.userId(),

@@ -814,6 +814,21 @@ Event payloads contain IDs and values only, never names, emails or tokens.
 
 Every rule checks `HouseholdDirectory` for disabled rules first and records a `rule_executions` row (FR-INT-02).
 
+#### 9.3.1 How linked changes are undone
+
+`POST /action-batches/{id}/undo` reverses each recorded change, newest first, through the owning module's public interface. A change with no way back gives `409 UNDO_CONFLICT` and nothing is undone.
+
+| Change | Recorded as | Undone by |
+|---|---|---|
+| R1 item added to the list | `SHOPPING` `CREATE` on `shopping_items` | **Not yet:** needs a "remove rule-created item" command in `ShoppingCommandService` |
+| R2 missing ingredients | `SHOPPING` `UPDATE` on `shopping_item_sources`, state `{ mealPlanId }` | `ShoppingCommandService.removeMealPlanContributions` |
+| R3 cooking task | `TASKS` `UPDATE` on `tasks`, state `{ mealPlanId }` | `TaskCommandService.deleteByMealPlan` |
+| R5 cooked amounts | `PANTRY` `UPDATE` on `pantry_items`, state `{ ingredientId, deducted, unit }` | `PantryCommandService.addStock` (reason `UNDO`). Comes back as one batch without an expiry date until the pantry offers a batch restore |
+| R9 restocked amounts | `PANTRY` `UPDATE` on `pantry_items`, state `{ ingredientId, added, addedUnit }` (also for a new item) | `PantryCommandService.deduct` (reason `UNDO`); `409 UNDO_CONFLICT` if some was already used |
+| "Wear today" | `WARDROBE` `UPDATE` on `outfit_wears`, state `{ wornOn, lastWornOn, createdOutfit }` | `OutfitCommandService.undoWear` |
+
+R3 and R9 record `UPDATE` rather than `CREATE` because a `CREATE` change carries no state (DATABASE.md §4.10), so their linked change `kind` is `UPDATED`.
+
 ---
 
 ## 10. External APIs and Integrations
