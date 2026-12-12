@@ -38,7 +38,8 @@ import org.springframework.stereotype.Component;
 class ContractConventions implements ModelConverter {
 
     static final List<String> PACKAGES = List.of("com.homi.common.", "com.homi.accounts.", "com.homi.household.",
-            "com.homi.tasks.", "com.homi.homecare.", "com.homi.notifications.");
+            "com.homi.tasks.", "com.homi.homecare.", "com.homi.notifications.", "com.homi.wardrobe.",
+            "com.homi.devices.", "com.homi.intelligence.");
 
     @Override
     public Schema resolve(AnnotatedType type, ModelConverterContext context, Iterator<ModelConverter> chain) {

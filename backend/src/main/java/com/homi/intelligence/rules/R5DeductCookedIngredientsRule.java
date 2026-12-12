@@ -6,6 +6,7 @@ import com.homi.common.web.ActionBatchRecorder.RecordedChange;
 import com.homi.household.application.HouseholdTime;
 import com.homi.intelligence.application.RuleRunner;
 import com.homi.intelligence.application.RuleRunner.Outcome;
+import com.homi.intelligence.application.UndoTargets;
 import com.homi.intelligence.domain.RuleId;
 import com.homi.pantry.application.PantryCommandService;
 import com.homi.pantry.application.PantryCommandService.Deduction;
@@ -59,7 +60,7 @@ class R5DeductCookedIngredientsRule {
             if (result.outcome() == Deduction.Outcome.DEDUCTED || result.outcome() == Deduction.Outcome.CLAMPED) {
                 deducted++;
                 changes.record(event.actionBatchId(), new RecordedChange(ChangeModule.PANTRY, ChangeType.UPDATE,
-                        "pantry_items", result.pantryItemId(), previousState(result),
+                        UndoTargets.PANTRY_ITEMS, result.pantryItemId(), previousState(result),
                         "Used " + name(event, result) + " from Pantry", LinkedChangeWriter.PANTRY_PATH));
             }
         }
@@ -70,9 +71,9 @@ class R5DeductCookedIngredientsRule {
     /** What undo needs to put the stock back: the amount taken, in the item's unit. */
     private static Map<String, Object> previousState(Deduction result) {
         Map<String, Object> state = new LinkedHashMap<>();
-        state.put("ingredientId", result.ingredientId().toString());
-        state.put("deducted", result.deducted().toPlainString());
-        state.put("unit", result.unit().name());
+        state.put(UndoTargets.INGREDIENT_ID, result.ingredientId().toString());
+        state.put(UndoTargets.DEDUCTED, result.deducted().toPlainString());
+        state.put(UndoTargets.UNIT, result.unit().name());
         state.put("newTotal", result.newTotal().toPlainString());
         return state;
     }

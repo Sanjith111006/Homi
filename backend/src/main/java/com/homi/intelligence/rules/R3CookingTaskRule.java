@@ -1,15 +1,18 @@
 package com.homi.intelligence.rules;
 
 import com.homi.common.web.ActionBatchRecorder.ChangeModule;
+import com.homi.common.web.ActionBatchRecorder.ChangeType;
 import com.homi.common.web.ActionBatchRecorder.RecordedChange;
 import com.homi.intelligence.application.RuleRunner;
 import com.homi.intelligence.application.RuleRunner.Outcome;
+import com.homi.intelligence.application.UndoTargets;
 import com.homi.intelligence.domain.RuleId;
 import com.homi.recipes.application.RecipeQueryService;
 import com.homi.recipes.application.RecipeScheduled;
 import com.homi.tasks.application.TaskCommandService;
 import com.homi.tasks.application.TaskCommandService.RuleTask;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -51,8 +54,12 @@ class R3CookingTaskRule {
         Integer reminder = event.plannedTime() == null ? null : REMINDER_MINUTES;
         UUID taskId = tasks.createRuleTask(new RuleTask(event.householdId(), event.userId(), sourceKey,
                 title(recipeName), event.plannedDate(), event.plannedTime(), reminder, event.mealPlanId()));
-        changes.record(event.actionBatchId(), RecordedChange.created(ChangeModule.TASKS, "tasks", taskId,
-                summary(event), LinkedChangeWriter.taskPath(taskId)));
+        // Recorded as an update of the meal plan's tasks, with the meal plan ID, because undo removes
+        // the task through TaskCommandService.deleteByMealPlan (a CREATE change carries no state).
+        changes.record(event.actionBatchId(), new RecordedChange(ChangeModule.TASKS, ChangeType.UPDATE,
+                UndoTargets.MEAL_PLAN_TASKS, taskId,
+                Map.of(UndoTargets.MEAL_PLAN_ID, event.mealPlanId().toString()), summary(event),
+                LinkedChangeWriter.taskPath(taskId)));
         return Outcome.applied(sourceKey + " task " + taskId);
     }
 

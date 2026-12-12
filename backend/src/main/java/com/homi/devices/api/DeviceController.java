@@ -13,6 +13,8 @@ import com.homi.devices.application.DeviceService.LogEntryView;
 import com.homi.devices.application.DeviceService.ScheduleFields;
 import com.homi.devices.application.DeviceService.ScheduleView;
 import com.homi.devices.domain.DeviceType;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -122,10 +124,12 @@ class DeviceController {
     record UpdateDeviceRequest(@Size(min = 1, max = 40) String name, @Size(min = 1, max = 40) String room) {
     }
 
+    @Schema(name = "DeviceStateRequest")
     record StateRequest(@JsonProperty("isOn") @NotNull Boolean isOn) {
     }
 
     /** Create needs {@code turnOn}, {@code timeOfDay} and {@code weekdays}; the service checks them. */
+    @Schema(name = "DeviceScheduleRequest")
     record ScheduleRequest(Boolean turnOn, @JsonFormat(pattern = "HH:mm") LocalTime timeOfDay,
                            @Size(max = 7) List<Weekday> weekdays, Boolean active) {
 
@@ -137,8 +141,9 @@ class DeviceController {
     }
 
     /** API.md §7.7 {@code Device}. */
+    @Schema(name = "Device")
     record DeviceResponse(UUID id, String name, DeviceType type, String room, @JsonProperty("isOn") boolean isOn,
-                          Instant lastChangedAt, UserRef lastChangedBy, boolean simulated) {
+                          @Nullable Instant lastChangedAt, @Nullable UserRef lastChangedBy, boolean simulated) {
 
         static DeviceResponse from(DeviceView view) {
             return new DeviceResponse(view.id(), view.name(), view.type(), view.room(), view.isOn(),
@@ -147,8 +152,9 @@ class DeviceController {
     }
 
     /** API.md §7.7 {@code DeviceSchedule}: {@code timeOfDay} as {@code HH:mm}, weekdays {@code MON}…{@code SUN}. */
+    @Schema(name = "DeviceSchedule")
     record ScheduleResponse(UUID id, boolean turnOn, @JsonFormat(pattern = "HH:mm") LocalTime timeOfDay,
-                            List<Weekday> weekdays, boolean active, Instant nextRunAt) {
+                            List<Weekday> weekdays, boolean active, @Nullable Instant nextRunAt) {
 
         static ScheduleResponse from(ScheduleView view) {
             return new ScheduleResponse(view.id(), view.turnOn(), view.timeOfDay(),
@@ -156,5 +162,4 @@ class DeviceController {
                     view.active(), view.nextRunAt());
         }
     }
-
 }

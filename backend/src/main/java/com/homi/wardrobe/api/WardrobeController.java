@@ -24,6 +24,9 @@ import com.homi.wardrobe.domain.ClothingColour;
 import com.homi.wardrobe.domain.ClothingItem;
 import com.homi.wardrobe.domain.Occasion;
 import com.homi.wardrobe.domain.Season;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -192,12 +195,16 @@ class WardrobeController {
         }
     }
 
-    record CreateItemRequest(@Size(max = 60) String name, @NotNull ClothingCategory category,
+    record CreateItemRequest(@Nullable @Size(max = 60) String name, @NotNull ClothingCategory category,
                              @NotNull ClothingColour colour, @NotEmpty @Size(max = 6) Set<Occasion> occasions,
                              @Size(max = 4) Set<Season> seasons) {
     }
 
-    /** Field-based so an absent field is left unchanged and JSON {@code null} clears the name. */
+    /**
+     * Field-based so an absent field is left unchanged and JSON {@code null} clears the name. Named
+     * apart from the shopping module's {@code UpdateItemRequest}, as schema names must be unique.
+     */
+    @Schema(name = "UpdateClothingItemRequest")
     static class UpdateItemRequest {
 
         @JsonProperty
@@ -222,12 +229,21 @@ class WardrobeController {
     }
 
     /** API.md §8.9: the {@code ClothingItem}, plus {@code warnings} when the upload failed upstream. */
+    @Schema(name = "ClothingItemPhotoResponse")
     record PhotoResponse(@JsonUnwrapped ClothingItemView item,
                          @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ActionResult.Warning> warnings) {
     }
 
     /** API.md §7.7 {@code OutfitSuggestionsResponse}; {@code weather} stays null until D4 is decided. */
-    record SuggestionsResponse(List<OutfitSuggestionView> suggestions, List<String> missingCategories,
-                               Object weather) {
+    @Schema(name = "OutfitSuggestionsResponse")
+    record SuggestionsResponse(List<OutfitSuggestionView> suggestions,
+                               @ArraySchema(schema = @Schema(implementation = ClothingCategory.class))
+                               List<String> missingCategories,
+                               @Nullable OutfitWeather weather) {
+    }
+
+    /** API.md §7.7 {@code weather}: the conditions used for the suggestions (D4, not enabled yet). */
+    @Schema(name = "OutfitWeather")
+    record OutfitWeather(String condition, int temperatureC, String source) {
     }
 }

@@ -12,5 +12,6 @@ interface ChangeReverter {
 
     boolean supports(ActionBatchChange change);
 
-    void revert(UUID householdId, ActionBatchChange change);
+    /** @param userId the user undoing the action, for the owning module's change log */
+    void revert(UUID householdId, UUID userId, ActionBatchChange change);
 }

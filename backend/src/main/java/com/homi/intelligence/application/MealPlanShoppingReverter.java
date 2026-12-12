@@ -26,7 +26,7 @@ class MealPlanShoppingReverter implements ChangeReverter {
     }
 
     @Override
-    public void revert(UUID householdId, ActionBatchChange change) {
+    public void revert(UUID householdId, UUID userId, ActionBatchChange change) {
         UUID mealPlanId = UUID.fromString(String.valueOf(change.getPreviousState().get("mealPlanId")));
         shopping.removeMealPlanContributions(householdId, mealPlanId);
     }

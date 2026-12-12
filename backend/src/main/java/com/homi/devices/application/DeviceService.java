@@ -1,6 +1,8 @@
 package com.homi.devices.application;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
 import com.homi.common.error.ConflictException;
 import com.homi.common.error.ErrorCode;
 import com.homi.common.error.FieldError;
@@ -68,7 +70,8 @@ public class DeviceService {
     }
 
     /** One entry of {@code GET /devices/{id}/log}. {@code user} is null for a schedule. */
-    public record LogEntryView(@JsonProperty("isOn") boolean isOn, DeviceStateSource source, UserRef user,
+    @Schema(name = "DeviceLogEntry")
+    public record LogEntryView(@JsonProperty("isOn") boolean isOn, DeviceStateSource source, @Nullable UserRef user,
                                Instant createdAt) {
     }
 

@@ -3,6 +3,7 @@ package com.homi.intelligence.api;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -59,6 +60,17 @@ class IntelligenceIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.expiringSoon", hasSize(0)))
                 .andExpect(jsonPath("$.outfitSuggestion").value(nullValue()))
                 .andExpect(jsonPath("$.missedYesterday", hasSize(0)));
+    }
+
+    @Test
+    void briefingFollowsTheUsersOwnBriefingTime_FR_INT_04() throws Exception {
+        mvc.perform(api.asJson(patch("/api/v1/me"), member, Map.of("briefingTime", "06:00")))
+                .andExpect(status().isOk());
+        // 06:30 in Kolkata: after Ravi's 06:00, before Asha's default 07:30.
+        clock.set(Instant.parse("2026-12-10T01:00:00Z"));
+
+        mvc.perform(get("/api/v1/briefing/today").with(member.auth())).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/briefing/today").with(owner.auth())).andExpect(status().isNoContent());
     }
 
     @Test

@@ -23,7 +23,7 @@ class OutfitWearReverter implements ChangeReverter {
     }
 
     @Override
-    public void revert(UUID householdId, ActionBatchChange change) {
+    public void revert(UUID householdId, UUID userId, ActionBatchChange change) {
         outfits.undoWear(householdId, change.getTargetId(), change.getPreviousState());
     }
 }
