@@ -74,7 +74,7 @@ HOMI is a **modular monolith**: one Spring Boot application, one PostgreSQL data
 | JJWT or Spring Security OAuth2 Resource Server (JWT) | — | Token signing and validation | Use Spring's built-in JWT support (Nimbus); avoid an extra library where possible |
 | Firebase Admin SDK | — | Sending push notifications | Official SDK for FCM |
 | Cloudinary Java SDK | — | Image upload | Official SDK (per PRD D5) |
-| Maven | — | Build | **[ARCH DECISION NEEDED: AD2]**; recommended for familiarity and simpler build files |
+| Maven | — | Build | Chosen for familiarity and simpler build files (AD2, ADR 0017) |
 
 ### 2.2 Frontend
 
@@ -784,7 +784,7 @@ Every external service is accessed through an **interface (port) in the owning m
 | `PushSender` | notifications | FCM (Firebase Admin SDK) | Logs to console |
 | `ImageStorage` | wardrobe (shared by recipes) | Cloudinary SDK | Local filesystem under a dev folder |
 | `WeatherProvider` | wardrobe | Open-Meteo over HTTPS (only if PRD D4 = A) | Fixed weather |
-| `EmailSender` | accounts | SMTP or a transactional email provider (only if PRD D3 = A) | Logs the reset link to console |
+| `EmailSender` | accounts | SMTP or a transactional email provider (ADR 0012) | Logs that an email was not sent, never the link (Section 14.3) |
 | `PantryTextParser` | pantry | **None in MVP** (Section 12) | — |
 
 ### 11.2 Service details

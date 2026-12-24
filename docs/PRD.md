@@ -159,7 +159,7 @@ HOMI is one application in which household modules share data and react to each 
 | **Owner** | Creates the household. Exactly one per household. Full control. |
 | **Member** | Joins with an invite code. Uses all modules but cannot manage household settings or members. |
 
-**[DECISION NEEDED: D2]** Should there be a restricted **Child** role (can only see and complete their own assigned tasks)? The recommendation is **no for the MVP**.
+There is no restricted **Child** role in the MVP (D2, decided in ADR 0015).
 
 ### 6.2 Permission Matrix
 
@@ -282,7 +282,7 @@ Every story is considered done only when its acceptance criteria (AC) pass.
 | US-03 | As a user, I want to create a household so my family can share data. | P0 | Creator becomes Owner; household has a name and a 6-character invite code. |
 | US-04 | As a user, I want to join a household with an invite code. | P0 | A valid code adds the user as Member; an invalid or revoked code shows an error. |
 | US-05 | As an Owner, I want to remove members and regenerate the invite code. | P1 | Removed members lose access immediately; the old code stops working. |
-| US-06 | As a user, I want to reset my password if I forget it. | P1 | **[DECISION NEEDED: D3]** |
+| US-06 | As a user, I want to reset my password if I forget it. | P1 | An emailed link, valid once for 30 minutes, lets the user choose a new password (D3, ADR 0012). |
 | US-07 | As a user, I want to set my dietary preference, preferred cuisines and briefing time. | P1 | Saved preferences become the defaults for filters and the briefing. |
 
 ### 8.2 My Day
@@ -690,7 +690,7 @@ These are logical data entities, not a final schema. The development team design
 | **Firebase Cloud Messaging (FCM)** | Web push notifications | ✅ Yes (P1) | Free tier. In-app notifications work even without it. |
 | **Cloudinary** (or similar image storage) | Store and resize clothing photos | ✅ Yes | Free tier is enough. **[DECISION NEEDED: D5]** |
 | **Weather API** (e.g. Open-Meteo, no API key) | Weather-aware outfit suggestions | Optional | **[DECISION NEEDED: D4]** |
-| **Email service** (e.g. SMTP or a transactional email provider) | Password reset | Optional | **[DECISION NEEDED: D3]** |
+| **Email service** (e.g. SMTP or a transactional email provider) | Password reset | Optional | Decided: included (D3, ADR 0012) |
 | **AI / LLM API** | Natural-language pantry input | ❌ Later | **[DECISION NEEDED: D7]**. Must never be required for a core flow. |
 | **Amazon Alexa Skills Kit** | Voice access to HOMI | ❌ On hold | The backend should expose clean endpoints for today's tasks, What's Next? and pantry status so a skill can be added later. |
 | **Google Home** | Voice / device integration | ❌ Out | Depends on the voice decision. |

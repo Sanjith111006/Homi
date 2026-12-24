@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -12,10 +13,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.homi.support.IntegrationTest;
 import com.homi.support.TestApi.Household;
 import com.homi.support.TestApi.Session;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockMultipartFile;
 
 /** API.md §8.3 (US-03 to US-05, FR-HH-01 to FR-HH-07) and the cross-household rules of API.md §4. */
 class HouseholdIntegrationTest extends IntegrationTest {
@@ -282,6 +288,26 @@ class HouseholdIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.code").value("HOUSEHOLD_REQUIRED"));
         mvc.perform(get("/api/v1/household").with(member.auth()))
                 .andExpect(jsonPath("$.code").value("HOUSEHOLD_REQUIRED"));
+    }
+
+    @Test
+    void deletingAHouseholdAlsoDeletesItsMembersClothingPhotos_API_8_3() throws Exception {
+        Household household = api.ownerWithHousehold("Asha", "Rao family");
+        Session member = api.memberOf(household, "Ravi");
+        String item = api.read(mvc.perform(api.asJson(post("/api/v1/wardrobe/items"), member,
+                Map.of("category", "TOP", "colour", "BLUE", "occasions", List.of("CASUAL"))))
+                .andExpect(status().isCreated()).andReturn().getResponse()).get("id").asText();
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", png);
+        String photoUrl = api.read(mvc.perform(multipart(HttpMethod.PUT, "/api/v1/wardrobe/items/" + item + "/photo")
+                .file(new MockMultipartFile("file", "shirt.png", "image/png", png.toByteArray())).with(member.auth()))
+                .andExpect(status().isOk()).andReturn().getResponse()).get("photoUrl").asText();
+        mvc.perform(get(photoUrl)).andExpect(status().isOk());
+
+        mvc.perform(api.asJson(delete("/api/v1/household"), household.owner(), Map.of("confirmName", "Rao family")))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get(photoUrl)).andExpect(status().isNotFound());
     }
 
     @Test

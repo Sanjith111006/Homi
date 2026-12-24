@@ -24,6 +24,10 @@ public class PantryStapleService {
     /** API.md §8.3: at most 50 staples. */
     public static final int MAX_STAPLES = 50;
 
+    /** FR-COOK-04 defaults: salt, water, sugar, cooking oil, turmeric, red chilli powder (seed keys). */
+    static final Set<String> DEFAULT_SEED_KEYS =
+            Set.of("salt", "water", "sugar", "cooking_oil", "turmeric", "red_chilli_powder");
+
     private final PantryStapleStore staples;
     private final IngredientCatalog catalog;
     private final Clock clock;
@@ -58,6 +62,11 @@ public class PantryStapleService {
         }
         staples.replace(householdId, ingredientIds, clock.instant());
         return sorted(visible);
+    }
+
+    /** Gives a new household its default staples, in the transaction that creates it (API.md §8.3). */
+    void addDefaults(UUID householdId) {
+        staples.replace(householdId, catalog.findSystemIngredientIds(DEFAULT_SEED_KEYS), clock.instant());
     }
 
     private static List<Ingredient> sorted(Map<UUID, Ingredient> refs) {

@@ -20,6 +20,7 @@ import com.homi.common.web.RateLimiter;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -31,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Sign up, login, refresh, logout and password change (API.md §8.1, ARCHITECTURE.md §9.2).
- * Password reset is not implemented: it depends on open decision D3 (owner: Person 2).
+ * Password reset is in {@link PasswordResetService}.
  */
 @Service
 public class AuthService {
@@ -46,6 +47,7 @@ public class AuthService {
     private final RateLimiter rateLimiter;
     private final Duration refreshTokenTtl;
     private final Clock clock;
+    private final byte[] successorKey;
     /** Compared against when the email is unknown, so both failure paths take similar time (ARCHITECTURE.md §9.2). */
     private final String unknownUserHash;
 
@@ -60,6 +62,7 @@ public class AuthService {
         this.rateLimiter = rateLimiter;
         this.refreshTokenTtl = properties.refreshTokenTtl();
         this.clock = clock;
+        this.successorKey = Base64.getDecoder().decode(properties.jwtSecret().trim());
         this.unknownUserHash = passwordEncoder.encode(RefreshTokenValues.newValue());
     }
 
@@ -116,8 +119,10 @@ public class AuthService {
         Instant now = clock.instant();
         RefreshToken presented = refreshTokens.findForUpdate(RefreshTokenValues.hash(rawRefreshToken))
                 .orElseThrow(() -> new UnauthorizedException(ErrorCode.REFRESH_INVALID));
+        if (presented.isWithinGrace(now)) {
+            return currentTokens(rawRefreshToken, now);
+        }
         if (presented.wasRotated()) {
-            // API6 (grace window for multi-tab races) is undecided, so reuse is treated strictly
             refreshTokens.revokeFamily(presented.getFamilyId(), now);
             log.warn("Refresh token reuse detected for user {}; session family revoked", presented.getUserId());
             throw new UnauthorizedException(ErrorCode.REFRESH_INVALID);
@@ -128,7 +133,27 @@ public class AuthService {
         presented.markRotated(now);
         User user = users.findById(presented.getUserId())
                 .orElseThrow(() -> new UnauthorizedException(ErrorCode.REFRESH_INVALID));
-        return issueTokens(user, presented.getFamilyId());
+        return issueTokens(user, presented.getFamilyId(), RefreshTokenValues.successor(rawRefreshToken, successorKey));
+    }
+
+    /**
+     * API6: another tab already rotated this token, so return the session's newest refresh token
+     * with a fresh access token instead of treating the race as theft.
+     */
+    private TokenPair currentTokens(String rotatedValue, Instant now) {
+        String value = rotatedValue;
+        RefreshToken token;
+        do {
+            value = RefreshTokenValues.successor(value, successorKey);
+            token = refreshTokens.findByTokenHash(RefreshTokenValues.hash(value))
+                    .orElseThrow(() -> new UnauthorizedException(ErrorCode.REFRESH_INVALID));
+        } while (token.wasRotated());
+        if (!token.isUsable(now)) {
+            throw new UnauthorizedException(ErrorCode.REFRESH_INVALID);
+        }
+        User user = users.findById(token.getUserId())
+                .orElseThrow(() -> new UnauthorizedException(ErrorCode.REFRESH_INVALID));
+        return new TokenPair(jwtService.issue(user.getId()), value, token.getExpiresAt(), meService.toView(user));
     }
 
     /** Ends the session the cookie belongs to. Unknown or missing tokens are ignored (always 204). */
@@ -166,11 +191,10 @@ public class AuthService {
     }
 
     private TokenPair startSession(User user) {
-        return issueTokens(user, UUID.randomUUID());
+        return issueTokens(user, UUID.randomUUID(), RefreshTokenValues.newValue());
     }
 
-    private TokenPair issueTokens(User user, UUID familyId) {
-        String rawRefreshToken = RefreshTokenValues.newValue();
+    private TokenPair issueTokens(User user, UUID familyId, String rawRefreshToken) {
         Instant refreshExpiresAt = clock.instant().plus(refreshTokenTtl);
         refreshTokens.save(new RefreshToken(user.getId(), RefreshTokenValues.hash(rawRefreshToken), familyId,
                 refreshExpiresAt));
@@ -191,7 +215,7 @@ public class AuthService {
         throw new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS);
     }
 
-    private static void requireValidPassword(String field, String password) {
+    static void requireValidPassword(String field, String password) {
         PasswordRules.violation(password).ifPresent(code -> {
             throw ValidationException.ofField(field, code,
                     "Use 8–72 characters with at least one letter and one number.");

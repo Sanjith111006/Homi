@@ -48,3 +48,9 @@ services:
         value: homi_owner
       - key: DB_MIGRATION_PASSWORD
         sync: false
+      # Firebase service-account JSON: the demo and prod profiles do not start without it (API.md §13.1)
+      - key: FIREBASE_CREDENTIALS_JSON
+        sync: false
+      # cloudinary://<key>:<secret>@<cloud>: the demo and prod profiles do not start without it
+      - key: CLOUDINARY_URL
+        sync: false

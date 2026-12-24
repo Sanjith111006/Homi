@@ -215,7 +215,7 @@ Returned by sign up, login and refresh (body). The refresh token is set **only**
 | Shared household data (pantry, shopping, chores, custom recipes, meal plans, devices) | All members | Household scoping |
 | Personal tasks, wardrobe, outfits, favourites, notifications, push subscriptions | Only the owning user | Household + user scoping |
 | Invite code | Owner only | Omitted from responses for Members |
-| Other members' emails | **Nobody** except the member themself | `HouseholdMember` schema has no email (Section 7.3). **[API DECISION NEEDED: API1]** |
+| Other members' emails | **Nobody** except the member themself | `HouseholdMember` schema has no email (Section 7.3; ADR 0018) |
 | Rule settings | Owner only (read and write) | OWNER level |
 
 ### 4.3 Resource-level action rules
@@ -576,8 +576,8 @@ Endpoints that can trigger intelligence rules (Section 9.3) return an `ActionRes
 | POST | `/auth/refresh` | Cookie | New access token | No body; header `X-HOMI-Refresh: 1` | `200` Token response + rotated cookie | RL. `401 REFRESH_INVALID` clears cookie |
 | POST | `/auth/logout` | Cookie | End session | No body; header `X-HOMI-Refresh: 1` | `204`, cookie cleared | Always `204`, even if the cookie is missing |
 | POST | `/auth/password` | USER | Change password | `currentPassword`, `newPassword` | `204` | Revokes all other sessions. RL |
-| POST | `/auth/password-reset/request` | PUBLIC | Start password reset (US-06, only if D3 = A) | `email` | `202` always, with the same message whether or not the email exists | RL |
-| POST | `/auth/password-reset/confirm` | PUBLIC | Complete reset (only if D3 = A) | `token` (from the email link), `newPassword` | `204` | Revokes all sessions. `401 RESET_TOKEN_INVALID`. RL |
+| POST | `/auth/password-reset/request` | PUBLIC | Start password reset (US-06, ADR 0012) | `email` | `202` always, with the same message whether or not the email exists | RL |
+| POST | `/auth/password-reset/confirm` | PUBLIC | Complete reset (ADR 0012) | `token` (from the email link), `newPassword` | `204` | Revokes all sessions. `401 RESET_TOKEN_INVALID`. RL |
 
 The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The token is put in the URL **fragment**, which browsers never send to servers or to `Referer` headers, and the page posts it in the body.
 
@@ -589,7 +589,7 @@ The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The toke
 | PATCH | `/me` | USER | Update profile and preferences (US-07) | `name`, `briefingTime` | `200 Me` |
 | GET | `/me/notification-settings` | USER | Read notification toggles (US-74) | — | `200 NotificationSettings` |
 | PUT | `/me/notification-settings` | USER | Replace toggles | `types`: array of `{ type, enabled }` (all 8 required) | `200 NotificationSettings` |
-| DELETE | `/me` | USER | Delete own account (DR-03) | `password` | `204`. `409 OWNER_MUST_TRANSFER` if Owner with other members. If sole member, the household is deleted too. **[API DECISION NEEDED: API5]** |
+| DELETE | `/me` | USER | Delete own account (DR-03) | `password` | `204`. `409 OWNER_MUST_TRANSFER` if Owner with other members. If sole member, the household is deleted too (ADR 0013). `400` with `fieldErrors` on `password` if it is wrong. Clears the refresh cookie. RL |
 
 ### 8.3 Household
 
@@ -756,11 +756,12 @@ Modules communicate only through public service interfaces and domain events (AR
 | Provider module | Interface | Operations | Used by |
 |---|---|---|---|
 | household | `HouseholdDirectory` | Get household (timezone, settings, disabled rules); list member IDs and names; check membership; get pantry staples | All modules |
+| household | `HouseholdRuleSettings` | Replace the household's disabled rules | intelligence (`PUT /household/rules`) |
 | pantry | `PantryQueryService` | Stock per ingredient in a given unit; items expiring within N days; low-stock items | recipes, intelligence |
 | pantry | `PantryCommandService` | Deduct quantity (earliest expiry first); add stock (with batch merge); restore a previous batch state (undo) | intelligence (R5, R9, undo) |
 | recipes | `RecipeQueryService` | Top recipe for a meal type; recipes using an ingredient | intelligence (briefing, R6) |
 | shopping | `ShoppingCommandService` | Add or merge item with source and `sourceKey`; remove a meal plan's contributions; count open items | intelligence (R1, R2), recipes (cancel) |
-| tasks | `TaskCommandService` | Create rule task with `sourceKey` and reminder; delete task by meal plan; create suggested reminder | intelligence (R3, R7, R10) |
+| tasks | `TaskCommandService` | Create rule task with `sourceKey` and reminder; delete task by meal plan. Suggested reminders (R7, R10) are created by the client with `POST /tasks` | intelligence (R3, undo) |
 | tasks | `TaskQueryService` | Overdue, due-soon and next-unlocked-step tasks for a user | intelligence (What's Next, briefing) |
 | homecare | `ChoreQueryService` | Today's, overdue and yesterday-missed occurrences for a user | intelligence |
 | wardrobe | `OutfitQueryService` | Today's best suggestion for a user (College/Office on weekdays, Casual at weekends) | intelligence (briefing) |
@@ -892,7 +893,7 @@ R3 and R9 record `UPDATE` rather than `CREATE` because a `CREATE` change carries
 | Timeout / retry | 3 s; no retry |
 | Failure | `weather: null` and warning `WEATHER_UNAVAILABLE`; manual season selector (INT-03) |
 
-### 10.5 Email (optional, only if PRD D3 = A)
+### 10.5 Email (password reset, ADR 0012)
 
 | Item | Detail |
 |---|---|
@@ -974,6 +975,7 @@ Implemented in-memory per instance (ARCHITECTURE.md §15.3). Limits are sliding 
 | Login per account | Email (hashed in memory) | Account lock after 5 failures in 15 min (FR-ACC-05) | `/auth/login` |
 | Refresh | Client IP | 30 per minute | `/auth/refresh` |
 | Password change | User | 5 per hour | `/auth/password` |
+| Account deletion | User | 5 per hour | `DELETE /me` (the body has the password) |
 | Reset emails | Account | 3 per hour (silently not sent beyond this; response still `202`) | `/auth/password-reset/request` |
 | Join household | User | 10 per 15 minutes | `/households/join` (prevents invite-code guessing) |
 | Photo upload | User | 30 per hour | `PUT /wardrobe/items/{id}/photo` |
@@ -1016,7 +1018,7 @@ Never exposed to the browser. Secrets are set in the host's secret store, never 
 | `CLOUDINARY_URL` | ✓ | demo, prod | Cloudinary API key and secret |
 | `WEATHER_ENABLED` | | Optional | `true` only if D4 = A. Default `false` |
 | `WEATHER_BASE_URL` | | If weather enabled | Provider base URL |
-| `MAIL_ENABLED` | | Optional | `true` only if D3 = A |
+| `MAIL_ENABLED` | | Optional | `true` to send password reset emails (ADR 0012). Default `false`: requests are accepted, nothing is sent |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM` | | If mail enabled | SMTP settings |
 | `MAIL_PASSWORD` | ✓ | If mail enabled | SMTP password |
 | `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | Post-MVP | Natural-language pantry input |

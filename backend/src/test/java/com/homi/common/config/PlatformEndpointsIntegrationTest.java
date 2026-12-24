@@ -32,6 +32,7 @@ class PlatformEndpointsIntegrationTest extends IntegrationTest {
     void sendsSecurityHeadersAndNoStoreOnApiResponses() throws Exception {
         mvc.perform(get("/api/v1/me"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().exists("Strict-Transport-Security"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
                 .andExpect(header().exists("Content-Security-Policy"))

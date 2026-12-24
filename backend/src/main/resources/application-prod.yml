@@ -4,3 +4,9 @@ springdoc:
     enabled: false
   swagger-ui:
     enabled: false
+
+# One JSON object per log line, with the request ID (ARCHITECTURE.md §14.3)
+logging:
+  structured:
+    format:
+      console: ecs

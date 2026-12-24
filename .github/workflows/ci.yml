@@ -69,6 +69,21 @@ jobs:
       - name: Compile, unit and integration tests (Testcontainers)
         working-directory: backend
         run: mvn -B verify
+      # The backend tests write the OpenAPI spec; the committed types must match it (ARCHITECTURE.md §16.3)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Generated frontend types match the API contract
+        working-directory: frontend
+        run: |
+          npm ci
+          npx openapi-typescript ../backend/target/openapi/openapi.json -o src/api/generated/schema.ts
+          if ! git diff --exit-code -- src/api/generated/schema.ts; then
+            echo "::error::The API contract changed. Regenerate src/api/generated/schema.ts (API.md §1.2) and commit it."
+            exit 1
+          fi
 
   frontend:
     name: Frontend

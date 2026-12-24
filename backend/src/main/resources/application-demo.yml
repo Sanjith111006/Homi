@@ -3,3 +3,9 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /api/v1/swagger-ui.html
+
+# One JSON object per log line, with the request ID (ARCHITECTURE.md §14.3)
+logging:
+  structured:
+    format:
+      console: ecs

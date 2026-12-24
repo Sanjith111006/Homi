@@ -1,5 +1,6 @@
 package com.homi.household.application;
 
+import com.homi.accounts.application.HouseholdDeparture;
 import com.homi.accounts.application.UserDirectory;
 import com.homi.common.error.ConflictException;
 import com.homi.common.error.ErrorCode;
@@ -22,6 +23,8 @@ import java.time.Clock;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import org.slf4j.Logger;
@@ -34,12 +37,12 @@ import org.springframework.transaction.annotation.Transactional;
  * Household use cases (API.md §8.3; US-03 to US-05, FR-HH-01 to FR-HH-07). Owner-only actions are
  * checked here, whatever the UI shows (ARCHITECTURE.md §9.4).
  *
- * <p>Not yet included: default pantry staples on create (needs a lookup of system ingredients by
- * seed key from pantry, Person 3). Staples are in {@link PantryStapleService}; the join
- * notification is sent by the notifications module; rule toggles belong to intelligence.
+ * <p>Staples are in {@link PantryStapleService}; the join notification is sent by the notifications
+ * module; the rule toggle endpoints belong to intelligence, which saves through
+ * {@link HouseholdRuleSettings}.
  */
 @Service
-public class HouseholdService {
+public class HouseholdService implements HouseholdDeparture, HouseholdRuleSettings {
 
     private static final Logger log = LoggerFactory.getLogger(HouseholdService.class);
     private static final int INVITE_CODE_ATTEMPTS = 10;
@@ -47,20 +50,22 @@ public class HouseholdService {
     private final HouseholdRepository households;
     private final HouseholdMemberRepository members;
     private final UserDirectory userDirectory;
+    private final PantryStapleService staples;
     private final ApplicationEventPublisher events;
     private final Clock clock;
     private final RandomGenerator random = new SecureRandom();
 
     HouseholdService(HouseholdRepository households, HouseholdMemberRepository members, UserDirectory userDirectory,
-                     ApplicationEventPublisher events, Clock clock) {
+                     PantryStapleService staples, ApplicationEventPublisher events, Clock clock) {
         this.households = households;
         this.members = members;
         this.userDirectory = userDirectory;
+        this.staples = staples;
         this.events = events;
         this.clock = clock;
     }
 
-    /** US-03, FR-HH-02: the creator becomes Owner. */
+    /** US-03, FR-HH-02: the creator becomes Owner, and the default staples are added (FR-COOK-04). */
     @Transactional
     public HouseholdView create(HouseholdContext context, String name, String timezone) {
         requireNoHousehold(context);
@@ -68,9 +73,10 @@ public class HouseholdService {
         Household household = new Household(name, zone, newUniqueInviteCode());
         // Take the colour before the insert, so a new household starts at version 0
         int ownerColour = household.takeNextColour();
-        households.save(household);
+        households.saveAndFlush(household);
         members.save(new HouseholdMember(context.userId(), household.getId(), HouseholdRole.OWNER, ownerColour,
                 clock.instant()));
+        staples.addDefaults(household.getId());
         log.info("Household {} created by user {}", household.getId(), context.userId());
         return view(household, context.userId());
     }
@@ -141,8 +147,7 @@ public class HouseholdService {
         }
         HouseholdMember member = members.findByHouseholdIdAndUserId(householdId, memberUserId)
                 .orElseThrow(NotFoundException::new);
-        members.delete(member);
-        events.publishEvent(new MemberRemoved(householdId, memberUserId));
+        remove(member);
         log.info("User {} removed from household {}", memberUserId, householdId);
     }
 
@@ -175,8 +180,7 @@ public class HouseholdService {
         }
         HouseholdMember member = members.findByHouseholdIdAndUserId(householdId, context.userId())
                 .orElseThrow(NotFoundException::new);
-        members.delete(member);
-        events.publishEvent(new MemberRemoved(householdId, context.userId()));
+        remove(member);
     }
 
     /** FR-HH-06: the typed name must match exactly; all household data is deleted by cascade. */
@@ -186,8 +190,50 @@ public class HouseholdService {
         if (!household.getName().equals(confirmName)) {
             throw new ConflictException(ErrorCode.CONFIRMATION_MISMATCH);
         }
-        households.delete(household);
+        deleteWithMembers(household);
         log.info("Household {} deleted by user {}", household.getId(), context.userId());
+    }
+
+    /** API5, DR-03: see {@link HouseholdDeparture}. */
+    @Override
+    @Transactional
+    public void leaveForAccountDeletion(UUID userId) {
+        Optional<HouseholdMember> found = members.findByUserId(userId);
+        if (found.isEmpty()) {
+            return;
+        }
+        HouseholdMember member = found.get();
+        if (!member.isOwner()) {
+            remove(member);
+            return;
+        }
+        Household household = households.findByIdForUpdate(member.getHouseholdId()).orElseThrow(NotFoundException::new);
+        if (members.countByHouseholdId(household.getId()) > 1) {
+            throw new ConflictException(ErrorCode.OWNER_MUST_TRANSFER);
+        }
+        deleteWithMembers(household);
+    }
+
+    @Override
+    @Transactional
+    public void replaceDisabledRules(UUID householdId, Set<String> disabledRuleIds) {
+        loadHousehold(householdId).replaceDisabledRules(disabledRuleIds);
+    }
+
+    /** Deletes the membership; listeners delete the member's personal data in the same transaction. */
+    private void remove(HouseholdMember member) {
+        members.delete(member);
+        events.publishEvent(new MemberRemoved(member.getHouseholdId(), member.getUserId()));
+    }
+
+    /**
+     * Everything else goes by cascade, but members leave first so that {@link MemberRemoved}
+     * listeners can clean up outside the database: clothing photos are deleted after commit.
+     */
+    private void deleteWithMembers(Household household) {
+        members.findByHouseholdIdOrderByJoinedAtAsc(household.getId()).forEach(this::remove);
+        members.flush();
+        households.delete(household);
     }
 
     private HouseholdView view(Household household, UUID currentUserId) {
