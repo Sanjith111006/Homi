@@ -146,22 +146,25 @@ class DeviceIntegrationTest extends IntegrationTest {
         clock.set(Instant.parse("2026-12-10T08:31:00Z"));
         runner.run();
         runner.run();
+        // The clock moved past the 15-minute access token, so both members refresh their session.
+        Session current = api.refreshed(owner);
+        Session currentMember = api.refreshed(member);
 
-        mvc.perform(get("/api/v1/devices").with(owner.auth()))
+        mvc.perform(get("/api/v1/devices").with(current.auth()))
                 .andExpect(jsonPath("$[0].isOn").value(true))
                 .andExpect(jsonPath("$[0].lastChangedBy").value(nullValue()));
-        mvc.perform(get("/api/v1/devices/" + lamp + "/log").with(owner.auth()))
+        mvc.perform(get("/api/v1/devices/" + lamp + "/log").with(current.auth()))
                 .andExpect(jsonPath("$.items", hasSize(1)))
                 .andExpect(jsonPath("$.items[0].source").value("SCHEDULE"))
                 .andExpect(jsonPath("$.items[0].user").value(nullValue()));
-        mvc.perform(get("/api/v1/devices/" + lamp + "/schedules").with(owner.auth()))
+        mvc.perform(get("/api/v1/devices/" + lamp + "/schedules").with(current.auth()))
                 .andExpect(jsonPath("$[0].nextRunAt").value("2026-12-11T08:30:00Z"));
 
-        mvc.perform(api.asJson(patch("/api/v1/device-schedules/" + schedule), owner, Map.of("active", false)))
+        mvc.perform(api.asJson(patch("/api/v1/device-schedules/" + schedule), current, Map.of("active", false)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(false))
                 .andExpect(jsonPath("$.nextRunAt").value(nullValue()));
-        mvc.perform(delete("/api/v1/device-schedules/" + schedule).with(member.auth()))
+        mvc.perform(delete("/api/v1/device-schedules/" + schedule).with(currentMember.auth()))
                 .andExpect(status().isNoContent());
     }
 

@@ -172,7 +172,7 @@ class IntelligenceIntegrationTest extends IntegrationTest {
         undo(api.ownerWithHousehold("Mira", "Elsewhere").owner(), batchId).andExpect(status().isNotFound());
 
         clock.advance(Duration.ofMinutes(31));
-        undo(owner, batchId).andExpect(status().isConflict())
+        undo(api.refreshed(owner), batchId).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("UNDO_EXPIRED"));
     }
 
