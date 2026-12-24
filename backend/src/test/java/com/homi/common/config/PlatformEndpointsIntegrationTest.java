@@ -39,6 +39,19 @@ class PlatformEndpointsIntegrationTest extends IntegrationTest {
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
     }
 
+    /** Uses {@code src/test/resources/static/assets/cache-test-1a2b3c.js}. */
+    @Test
+    void hashedAssetsAreCachedForGoodAndMissingOnesAre404_NFR_PERF_03() throws Exception {
+        mvc.perform(get("/assets/cache-test-1a2b3c.js"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
+                .andExpect(header().doesNotExist("Pragma"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(get("/assets/from-an-older-deploy.js"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
+    }
+
     @Test
     void otherActuatorEndpointsAreNotPublic() throws Exception {
         mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());

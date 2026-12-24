@@ -5,10 +5,12 @@ import com.homi.common.error.UnauthorizedException;
 import com.homi.common.security.HomiAuthentication;
 import com.homi.common.security.HouseholdContext;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -33,6 +35,12 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Vite puts a content hash in these names, so a file never changes and can be cached for good
+        // (NFR-PERF-03). No index.html fallback: a file from an older deploy must be a 404, not HTML.
+        registry.addResourceHandler("/assets/**")
+                .addResourceLocations("classpath:/static/assets/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+        // Everything else, above all index.html, keeps the no-store default so a deploy shows at once
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/")
                 .resourceChain(true)
