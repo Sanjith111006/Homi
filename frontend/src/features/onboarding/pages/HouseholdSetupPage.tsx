@@ -7,6 +7,7 @@ import { isApiError } from '@/lib/errors/ApiError';
 import { errorMessage } from '@/lib/errors/messages';
 import { firstName } from '@/lib/format/labels';
 import { useDocumentTitle } from '@/lib/hooks/useDocumentTitle';
+import { DeleteAccountDialog } from '@/features/settings';
 import { useCreateHousehold, useJoinHousehold } from '../api/queries';
 import { CodeInput } from '../components/CodeInput';
 import styles from '../components/onboarding.module.css';
@@ -26,6 +27,7 @@ export function HouseholdSetupPage() {
   const [code, setCode] = useState('');
   const [nameError, setNameError] = useState<string>();
   const [codeError, setCodeError] = useState<string>();
+  const [deleting, setDeleting] = useState(false);
 
   const onCreate = (e: FormEvent) => {
     e.preventDefault();
@@ -148,6 +150,13 @@ export function HouseholdSetupPage() {
             ) : null}
           </section>
         </div>
+        {/* Settings needs a household, so this is the only way out for someone without one (ADR 0013). */}
+        <div style={{ textAlign: 'center' }}>
+          <Button variant="dangerGhost" size="sm" onClick={() => setDeleting(true)}>
+            Delete account
+          </Button>
+        </div>
+        <DeleteAccountDialog open={deleting} onOpenChange={setDeleting} />
       </div>
     </main>
   );

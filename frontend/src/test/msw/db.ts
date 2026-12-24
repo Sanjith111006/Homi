@@ -62,6 +62,8 @@ export interface UserRec {
   name: string;
   email: string;
   password: string;
+  /** Set while a password reset link is waiting to be used. */
+  resetToken?: string;
   briefingTime: string;
   householdId: string | null;
   role: Role | null;

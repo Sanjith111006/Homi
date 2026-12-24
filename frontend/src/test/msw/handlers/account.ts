@@ -93,6 +93,31 @@ export const accountHandlers = [
     return noContent();
   })),
 
+  http.post(`${BASE}/auth/password-reset/request`, guard(async ({ request }) => {
+    const b = await body<{ email: string }>(request);
+    if (!b.email?.includes('@')) return problem(400, 'VALIDATION_FAILED', 'Invalid input', { fieldErrors: [{ field: 'email', code: 'INVALID_FORMAT', message: 'Invalid' }] });
+    const u = db.users.find((x) => x.email.toLowerCase() === b.email.trim().toLowerCase());
+    if (u) {
+      u.resetToken = uid('reset');
+      save();
+      // Mock mode sends no email, so the link for the made-up account goes to the browser console.
+      if (import.meta.env.MODE !== 'test') console.warn(`[mock email] ${window.location.origin}/reset-password#token=${u.resetToken}`);
+    }
+    return HttpResponse.json({ message: "If an account exists, we've sent an email." }, { status: 202 });
+  })),
+  http.post(`${BASE}/auth/password-reset/confirm`, guard(async ({ request }) => {
+    const b = await body<{ token: string; newPassword: string }>(request);
+    if (!b.newPassword || b.newPassword.length < 8) return problem(400, 'VALIDATION_FAILED', 'Invalid input', { fieldErrors: [{ field: 'newPassword', code: 'TOO_SHORT', message: 'Too short' }] });
+    const u = db.users.find((x) => x.resetToken && x.resetToken === b.token);
+    if (!u) return problem(401, 'RESET_TOKEN_INVALID');
+    delete u.resetToken;
+    u.password = b.newPassword;
+    u.failedLogins = 0;
+    if (getSessionUserId() === u.id) setSessionUserId(null);
+    save();
+    return noContent();
+  })),
+
   http.get(`${BASE}/me`, guard(({ request }) => HttpResponse.json(toMe(requireUser(request))))),
   http.patch(`${BASE}/me`, guard(async ({ request }) => {
     const u = requireUser(request);
@@ -108,6 +133,7 @@ export const accountHandlers = [
     if (b.password !== u.password) return problem(400, 'VALIDATION_FAILED', 'Wrong password', { fieldErrors: [{ field: 'password', code: 'INVALID_VALUE', message: 'Wrong password' }] });
     const others = db.users.filter((x) => x.householdId === u.householdId && x.id !== u.id);
     if (u.role === 'OWNER' && others.length) return problem(409, 'OWNER_MUST_TRANSFER');
+    if (u.role === 'OWNER') db.households = db.households.filter((h) => h.id !== u.householdId);
     db.users = db.users.filter((x) => x.id !== u.id);
     setSessionUserId(null);
     save();

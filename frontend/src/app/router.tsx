@@ -17,6 +17,8 @@ function lazyPage<M extends Record<string, unknown>>(loader: () => Promise<M>, n
 const LandingPage = lazyPage(() => import('@/features/auth/pages/LandingPage'), 'LandingPage');
 const SignupPage = lazyPage(() => import('@/features/auth/pages/SignupPage'), 'SignupPage');
 const LoginPage = lazyPage(() => import('@/features/auth/pages/LoginPage'), 'LoginPage');
+const ForgotPasswordPage = lazyPage(() => import('@/features/auth/pages/ForgotPasswordPage'), 'ForgotPasswordPage');
+const ResetPasswordPage = lazyPage(() => import('@/features/auth/pages/ResetPasswordPage'), 'ResetPasswordPage');
 const HouseholdSetupPage = lazyPage(() => import('@/features/onboarding/pages/HouseholdSetupPage'), 'HouseholdSetupPage');
 const QuickStartPage = lazyPage(() => import('@/features/onboarding/pages/QuickStartPage'), 'QuickStartPage');
 const DashboardPage = lazyPage(() => import('@/features/dashboard/pages/DashboardPage'), 'DashboardPage');
@@ -64,6 +66,9 @@ export const router = createBrowserRouter([
       { path: '/', element: <PublicOnly><Standalone><LandingPage /></Standalone></PublicOnly> },
       { path: '/signup', element: <PublicOnly><Standalone><SignupPage /></Standalone></PublicOnly> },
       { path: '/login', element: <PublicOnly><Standalone><LoginPage /></Standalone></PublicOnly> },
+      // Open to everyone: a reset link must also work in a browser that is still signed in.
+      { path: '/forgot-password', element: <Standalone><ForgotPasswordPage /></Standalone> },
+      { path: '/reset-password', element: <Standalone><ResetPasswordPage /></Standalone> },
       {
         path: '/onboarding/household',
         element: (

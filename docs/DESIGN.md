@@ -670,6 +670,9 @@ A plain list container of links with icons: Wardrobe, Smart Home, Notifications,
 - Centred single card, max width 400 px, on the canvas background, HOMI wordmark above.
 - Email fields use email keyboard and autocomplete attributes; password fields have a show/hide toggle.
 - Password rules (PRD US-01) are visible below the field as a checklist that ticks as each rule is met.
+- **Password reset (US-06, ADR 0012)** uses the same card. Log in has a "Forgot password?" link under the password field.
+  - `/forgot-password`: email field and "Send reset link". The answer is always "If … has a HOMI account, we've sent it a link", so it never shows whether an account exists.
+  - `/reset-password` (from the email): new password with the rules checklist, then back to Log in with a confirmation banner. A used, expired or incomplete link shows "This link doesn't work" and "Get a new link".
 
 ---
 
@@ -1059,6 +1062,7 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 
 - Single-column list of sections: Profile, Password, Food preferences, Morning briefing time, Notifications (one toggle per type), and Owner-only sections: Pantry staples (input chips), Automation rules (one toggle per rule with a one-line plain description of what it does).
 - Toggles save instantly (Section 9.4).
+- **Delete account** (ADR 0013) is the last section: a danger ghost button and a confirmation that asks for the password and says what is deleted. An Owner with other members sees "Go to Household" instead, because ownership must be transferred first. S4 has the same button for people without a household.
 - If push permission is blocked, an info banner appears at the top of the Notifications section (PRD Section 13.3).
 
 ### 15.11 S33 Not found

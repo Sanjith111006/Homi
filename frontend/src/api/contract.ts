@@ -47,6 +47,10 @@ export type Instant = string;
 /** API.md §3.2. The refresh token is only ever a cookie. */
 export type TokenResponse = S['TokenResponse'];
 
+// ---- §8.1 Password reset ----
+export type PasswordResetRequest = S['PasswordResetRequest'];
+export type ConfirmPasswordResetRequest = S['ConfirmPasswordResetRequest'];
+
 // ---- §6.1 Page envelope ----
 export interface Page<T> {
   items: T[];

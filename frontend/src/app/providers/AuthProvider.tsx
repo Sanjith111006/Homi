@@ -21,6 +21,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Forgets the signed-in user in this browser, once the server has already ended the session. */
+  endSession: () => void;
   refetchMe: () => Promise<unknown>;
 }
 
@@ -98,6 +100,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [acceptToken],
   );
 
+  const endSession = useCallback(() => {
+    setSignedOut(true);
+    setSessionExpired(false);
+    tokenStore.set(null);
+    queryClient.clear();
+    clearSessionState();
+    clearRecentUndo();
+  }, [queryClient]);
+
   const logout = useCallback(async () => {
     try {
       await disablePush();
@@ -107,13 +118,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.post('/auth/logout', undefined, { headers: { 'X-HOMI-Refresh': '1' } });
     } finally {
-      setSignedOut(true);
-      tokenStore.set(null);
-      queryClient.clear();
-      clearSessionState();
-      clearRecentUndo();
+      endSession();
     }
-  }, [queryClient]);
+  }, [endSession]);
 
   const status: Status = !started ? 'starting' : token ? 'authenticated' : 'anonymous';
 
@@ -127,9 +134,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       signup,
       logout,
+      endSession,
       refetchMe: meQuery.refetch,
     }),
-    [status, meQuery.data, meQuery.isPending, meQuery.refetch, token, sessionExpired, signedOut, login, signup, logout],
+    [status, meQuery.data, meQuery.isPending, meQuery.refetch, token, sessionExpired, signedOut, login, signup, logout, endSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

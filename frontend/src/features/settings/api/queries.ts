@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Me, NotificationSettings, NotificationType } from '@/api/contract';
 import { meKey } from '@/app/providers/AuthProvider';
-import { api } from '@/lib/apiClient';
+import { api, request } from '@/lib/apiClient';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 const notificationSettingsKey = [QUERY_ROOTS.me, 'notification-settings'] as const;
@@ -20,6 +20,11 @@ export function useUpdateMe() {
 
 export function useChangePassword() {
   return useMutation({ mutationFn: (body: { currentPassword: string; newPassword: string }) => api.post<void>('/auth/password', body) });
+}
+
+/** DR-03, ADR 0013. The server deletes the account's sessions and push subscriptions too; the caller ends the local one. */
+export function useDeleteAccount() {
+  return useMutation({ mutationFn: (password: string) => request<void>('DELETE', '/me', { body: { password } }) });
 }
 
 export function useNotificationSettings() {
