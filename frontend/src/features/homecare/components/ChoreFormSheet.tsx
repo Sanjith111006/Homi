@@ -101,7 +101,7 @@ export function ChoreFormSheet({ open, onOpenChange, chore, onSaved }: { open: b
         <DueDateField date={draft.startDate} onDateChange={(d) => d && set({ startDate: d })} today={today} allowNone={false} />
         <TimeField label="Due time" value={draft.dueTime} onChange={(dueTime) => set({ dueTime })} />
         <AssigneePicker members={members} value={draft.assigneeUserId} onChange={(assigneeUserId) => set({ assigneeUserId })} />
-        {chore ? <Toggle label="Active" description="Pause a chore to stop new occurrences without deleting its history." checked={draft.active} onChange={(active) => set({ active })} /> : null}
+        {chore ? <Toggle write={false} label="Active" description="Pause a chore to stop new occurrences without deleting its history." checked={draft.active} onChange={(active) => set({ active })} /> : null}
         {chore?.canDelete ? (
           confirmDelete ? (
             <div className={styles.inlineConfirm} role="alert">

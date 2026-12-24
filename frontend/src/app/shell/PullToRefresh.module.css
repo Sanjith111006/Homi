@@ -1,0 +1,25 @@
+.region {
+  position: fixed;
+  top: -44px;
+  left: 0;
+  right: 0;
+  z-index: calc(var(--z-sticky) + 2);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.indicator {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-primary);
+  box-shadow: var(--elevation-2);
+}
+@media (min-width: 1024px) {
+  .region {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@ import { Camera, ImagePlus, Trash2 } from 'lucide-react';
 import type { ClothingCategory, ClothingColour, ClothingItem, Occasion, Season } from '@/api/contract';
 import { Button, ChipGroup, FilterChip, Sheet, TextField, useToast } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
+import { FormErrorSummary } from '@/components/forms/FormErrorSummary';
 import { useIsMobile } from '@/design-system';
 import { isApiError } from '@/lib/errors/ApiError';
 import { errorMessage } from '@/lib/errors/messages';
@@ -41,6 +42,7 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
   const [dragging, setDragging] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -92,7 +94,15 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
     if (!draft.seasons.length) next.seasons = 'Pick at least one season';
     setErrors(next);
     const { category, colour } = draft;
-    if (Object.keys(next).length || !category || !colour) return;
+    if (Object.keys(next).length || !category || !colour) {
+      // Scroll to and focus the first group that needs an answer (DESIGN §9.3).
+      requestAnimationFrame(() => {
+        const first = formRef.current?.querySelector('fieldset:has([role="alert"])');
+        first?.scrollIntoView({ block: 'center' });
+        first?.querySelector<HTMLElement>('button')?.focus();
+      });
+      return;
+    }
     const body = { name: draft.name.trim() || null, category, colour, occasions: draft.occasions, seasons: draft.seasons };
     try {
       const saved = item ? await update.mutateAsync({ id: item.id, ...body }) : await create.mutateAsync(body);
@@ -135,7 +145,8 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
         </Button>
       }
     >
-      <div className={styles.form}>
+      <div className={styles.form} ref={formRef}>
+        <FormErrorSummary count={Object.keys(errors).length} />
         <FieldGroup legend="Photo" optional error={photoError} helper={!photoError ? 'JPG, PNG or WEBP, up to 5 MB.' : undefined}>
           <div className={styles.upload}>
             {shownPhoto ? (
@@ -234,6 +245,7 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
                 <Button
                   type="button"
                   variant="danger"
+                  write
                   loading={del.isPending}
                   onClick={() =>
                     del.mutate(item.id, {

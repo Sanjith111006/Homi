@@ -38,7 +38,7 @@ export function CookedConfirmationSheet({ mealPlanId, onClose }: { mealPlanId: s
           .map((l) => ({ ingredientId: l.ingredient.id, quantity: { amount: amounts[l.ingredient.id], unit: l.deduct.unit } }));
     try {
       const result = await confirm.mutateAsync({ id: mealPlanId, key: key.current, deductions });
-      showResult(result, skip ? 'Marked as cooked' : 'Pantry updated');
+      showResult(result, skip ? 'Marked as cooked' : 'Pantry updated', { itemIds: [mealPlanId] });
       onClose();
     } catch (e) {
       toast.show({ message: errorMessage(e), tone: 'error' });
@@ -53,10 +53,10 @@ export function CookedConfirmationSheet({ mealPlanId, onClose }: { mealPlanId: s
       description="Adjust what you used. HOMI takes it from the items that expire first."
       footer={
         <div style={{ display: 'flex', gap: 'var(--space-3)', width: '100%' }}>
-          <Button variant="secondary" disabled={confirm.isPending} onClick={() => void submit(true)} style={{ flex: 1 }}>
+          <Button variant="secondary" write disabled={confirm.isPending} onClick={() => void submit(true)} style={{ flex: 1 }}>
             Skip
           </Button>
-          <Button variant="primary" loading={confirm.isPending} disabled={!preview.data} onClick={() => void submit(false)} style={{ flex: 2 }}>
+          <Button variant="primary" write loading={confirm.isPending} disabled={!preview.data} onClick={() => void submit(false)} style={{ flex: 2 }}>
             Update pantry
           </Button>
         </div>

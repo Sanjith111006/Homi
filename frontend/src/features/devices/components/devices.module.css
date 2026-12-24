@@ -1,7 +1,17 @@
 .grid {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .group {
   margin-top: var(--space-6);
@@ -30,6 +40,17 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
+}
+/* Two narrow columns on phones: icon and switch on top, name below. */
+@media (max-width: 599px) {
+  .tile {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .tileText {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 .state {
   display: flex;

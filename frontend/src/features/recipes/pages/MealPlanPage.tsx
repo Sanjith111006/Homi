@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
-import { CalendarRange, ChefHat, CookingPot, X } from 'lucide-react';
+import { CalendarRange, ChefHat, CookingPot, Undo2, X } from 'lucide-react';
 import type { MealPlan } from '@/api/contract';
 import { Badge, EmptyState, ErrorState, LinkButton, ListContainer, ListRow, LoadingState, OverflowMenu, SectionHeading, SkeletonRows, useToast } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { KitchenHeader } from '@/features/kitchen';
+import { useRecentUndo } from '@/lib/actions/recentUndo';
 import { useActionResult } from '@/lib/actions/useActionResult';
 import { errorMessage } from '@/lib/errors/messages';
 import { addDays, formatFullDate, formatRelativeDate } from '@/lib/format/dates';
@@ -44,7 +45,7 @@ export function MealPlanPage() {
     cancel.mutate(
       { id: m.id, key },
       {
-        onSuccess: (r) => showResult(r, `Cancelled ${m.recipeName.toLowerCase()}`),
+        onSuccess: (r) => showResult(r, `Cancelled ${m.recipeName.toLowerCase()}`, { itemIds: [m.id] }),
         onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
       },
     );
@@ -86,15 +87,7 @@ export function MealPlanPage() {
                   trailing={
                     <>
                       <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>
-                      {m.status === 'PLANNED' ? (
-                        <OverflowMenu
-                          label={`Options for ${m.recipeName}`}
-                          items={[
-                            { label: 'Mark as cooked', icon: CookingPot, onSelect: () => setCooking(m.id) },
-                            { label: 'Cancel meal', icon: X, danger: true, onSelect: () => cancelMeal(m) },
-                          ]}
-                        />
-                      ) : null}
+                      <MealMenu meal={m} onCooked={() => setCooking(m.id)} onCancel={() => cancelMeal(m)} />
                     </>
                   }
                 />
@@ -105,5 +98,21 @@ export function MealPlanPage() {
       )}
       <CookedConfirmationSheet mealPlanId={cooking} onClose={() => setCooking(null)} />
     </div>
+  );
+}
+
+/** Row actions; Undo stays here for 30 s after planning, cooking or cancelling (DESIGN §13.2). */
+function MealMenu({ meal, onCooked, onCancel }: { meal: MealPlan; onCooked: () => void; onCancel: () => void }) {
+  const recentUndo = useRecentUndo(meal.id);
+  const planned = meal.status === 'PLANNED';
+  return (
+    <OverflowMenu
+      label={`Options for ${meal.recipeName}`}
+      items={[
+        { label: 'Undo last change', icon: Undo2, hidden: !recentUndo, write: true, onSelect: () => recentUndo?.() },
+        { label: 'Mark as cooked', icon: CookingPot, hidden: !planned, onSelect: onCooked },
+        { label: 'Cancel meal', icon: X, danger: true, hidden: !planned, write: true, onSelect: onCancel },
+      ]}
+    />
   );
 }

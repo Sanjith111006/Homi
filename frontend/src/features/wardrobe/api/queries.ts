@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActionResult, ClothingItem, ClothingWrite, Occasion, Outfit, OutfitSuggestionsResponse, Page, Season } from '@/api/contract';
+import type { ActionResult, ClothingItem, ClothingWrite, Occasion, Outfit, OutfitSuggestionsResponse, Season } from '@/api/contract';
 import { api } from '@/lib/apiClient';
+import { usePagedList } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export interface WardrobeFilters {
@@ -20,11 +21,7 @@ export const outfitKeys = {
 };
 
 export function useClothes(filters: WardrobeFilters = {}) {
-  return useQuery({
-    queryKey: wardrobeKeys.items(filters),
-    queryFn: () => api.get<Page<ClothingItem>>('/wardrobe/items', { ...filters, size: 100 }),
-    placeholderData: keepPreviousData,
-  });
+  return usePagedList<ClothingItem>(wardrobeKeys.items(filters), '/wardrobe/items', { ...filters });
 }
 
 function useInvalidateWardrobe() {
@@ -86,7 +83,7 @@ export function useWearOutfit() {
 }
 
 export function useSavedOutfits() {
-  return useQuery({ queryKey: outfitKeys.saved(), queryFn: () => api.get<Page<Outfit>>('/outfits/saved', { size: 100 }) });
+  return usePagedList<Outfit>(outfitKeys.saved(), '/outfits/saved');
 }
 
 export function useSaveOutfit() {

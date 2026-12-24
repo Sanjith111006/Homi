@@ -24,6 +24,7 @@ import {
   useToast,
 } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
+import { FormErrorSummary } from '@/components/forms/FormErrorSummary';
 import formStyles from '@/components/forms/forms.module.css';
 import { page } from '@/app/layout/page';
 import { IngredientPicker } from '@/features/pantry';
@@ -171,11 +172,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
     <div className={page.list}>
       <PageHeader title={recipe ? 'Edit recipe' : 'New recipe'} back="/kitchen/recipes" />
       <form onSubmit={onSubmit} noValidate className={styles.form}>
-        {formState.isSubmitted && errorCount >= 3 ? (
-          <p className={styles.summary} role="alert">
-            Fix {errorCount} fields before saving.
-          </p>
-        ) : null}
+        <FormErrorSummary count={formState.isSubmitted ? errorCount : 0} />
 
         <section aria-labelledby="basics" className={styles.section}>
           <SectionHeading id="basics" title="Basics" first />
@@ -269,7 +266,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                   <Controller
                     control={control}
                     name={`ingredients.${i}.isEssential`}
-                    render={({ field }) => <Toggle label="Essential" checked={field.value} onChange={field.onChange} />}
+                    render={({ field }) => <Toggle write={false} label="Essential" checked={field.value} onChange={field.onChange} />}
                   />
                 </li>
               );

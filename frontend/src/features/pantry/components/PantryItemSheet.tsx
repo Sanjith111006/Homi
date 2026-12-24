@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
+import { Undo2 } from 'lucide-react';
 import type { Ingredient, IngredientRef, PantryItem, StorageLocation, Unit } from '@/api/contract';
 import { Button, NumberUnitField, SegmentedControl, Sheet, TextField, useToast } from '@/design-system';
 import { ExpiryField } from '@/components/forms/pickers';
 import { useToday } from '@/app/hooks/useToday';
+import { useRecentUndo } from '@/lib/actions/recentUndo';
 import { useActionResult } from '@/lib/actions/useActionResult';
 import { errorMessage } from '@/lib/errors/messages';
 import { UNIT_OPTIONS, formatQuantity, unitLabel } from '@/lib/format/quantity';
 import { useAddPantryItem, useAdjustPantry, useDeletePantryItem, useUpdatePantryItem } from '../api/queries';
 import { IngredientPicker } from './IngredientPicker';
+import { PantryLog } from './PantryLog';
 import styles from './pantry.module.css';
 
 type LocationValue = StorageLocation | 'NONE';
@@ -48,6 +51,7 @@ export function PantryItemSheet({ open, onOpenChange, item, presetIngredient, on
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [dirty, setDirty] = useState(false);
   const isEdit = Boolean(item);
+  const recentUndo = useRecentUndo(item?.id ?? '');
 
   useEffect(() => {
     if (!open) return;
@@ -130,7 +134,7 @@ export function PantryItemSheet({ open, onOpenChange, item, presetIngredient, on
       footer={
         <div className={styles.sheetFooter}>
           {!isEdit ? (
-            <Button type="button" variant="secondary" disabled={saving} onClick={() => void save(true)}>
+            <Button type="button" variant="secondary" write disabled={saving} onClick={() => void save(true)}>
               Save and add another
             </Button>
           ) : null}
@@ -192,13 +196,14 @@ export function PantryItemSheet({ open, onOpenChange, item, presetIngredient, on
             <Button
               type="button"
               variant="secondary"
+              write
               disabled={item.totalQuantity === 0 || adjust.isPending}
               onClick={() =>
                 adjust.mutate(
                   { id: item.id, setToZero: true },
                   {
                     onSuccess: (r) => {
-                      showResult(r, `Marked ${item.ingredient.name.toLowerCase()} as used up`);
+                      showResult(r, `Marked ${item.ingredient.name.toLowerCase()} as used up`, { itemIds: [item.id] });
                       onOpenChange(false);
                     },
                     onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
@@ -208,11 +213,17 @@ export function PantryItemSheet({ open, onOpenChange, item, presetIngredient, on
             >
               Used it all
             </Button>
+            {recentUndo ? (
+              <Button type="button" variant="secondary" icon={Undo2} write onClick={recentUndo}>
+                Undo last change
+              </Button>
+            ) : null}
             <Button type="button" variant="dangerGhost" onClick={() => setConfirmDelete(true)}>
               Remove from pantry
             </Button>
           </div>
         ) : null}
+        {item && open && !confirmDelete ? <PantryLog itemId={item.id} /> : null}
         {item && confirmDelete ? (
           <div className={styles.inlineConfirm} role="alert">
             <p className="t-body">Remove {item.ingredient.name.toLowerCase()} from the pantry? You can add it again later.</p>
@@ -223,6 +234,7 @@ export function PantryItemSheet({ open, onOpenChange, item, presetIngredient, on
               <Button
                 type="button"
                 variant="danger"
+                write
                 loading={del.isPending}
                 onClick={() =>
                   del.mutate(item.id, {

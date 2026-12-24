@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Device, DeviceLogEntry, DeviceSchedule, DeviceType, Page, Weekday } from '@/api/contract';
+import type { Device, DeviceLogEntry, DeviceSchedule, DeviceType, Weekday } from '@/api/contract';
 import { api } from '@/lib/apiClient';
+import { usePagedList } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export const deviceKeys = {
@@ -62,7 +63,7 @@ export function useSchedules(id: string) {
 }
 
 export function useDeviceLog(id: string) {
-  return useQuery({ queryKey: deviceKeys.log(id), queryFn: () => api.get<Page<DeviceLogEntry>>(`/devices/${id}/log`, { size: 20 }) });
+  return usePagedList<DeviceLogEntry>(deviceKeys.log(id), `/devices/${id}/log`, {}, { size: 20 });
 }
 
 export interface ScheduleWrite {

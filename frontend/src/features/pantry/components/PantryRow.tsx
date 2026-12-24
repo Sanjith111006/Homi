@@ -48,7 +48,7 @@ export function PantryRow({ item, today, onOpen, highlighted }: { item: PantryIt
       { id: item.id, delta },
       {
         onSuccess: (result) => {
-          if (result.linkedChanges || result.warnings.length) showResult(result, `Updated ${item.ingredient.name.toLowerCase()}`);
+          if (result.linkedChanges || result.warnings.length) showResult(result, `Updated ${item.ingredient.name.toLowerCase()}`, { itemIds: [item.id] });
         },
         onError: (e) => {
           setValue(item.totalQuantity);
@@ -66,6 +66,7 @@ export function PantryRow({ item, today, onOpen, highlighted }: { item: PantryIt
     <ListRow
       id={highlightDomId(item.id)}
       highlighted={highlighted}
+      className={styles.row}
       leading={<CategoryIcon size={20} strokeWidth={1.75} className="t-secondary" aria-hidden />}
       title={
         <button type="button" className="row-title-button" onClick={onOpen}>
@@ -84,10 +85,11 @@ export function PantryRow({ item, today, onOpen, highlighted }: { item: PantryIt
             <Button
               variant="ghost"
               size="sm"
+              write
               loading={discard.isPending}
               onClick={() =>
                 discard.mutate(expired.id, {
-                  onSuccess: (r) => showResult(r, `Discarded ${formatQuantity(expired.quantity, item.unit)} ${item.ingredient.name.toLowerCase()}`),
+                  onSuccess: (r) => showResult(r, `Discarded ${formatQuantity(expired.quantity, item.unit)} ${item.ingredient.name.toLowerCase()}`, { itemIds: [item.id] }),
                   onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
                 })
               }
@@ -97,6 +99,7 @@ export function PantryRow({ item, today, onOpen, highlighted }: { item: PantryIt
             <Button
               variant="ghost"
               size="sm"
+              write
               loading={keep.isPending}
               onClick={() =>
                 keep.mutate(expired.id, {
@@ -112,6 +115,7 @@ export function PantryRow({ item, today, onOpen, highlighted }: { item: PantryIt
       ]}
       trailing={
         <QuantityStepper
+          write
           value={value}
           step={stepFor(item.unit)}
           min={0}

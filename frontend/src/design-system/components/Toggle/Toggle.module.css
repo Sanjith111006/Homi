@@ -52,3 +52,7 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+.switch[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

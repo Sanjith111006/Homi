@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import type { Chore, ChoreHistory, ChoreOccurrence, ChoreOccurrenceStatus, ChoreWrite, LocalDate } from '@/api/contract';
 import { api } from '@/lib/apiClient';
+import { PAGE_SIZE, flattenPages, nextPage } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export interface OccurrenceFilters {
@@ -36,8 +37,21 @@ export function useChoreOccurrences(filters: OccurrenceFilters, enabled = true) 
   });
 }
 
+/** The user's own overdue chores, for the danger dot on the My Day tab (DESIGN §8.2). Same query as My Day. */
+export function useHasOverdueChores(today: LocalDate): boolean {
+  const { data } = useChoreOccurrences({ from: today, to: today, assignee: ['me'] });
+  return Boolean(data?.some((o) => o.status !== 'DONE' && (o.isOverdue || o.status === 'MISSED')));
+}
+
+/** 30 days of history: the per-member summary and a paged list. */
 export function useChoreHistory() {
-  return useQuery({ queryKey: choreKeys.history(), queryFn: () => api.get<ChoreHistory>('/chores/history', { days: 30, size: 100 }) });
+  return useInfiniteQuery({
+    queryKey: choreKeys.history(),
+    queryFn: ({ pageParam }) => api.get<ChoreHistory>('/chores/history', { days: 30, page: pageParam, size: PAGE_SIZE }),
+    initialPageParam: 0,
+    getNextPageParam: (last) => nextPage(last.occurrences),
+    select: (data) => ({ summary: data.pages[0].summary, occurrences: flattenPages(data.pages.map((p) => p.occurrences)) }),
+  });
 }
 
 function useInvalidateChores() {

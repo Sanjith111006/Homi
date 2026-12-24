@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AppNotification, Page } from '@/api/contract';
+import type { AppNotification } from '@/api/contract';
 import { api } from '@/lib/apiClient';
+import { mapPaged, usePagedList, type PagedData } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export const notificationKeys = {
@@ -10,10 +11,7 @@ export const notificationKeys = {
 };
 
 export function useNotifications() {
-  return useQuery({
-    queryKey: notificationKeys.list(),
-    queryFn: () => api.get<Page<AppNotification>>('/notifications', { size: 100 }),
-  });
+  return usePagedList<AppNotification>(notificationKeys.list(), '/notifications');
 }
 
 /** Header bell badge. Polls gently; the list refreshes on focus (PRD A10). */
@@ -32,8 +30,8 @@ export function useMarkRead() {
     mutationFn: (id: string) => api.post<void>(`/notifications/${id}/read`),
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: notificationKeys.list() });
-      const prev = qc.getQueryData<Page<AppNotification>>(notificationKeys.list());
-      if (prev) qc.setQueryData(notificationKeys.list(), { ...prev, items: prev.items.map((n) => (n.id === id ? { ...n, read: true } : n)) });
+      const prev = qc.getQueryData<PagedData<AppNotification>>(notificationKeys.list());
+      if (prev) qc.setQueryData(notificationKeys.list(), mapPaged(prev, (n) => (n.id === id ? { ...n, read: true } : n)));
       return { prev };
     },
     onError: (_e, _id, ctx) => ctx?.prev && qc.setQueryData(notificationKeys.list(), ctx.prev),

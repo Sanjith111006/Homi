@@ -23,15 +23,15 @@ import {
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { CookedConfirmationSheet } from '@/features/recipes';
-import { useActionResult } from '@/lib/actions/useActionResult';
-import { useSuggestionToasts } from '@/lib/actions/useSuggestions';
 import { isApiError } from '@/lib/errors/ApiError';
 import { errorMessage } from '@/lib/errors/messages';
 import { PRIORITY_LABELS, formatRecurrence } from '@/lib/format/labels';
 import { dueState, formatWhen } from '@/lib/format/time';
-import { useCompleteTask, useDeleteTask, useReopenTask, useTask } from '../api/queries';
+import { useDeleteTask, useTask } from '../api/queries';
 import { RescheduleSheet } from '../components/RescheduleSheet';
 import { TaskFormSheet } from '../components/TaskFormSheet';
+import { WashingMachineOffer } from '../components/WashingMachineOffer';
+import { useToggleTask } from '../hooks/useToggleTask';
 import styles from '../components/tasks.module.css';
 
 /** S10 Task detail (DESIGN §15.3). Steps unlock in order (FR-TASK-05/06). */
@@ -70,33 +70,20 @@ function TaskDetail({ task }: { task: Task }) {
   const today = useToday();
   const navigate = useNavigate();
   const toast = useToast();
-  const showResult = useActionResult();
-  const showSuggestions = useSuggestionToasts();
-  const complete = useCompleteTask();
-  const reopen = useReopenTask();
+  const toggle = useToggleTask();
   const del = useDeleteTask();
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteScope, setDeleteScope] = useState<'THIS' | 'SERIES'>('THIS');
   const [rescheduling, setRescheduling] = useState(false);
-  const [cookedMealPlanId, setCookedMealPlanId] = useState<string | null>(null);
 
   const done = task.status === 'DONE';
   const due = dueState(task.dueDate, task.dueTime, task.isOverdue && !done);
   const hasSteps = task.steps.length > 0;
   const recurring = task.recurrence.type !== 'NONE';
 
-  const completeId = (targetId: string) =>
-    complete.mutate(targetId, {
-      onSuccess: (result) => {
-        if (result.linkedChanges || result.warnings.length) showResult(result, 'Done');
-        showSuggestions(result.suggestions);
-        if (result.suggestions.some((s) => s.type === 'UPDATE_PANTRY') && task.mealPlanId) setCookedMealPlanId(task.mealPlanId);
-      },
-      onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
-    });
-
-  const reopenId = (targetId: string) => reopen.mutate(targetId, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
+  const completeId = (targetId: string) => toggle.markDone(targetId, { mealPlanId: task.mealPlanId });
+  const reopenId = (targetId: string) => toggle.reopen(targetId);
 
   const previousStep = (step: TaskStep) => task.steps.filter((s) => s.order < step.order && s.status === 'PENDING').at(-1);
 
@@ -176,15 +163,16 @@ function TaskDetail({ task }: { task: Task }) {
                 );
               })}
             </ListContainer>
+            <WashingMachineOffer task={task} />
           </section>
         ) : (
           <div>
             {done ? (
-              <Button variant="secondary" loading={reopen.isPending} onClick={() => reopenId(task.id)}>
+              <Button variant="secondary" write loading={toggle.reopening} onClick={() => reopenId(task.id)}>
                 Mark as not done
               </Button>
             ) : (
-              <Button variant="primary" loading={complete.isPending} onClick={() => completeId(task.id)}>
+              <Button variant="primary" write loading={toggle.completing} onClick={() => completeId(task.id)}>
                 Mark as done
               </Button>
             )}
@@ -210,7 +198,7 @@ function TaskDetail({ task }: { task: Task }) {
 
       <TaskFormSheet open={editing} onOpenChange={setEditing} task={task} />
       <RescheduleSheet task={rescheduling ? task : null} onClose={() => setRescheduling(false)} />
-      <CookedConfirmationSheet mealPlanId={cookedMealPlanId} onClose={() => setCookedMealPlanId(null)} />
+      <CookedConfirmationSheet mealPlanId={toggle.cookedMealPlanId} onClose={toggle.closeCooked} />
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
