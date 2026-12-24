@@ -13,7 +13,7 @@ import com.homi.database.TestHouseholds;
 import com.homi.pantry.domain.Ingredient;
 import com.homi.pantry.application.IngredientCategory;
 import com.homi.pantry.domain.PantryBatch;
-import com.homi.pantry.domain.PantryChangeReason;
+import com.homi.pantry.application.PantryChangeReason;
 import com.homi.pantry.domain.PantryItem;
 import com.homi.pantry.domain.PantryLogEntry;
 import com.homi.pantry.domain.StorageLocation;

@@ -10,7 +10,7 @@ import com.homi.pantry.application.PantryQueryService;
 import com.homi.shopping.application.ShoppingCommandService;
 import com.homi.shopping.application.ShoppingCommandService.AddOutcome;
 import com.homi.shopping.application.ShoppingCommandService.AddRequest;
-import com.homi.shopping.domain.ShoppingSource;
+import com.homi.shopping.application.ShoppingSource;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 

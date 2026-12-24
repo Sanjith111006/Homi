@@ -21,7 +21,6 @@ import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.IngredientCategory;
 import com.homi.pantry.application.Unit;
 import com.homi.shopping.domain.ShoppingItem;
-import com.homi.shopping.domain.ShoppingSource;
 import com.homi.shopping.persistence.ShoppingItemRepository;
 
 import org.springframework.context.ApplicationEventPublisher;

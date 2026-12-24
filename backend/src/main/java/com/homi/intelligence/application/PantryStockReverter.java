@@ -10,7 +10,7 @@ import com.homi.pantry.application.PantryCommandService;
 import com.homi.pantry.application.PantryCommandService.AddStock;
 import com.homi.pantry.application.PantryCommandService.Deduction;
 import com.homi.pantry.application.Unit;
-import com.homi.pantry.domain.PantryChangeReason;
+import com.homi.pantry.application.PantryChangeReason;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;

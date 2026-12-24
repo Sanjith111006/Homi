@@ -19,7 +19,7 @@ import com.homi.recipes.application.RecipeViews.RecipeLine;
 import com.homi.shopping.application.ShoppingCommandService;
 import com.homi.shopping.application.ShoppingCommandService.AddOutcome;
 import com.homi.shopping.application.ShoppingCommandService.AddRequest;
-import com.homi.shopping.domain.ShoppingSource;
+import com.homi.shopping.application.ShoppingSource;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;

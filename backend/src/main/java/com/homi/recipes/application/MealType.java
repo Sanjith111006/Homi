@@ -1,4 +1,4 @@
-package com.homi.recipes.domain;
+package com.homi.recipes.application;
 
 import java.time.LocalTime;
 

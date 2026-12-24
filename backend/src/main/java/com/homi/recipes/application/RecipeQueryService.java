@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.homi.recipes.application.RecipeViews.RecipeCard;
-import com.homi.recipes.domain.MealType;
 
 /** The recipes module's public read interface (API.md §9.1), used by {@code intelligence}. */
 public interface RecipeQueryService {

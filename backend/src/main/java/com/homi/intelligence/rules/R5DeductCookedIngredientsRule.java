@@ -11,7 +11,7 @@ import com.homi.intelligence.domain.RuleId;
 import com.homi.pantry.application.PantryCommandService;
 import com.homi.pantry.application.PantryCommandService.Deduction;
 import com.homi.pantry.application.PantryQueryService;
-import com.homi.pantry.domain.PantryChangeReason;
+import com.homi.pantry.application.PantryChangeReason;
 import com.homi.recipes.application.MealCookedConfirmed;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;

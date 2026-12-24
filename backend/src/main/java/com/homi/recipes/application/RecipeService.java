@@ -34,7 +34,6 @@ import com.homi.recipes.domain.AvailabilityState;
 import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.MealPlan;
 import com.homi.recipes.domain.MealPlanStatus;
-import com.homi.recipes.domain.MealType;
 import com.homi.recipes.domain.Recipe;
 import com.homi.recipes.domain.RecipeMatch;
 import com.homi.recipes.domain.RecipeRanking;

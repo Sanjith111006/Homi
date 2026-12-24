@@ -1,4 +1,4 @@
-package com.homi.pantry.domain;
+package com.homi.pantry.application;
 
 /** Why a pantry quantity changed (FR-PAN-08, {@code pantry_log.reason}). */
 public enum PantryChangeReason {

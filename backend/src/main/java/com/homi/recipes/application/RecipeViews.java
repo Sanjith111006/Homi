@@ -15,7 +15,6 @@ import com.homi.recipes.domain.Cuisine;
 import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.domain.MealPlanStatus;
-import com.homi.recipes.domain.MealType;
 
 /** Read models returned by the recipes services; the web layer maps them to API.md §7 schemas. */
 public final class RecipeViews {

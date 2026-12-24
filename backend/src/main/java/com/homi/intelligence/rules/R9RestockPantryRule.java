@@ -12,7 +12,7 @@ import com.homi.pantry.application.PantryCommandService;
 import com.homi.pantry.application.PantryCommandService.AddStock;
 import com.homi.pantry.application.PantryCommandService.StockChange;
 import com.homi.pantry.application.PantryQueryService;
-import com.homi.pantry.domain.PantryChangeReason;
+import com.homi.pantry.application.PantryChangeReason;
 import com.homi.shopping.application.ShoppingCompleted;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;

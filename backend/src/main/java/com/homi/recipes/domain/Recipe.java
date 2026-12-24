@@ -1,5 +1,6 @@
 package com.homi.recipes.domain;
 
+import com.homi.recipes.application.MealType;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;

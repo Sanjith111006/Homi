@@ -27,7 +27,7 @@ import com.homi.shopping.application.ShoppingCompleted;
 import com.homi.shopping.application.ShoppingService;
 import com.homi.shopping.application.ShoppingService.CompletedLine;
 import com.homi.shopping.application.ShoppingService.ShoppingItemView;
-import com.homi.shopping.domain.ShoppingSource;
+import com.homi.shopping.application.ShoppingSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;

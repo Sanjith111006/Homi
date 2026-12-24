@@ -1,5 +1,6 @@
 package com.homi.shopping.domain;
 
+import com.homi.shopping.application.ShoppingSource;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;

@@ -16,7 +16,7 @@ import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.domain.MealPlan;
 import com.homi.recipes.domain.MealPlanStatus;
-import com.homi.recipes.domain.MealType;
+import com.homi.recipes.application.MealType;
 import com.homi.recipes.domain.Recipe;
 import com.homi.recipes.domain.RecipeIngredient;
 

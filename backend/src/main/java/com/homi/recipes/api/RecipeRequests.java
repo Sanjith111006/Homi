@@ -12,7 +12,7 @@ import com.homi.recipes.application.RecipeViews.IngredientInput;
 import com.homi.recipes.domain.Cuisine;
 import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.Difficulty;
-import com.homi.recipes.domain.MealType;
+import com.homi.recipes.application.MealType;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;

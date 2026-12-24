@@ -28,7 +28,7 @@ import com.homi.pantry.application.PantryViews;
 import com.homi.pantry.application.PantryViews.ListQuery;
 import com.homi.pantry.application.PantryViews.PantryItemView;
 import com.homi.pantry.application.IngredientCategory;
-import com.homi.pantry.domain.PantryChangeReason;
+import com.homi.pantry.application.PantryChangeReason;
 import com.homi.pantry.domain.PantryItemStatus;
 import com.homi.pantry.domain.StorageLocation;
 

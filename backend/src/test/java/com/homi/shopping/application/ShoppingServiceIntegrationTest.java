@@ -18,7 +18,6 @@ import com.homi.shopping.application.ShoppingCommandService.AddOutcome;
 import com.homi.shopping.application.ShoppingCommandService.AddRequest;
 import com.homi.shopping.application.ShoppingService.CompletedLine;
 import com.homi.shopping.application.ShoppingService.ShoppingItemView;
-import com.homi.shopping.domain.ShoppingSource;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

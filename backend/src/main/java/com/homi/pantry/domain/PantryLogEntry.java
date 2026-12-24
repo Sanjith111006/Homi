@@ -1,5 +1,6 @@
 package com.homi.pantry.domain;
 
+import com.homi.pantry.application.PantryChangeReason;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Objects;

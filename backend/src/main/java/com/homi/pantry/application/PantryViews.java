@@ -9,7 +9,6 @@ import java.util.UUID;
 
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.domain.BatchStatus;
-import com.homi.pantry.domain.PantryChangeReason;
 import com.homi.pantry.domain.PantryItemStatus;
 import com.homi.pantry.domain.StorageLocation;
 

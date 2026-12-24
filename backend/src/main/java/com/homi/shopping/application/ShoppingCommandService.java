@@ -5,7 +5,6 @@ import java.util.Objects;
 import java.util.UUID;
 
 import com.homi.pantry.application.Unit;
-import com.homi.shopping.domain.ShoppingSource;
 
 /**
  * The shopping module's public command interface (API.md §9.1), used by rules R1 and R2 in
