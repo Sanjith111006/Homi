@@ -5,10 +5,16 @@
   background: var(--color-bg-sunken);
   border-radius: var(--radius-md);
   width: 100%;
+  /* Labels that don't fit scroll sideways; they are never cut. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
 }
 .option {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 0;
+  min-width: max-content;
   min-height: 38px;
   padding: 0 var(--space-2);
   border: 1px solid transparent;

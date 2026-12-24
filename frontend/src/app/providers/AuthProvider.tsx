@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Me, TokenResponse } from '@/api/contract';
 import { api, refreshAccessToken, setSessionExpiredHandler } from '@/lib/apiClient';
 import { tokenStore } from '@/lib/auth/tokenStore';
-import { disablePush } from '@/lib/push/push';
+import { clearRecentUndo } from '@/lib/actions/recentUndo';
+import { disablePush, onForegroundPush } from '@/lib/push/push';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 import { clearSessionState } from '@/lib/hooks/useSessionState';
 
@@ -64,6 +65,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 60_000,
   });
 
+  // While the app is on screen the service worker stays quiet, so refresh the list and the bell badge instead.
+  useEffect(() => {
+    if (!token) return;
+    return onForegroundPush(() => void queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.notifications] }));
+  }, [token, queryClient]);
+
   const acceptToken = useCallback(
     async (res: TokenResponse) => {
       // The token response already carries the user (API.md §3.2), so no extra /me round trip.
@@ -104,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       tokenStore.set(null);
       queryClient.clear();
       clearSessionState();
+      clearRecentUndo();
     }
   }, [queryClient]);
 

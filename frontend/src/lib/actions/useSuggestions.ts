@@ -17,6 +17,11 @@ const ACCEPTED_MESSAGES: Partial<Record<Suggestion['type'], string>> = {
   IRON_OUTFIT: 'Task added',
 };
 
+/** Whether these suggestions show a toast; the others open their own sheets. */
+export function hasSuggestionToast(suggestions: Suggestion[]): boolean {
+  return suggestions.some((s) => ACCEPT_LABELS[s.type]);
+}
+
 /**
  * Rules that need the user's OK (R7, R10) come back as suggestions (API.md §7.2).
  * Shows each as a toast with one accept action that replays the server-provided request.

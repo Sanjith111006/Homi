@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { CalendarDays, Clock, Sunrise } from 'lucide-react';
 import type { Task } from '@/api/contract';
-import { Sheet, SkeletonRows, useToast } from '@/design-system';
+import { InlineError, Sheet, SkeletonRows, useToast } from '@/design-system';
 import { useToday } from '@/app/hooks/useToday';
 import { addDays, formatShortDate } from '@/lib/format/dates';
 import { errorMessage } from '@/lib/errors/messages';
@@ -35,6 +35,7 @@ export function RescheduleSheet({ task, onClose }: { task: Task | null; onClose:
         <SkeletonRows count={3} leading={false} />
       ) : (
         <div className={styles.optionList}>
+          {options.error ? <InlineError message="Couldn't load suggested times." onRetry={() => void options.refetch()} /> : null}
           {laterToday ? (
             <button type="button" className={styles.option} disabled={reschedule.isPending} onClick={() => void move(laterToday.dueDate, laterToday.dueTime)}>
               <span className={styles.metaIcon}>

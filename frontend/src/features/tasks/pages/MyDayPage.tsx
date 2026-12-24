@@ -1,27 +1,31 @@
 import { useMemo, useState } from 'react';
 import { CircleAlert, CalendarCheck, ListChecks, Plus } from 'lucide-react';
 import type { ChoreOccurrence, Task } from '@/api/contract';
-import { Button, DateStrip, EmptyState, ErrorState, Fab, ListContainer, LoadingState, PageHeader, SectionHeading, SkeletonRows, useToast } from '@/design-system';
+import { Button, DateStrip, EmptyState, ErrorState, Fab, ListContainer, LoadingState, PageHeader, SectionHeading, SkeletonRows } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { NotificationBell } from '@/features/notifications';
-import { ChoreRow, useChoreOccurrences, useCompleteOccurrence, useReopenOccurrence } from '@/features/homecare';
+import { ChoreRow, useChoreOccurrences, useToggleChore } from '@/features/homecare';
 import { CookedConfirmationSheet } from '@/features/recipes';
-import { useActionResult } from '@/lib/actions/useActionResult';
-import { useSuggestionToasts } from '@/lib/actions/useSuggestions';
+import { PageMenu } from '@/components/PageMenu';
 import { errorMessage } from '@/lib/errors/messages';
 import { formatFullDate, formatRelativeDate } from '@/lib/format/dates';
 import { useHighlight } from '@/lib/hooks/useHighlight';
+import { useLinger } from '@/lib/hooks/useLinger';
 import { useSessionState } from '@/lib/hooks/useSessionState';
-import { useCompleteTask, useDayTasks, useReopenTask } from '../api/queries';
+import { useDayTasks } from '../api/queries';
 import { RescheduleSheet } from '../components/RescheduleSheet';
 import { TaskFormSheet } from '../components/TaskFormSheet';
 import { TaskRow } from '../components/TaskRow';
+import { useToggleTask } from '../hooks/useToggleTask';
 import styles from '../components/tasks.module.css';
 
 const PRIORITY_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 } as const;
 
+type Group = 'overdue' | 'timed' | 'anytime' | 'completed';
 type Entry = { kind: 'task'; task: Task; time: string | null } | { kind: 'chore'; chore: ChoreOccurrence; time: string | null };
+
+const idOf = (e: Entry) => (e.kind === 'task' ? e.task.id : e.chore.id);
 
 function byTime(a: Entry, b: Entry) {
   const ta = a.time ?? '99:99';
@@ -40,18 +44,13 @@ export function MyDayPage() {
   const [formOpen, setFormOpen] = useState<null | 'new' | 'template'>(null);
   const [rescheduling, setRescheduling] = useState<Task | null>(null);
   const [completedOpen, setCompletedOpen] = useState(false);
-  const [cookedMealPlanId, setCookedMealPlanId] = useState<string | null>(null);
   const { highlightedId, highlight } = useHighlight();
-  const toast = useToast();
-  const showResult = useActionResult();
-  const showSuggestions = useSuggestionToasts();
+  const toggleTask = useToggleTask();
+  const toggleChore = useToggleChore();
+  const { held, hold, release } = useLinger<Group>();
 
   const tasks = useDayTasks(date);
   const chores = useChoreOccurrences({ from: date, to: date, assignee: ['me'] });
-  const complete = useCompleteTask();
-  const reopen = useReopenTask();
-  const completeChore = useCompleteOccurrence();
-  const reopenChore = useReopenOccurrence();
 
   const groups = useMemo(() => {
     const entries: Entry[] = [
@@ -60,48 +59,48 @@ export function MyDayPage() {
     ];
     const isDone = (e: Entry) => (e.kind === 'task' ? e.task.status === 'DONE' : e.chore.status === 'DONE');
     const isOverdue = (e: Entry) => (e.kind === 'task' ? e.task.isOverdue : e.chore.isOverdue || e.chore.status === 'MISSED');
-    const pending = entries.filter((e) => !isDone(e));
+    const groupOf = (e: Entry): Group => (isDone(e) ? held[idOf(e)] ?? 'completed' : isOverdue(e) ? 'overdue' : e.time ? 'timed' : 'anytime');
+    const inGroup = (g: Group) => entries.filter((e) => groupOf(e) === g);
     return {
-      overdue: pending.filter(isOverdue).sort(byTime),
-      timed: pending.filter((e) => !isOverdue(e) && e.time).sort(byTime),
-      anytime: pending.filter((e) => !isOverdue(e) && !e.time).sort(byTime),
-      completed: entries.filter(isDone),
+      overdue: inGroup('overdue').sort(byTime),
+      timed: inGroup('timed').sort(byTime),
+      anytime: inGroup('anytime').sort(byTime),
+      completed: inGroup('completed'),
     };
-  }, [tasks.data, chores.data]);
+  }, [tasks.data, chores.data, held]);
 
-  const toggleTask = (task: Task, done: boolean) => {
-    if (!done) {
-      reopen.mutate(task.id, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
-      return;
-    }
-    complete.mutate(task.id, {
-      onSuccess: (result) => {
-        if (result.linkedChanges || result.warnings.length) showResult(result, 'Done');
-        showSuggestions(result.suggestions);
-        // R4: finishing a cooking task asks "Update pantry?" (S19).
-        if (result.suggestions.some((s) => s.type === 'UPDATE_PANTRY') && task.mealPlanId) setCookedMealPlanId(task.mealPlanId);
-      },
-      onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
-    });
+  const toggle = (e: Entry, group: Group, done: boolean) => {
+    const id = idOf(e);
+    const options = { onError: () => release(id), onReopened: () => highlight(id) };
+    if (done) hold(id, group);
+    else release(id);
+    if (e.kind === 'task') {
+      if (done) toggleTask.markDone(id, { ...options, mealPlanId: e.task.mealPlanId });
+      else toggleTask.reopen(id);
+    } else if (done) toggleChore.markDone(id, options);
+    else toggleChore.reopen(id);
   };
 
-  const toggleChore = (o: ChoreOccurrence, done: boolean) => {
-    const m = done ? completeChore : reopenChore;
-    m.mutate(o.id, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
-  };
-
-  const renderEntry = (e: Entry) =>
+  const renderEntry = (group: Group) => (e: Entry) =>
     e.kind === 'task' ? (
       <TaskRow
         key={e.task.id}
         task={e.task}
         today={today}
         highlighted={highlightedId === e.task.id}
-        onToggle={(d) => toggleTask(e.task, d)}
+        onToggle={(d) => toggle(e, group, d)}
         onReschedule={() => setRescheduling(e.task)}
       />
     ) : (
-      <ChoreRow key={e.chore.id} occurrence={e.chore} today={today} showChoreIcon showDate={e.chore.dueDate !== date} onToggle={(d) => toggleChore(e.chore, d)} />
+      <ChoreRow
+        key={e.chore.id}
+        occurrence={e.chore}
+        today={today}
+        highlighted={highlightedId === e.chore.id}
+        showChoreIcon
+        showDate={e.chore.dueDate !== date}
+        onToggle={(d) => toggle(e, group, d)}
+      />
     );
 
   const loading = tasks.isPending || chores.isPending;
@@ -122,6 +121,7 @@ export function MyDayPage() {
               </Button>
             </span>
             <NotificationBell />
+            <PageMenu />
           </>
         }
         primaryAction={
@@ -167,19 +167,19 @@ export function MyDayPage() {
           {groups.overdue.length ? (
             <section className={styles.group} aria-labelledby="g-overdue">
               <SectionHeading id="g-overdue" title="Overdue" count={groups.overdue.length} icon={CircleAlert} tone="danger" first />
-              <ListContainer>{groups.overdue.map(renderEntry)}</ListContainer>
+              <ListContainer>{groups.overdue.map(renderEntry('overdue'))}</ListContainer>
             </section>
           ) : null}
           {groups.timed.length ? (
             <section className={styles.group} aria-labelledby="g-today">
               <SectionHeading id="g-today" title={dayLabel} count={groups.timed.length} first={!groups.overdue.length} />
-              <ListContainer>{groups.timed.map(renderEntry)}</ListContainer>
+              <ListContainer>{groups.timed.map(renderEntry('timed'))}</ListContainer>
             </section>
           ) : null}
           {groups.anytime.length ? (
             <section className={styles.group} aria-labelledby="g-anytime">
               <SectionHeading id="g-anytime" title="Anytime" count={groups.anytime.length} first={!groups.overdue.length && !groups.timed.length} />
-              <ListContainer>{groups.anytime.map(renderEntry)}</ListContainer>
+              <ListContainer>{groups.anytime.map(renderEntry('anytime'))}</ListContainer>
             </section>
           ) : null}
           {groups.completed.length ? (
@@ -190,7 +190,7 @@ export function MyDayPage() {
                 count={groups.completed.length}
                 collapsible={{ expanded: completedOpen, onToggle: () => setCompletedOpen((o) => !o), controls: 'done-list' }}
               />
-              {completedOpen ? <ListContainer id="done-list">{groups.completed.map(renderEntry)}</ListContainer> : null}
+              {completedOpen ? <ListContainer id="done-list">{groups.completed.map(renderEntry('completed'))}</ListContainer> : null}
             </section>
           ) : null}
         </>
@@ -208,7 +208,7 @@ export function MyDayPage() {
         }}
       />
       <RescheduleSheet task={rescheduling} onClose={() => setRescheduling(null)} />
-      <CookedConfirmationSheet mealPlanId={cookedMealPlanId} onClose={() => setCookedMealPlanId(null)} />
+      <CookedConfirmationSheet mealPlanId={toggleTask.cookedMealPlanId} onClose={toggleTask.closeCooked} />
     </div>
   );
 }

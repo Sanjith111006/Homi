@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActionResult, DeductionPreview, LocalDate, MealPlan, Page, Quantity, Recipe, RecipeCard, RecipeWrite } from '@/api/contract';
+import type { ActionResult, DeductionPreview, LocalDate, MealPlan, Quantity, Recipe, RecipeCard, RecipeWrite } from '@/api/contract';
 import { api } from '@/lib/apiClient';
+import { mapPaged, usePagedList, type PagedData } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export interface RecipeFilters {
@@ -28,11 +29,7 @@ export const mealPlanKeys = {
 };
 
 export function useRecipes(filters: RecipeFilters) {
-  return useQuery({
-    queryKey: recipeKeys.list(filters),
-    queryFn: () => api.get<Page<RecipeCard>>('/recipes', { ...filters, size: 60 }),
-    placeholderData: keepPreviousData,
-  });
+  return usePagedList<RecipeCard>(recipeKeys.list(filters), '/recipes', { ...filters });
 }
 
 export function useRecipe(id: string, servings?: number) {
@@ -51,10 +48,10 @@ export function useFavourite() {
       favourite ? api.put<void>(`/recipes/${id}/favourite`) : api.delete<void>(`/recipes/${id}/favourite`),
     onMutate: async ({ id, favourite }) => {
       await qc.cancelQueries({ queryKey: recipeKeys.all });
-      const snapshots = qc.getQueriesData<Recipe | Page<RecipeCard>>({ queryKey: recipeKeys.all });
+      const snapshots = qc.getQueriesData<Recipe | PagedData<RecipeCard>>({ queryKey: recipeKeys.all });
       snapshots.forEach(([key, data]) => {
         if (!data) return;
-        if ('items' in data) qc.setQueryData(key, { ...data, items: data.items.map((r) => (r.id === id ? { ...r, isFavourite: favourite } : r)) });
+        if ('pages' in data) qc.setQueryData(key, mapPaged(data, (r) => (r.id === id ? { ...r, isFavourite: favourite } : r)));
         else if (data.id === id) qc.setQueryData(key, { ...data, isFavourite: favourite });
       });
       return { snapshots };

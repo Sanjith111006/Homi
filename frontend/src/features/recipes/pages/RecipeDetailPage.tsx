@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Heart, Pencil, Trash2 } from 'lucide-react';
+import { Heart, Pencil, Trash2, Undo2 } from 'lucide-react';
 import type { Recipe } from '@/api/contract';
 import {
   Badge,
@@ -20,6 +20,7 @@ import {
   useToast,
 } from '@/design-system';
 import { page } from '@/app/layout/page';
+import { useRecentUndo } from '@/lib/actions/recentUndo';
 import { isApiError } from '@/lib/errors/ApiError';
 import { errorMessage } from '@/lib/errors/messages';
 import { CUISINE_LABELS, DIET_LABELS, DIFFICULTY_LABELS } from '@/lib/format/labels';
@@ -72,6 +73,7 @@ function RecipeDetail({ recipe, onServingsChange }: { recipe: Recipe; onServings
   const toast = useToast();
   const favourite = useFavourite();
   const del = useDeleteRecipe();
+  const recentUndo = useRecentUndo(recipe.id);
   const [cookOpen, setCookOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | { plannedMeals: number }>(null);
 
@@ -104,21 +106,21 @@ function RecipeDetail({ recipe, onServingsChange }: { recipe: Recipe; onServings
           <>
             <IconButton
               icon={Heart}
+              write
               label={recipe.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
               aria-pressed={recipe.isFavourite}
               tone={recipe.isFavourite ? 'primary' : 'ink'}
               className={recipe.isFavourite ? 'is-favourite' : undefined}
-              onClick={() => favourite.mutate({ id: recipe.id, favourite: !recipe.isFavourite })}
+              onClick={() => favourite.mutate({ id: recipe.id, favourite: !recipe.isFavourite }, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) })}
             />
-            {recipe.canEdit ? (
-              <OverflowMenu
-                label="Recipe options"
-                items={[
-                  { label: 'Edit recipe', icon: Pencil, onSelect: () => navigate(`/kitchen/recipes/${recipe.id}/edit`) },
-                  { label: 'Delete recipe', icon: Trash2, danger: true, onSelect: () => setConfirm({ plannedMeals: 0 }) },
-                ]}
-              />
-            ) : null}
+            <OverflowMenu
+              label="Recipe options"
+              items={[
+                { label: 'Undo cook this', icon: Undo2, hidden: !recentUndo, write: true, onSelect: () => recentUndo?.() },
+                { label: 'Edit recipe', icon: Pencil, hidden: !recipe.canEdit, onSelect: () => navigate(`/kitchen/recipes/${recipe.id}/edit`) },
+                { label: 'Delete recipe', icon: Trash2, danger: true, hidden: !recipe.canEdit, onSelect: () => setConfirm({ plannedMeals: 0 }) },
+              ]}
+            />
           </>
         }
       />

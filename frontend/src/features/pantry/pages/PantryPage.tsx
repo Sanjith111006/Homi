@@ -11,6 +11,7 @@ import {
   FilteredEmpty,
   LinkButton,
   ListContainer,
+  LoadMore,
   LoadingState,
   SearchField,
   SectionHeading,
@@ -21,7 +22,9 @@ import { useToday } from '@/app/hooks/useToday';
 import { KitchenHeader } from '@/features/kitchen';
 import { errorMessage } from '@/lib/errors/messages';
 import { INGREDIENT_CATEGORY_LABELS } from '@/lib/format/labels';
+import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
 import { useHighlight } from '@/lib/hooks/useHighlight';
+import { loadMoreProps, useLoadAll } from '@/lib/hooks/usePagedList';
 import { useSessionState } from '@/lib/hooks/useSessionState';
 import { usePantryItems, type PantryFilters } from '../api/queries';
 import { PantryItemSheet } from '../components/PantryItemSheet';
@@ -54,8 +57,9 @@ export function PantryPage() {
   const [sheet, setSheet] = useState<{ open: boolean; item: PantryItem | null }>({ open: false, item: null });
   const { highlightedId, highlight } = useHighlight();
 
+  const q = useDebouncedValue(filters.q.trim());
   const serverFilters: PantryFilters = {
-    q: filters.q.trim() || undefined,
+    q: q || undefined,
     status: [...(filters.expiring ? ['EXPIRING_SOON', 'EXPIRED'] : []), ...(filters.low ? ['LOW_STOCK', 'OUT_OF_STOCK'] : [])],
     location: filters.locations,
     category: filters.categories,
@@ -85,6 +89,8 @@ export function PantryPage() {
   const toggleList = <T extends string>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const openAdd = () => setSheet({ open: true, item: null });
   const query = anyFilter ? filtered : all;
+  // Rows are grouped by "Use soon" and category, so every page is needed.
+  useLoadAll(query);
   const pantryEmpty = all.isSuccess && all.data.totalItems === 0;
 
   return (
@@ -118,7 +124,7 @@ export function PantryPage() {
         <LoadingState>
           <SkeletonRows count={8} leading={false} />
         </LoadingState>
-      ) : query.error ? (
+      ) : !query.data ? (
         <ErrorState title="Couldn't load your pantry" reason={errorMessage(query.error)} onRetry={() => void query.refetch()} />
       ) : pantryEmpty ? (
         <EmptyState
@@ -167,6 +173,7 @@ export function PantryPage() {
               </ListContainer>
             </section>
           ))}
+          <LoadMore {...loadMoreProps(query)} />
         </>
       )}
 

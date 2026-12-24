@@ -77,3 +77,8 @@
     animation-name: fade;
   }
 }
+.item:disabled,
+.item[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

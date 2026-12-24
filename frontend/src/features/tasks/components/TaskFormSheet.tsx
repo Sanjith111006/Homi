@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowDown, ArrowUp, ChevronDown, ListChecks, Plus, X } from 'lucide-react';
 import type { Priority, Recurrence, Task, TaskTemplate } from '@/api/contract';
-import { Button, IconButton, SegmentedControl, Sheet, SkeletonRows, TextAreaField, TextField, useToast } from '@/design-system';
+import { Button, IconButton, InlineError, SegmentedControl, Sheet, SkeletonRows, TextAreaField, TextField, useToast } from '@/design-system';
 import { DueDateField, RecurrenceField, ReminderField, TimeField, recurrenceError } from '@/components/forms/pickers';
 import formStyles from '@/components/forms/forms.module.css';
 import { useToday } from '@/app/hooks/useToday';
@@ -164,6 +164,8 @@ export function TaskFormSheet({ open, onOpenChange, task, defaultDate = null, st
       {pickingTemplate ? (
         templates.isPending ? (
           <SkeletonRows count={4} />
+        ) : templates.error ? (
+          <InlineError message="Couldn't load templates." onRetry={() => void templates.refetch()} />
         ) : (
           <ul className={styles.optionList} aria-label="Templates">
             {(templates.data ?? []).map((t) => (

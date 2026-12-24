@@ -2,11 +2,15 @@ import { Suspense, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { WifiOff } from 'lucide-react';
 import { Avatar, Banner, SkeletonRows } from '@/design-system';
+import { useKeyboardOpen } from '@/lib/hooks/useKeyboardOpen';
 import { useOnline } from '@/lib/hooks/useOnline';
+import { useHasOverdueChores } from '@/features/homecare/api/queries';
 // Import the query modules, not the feature barrels: a barrel would pull its forms (zod, react-hook-form) into the first download.
 import { useShoppingCount } from '@/features/shopping/api/queries';
 import { useHasOverdueToday } from '@/features/tasks/api/queries';
 import { useMe } from '../providers/AuthProvider';
+import { useToday } from '../hooks/useToday';
+import { PullToRefresh } from './PullToRefresh';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 import { KITCHEN_ITEMS, PRIMARY_TABS, SIDEBAR_BOTTOM, SIDEBAR_MORE, isActive, type NavItem } from './navItems';
 import styles from './AppShell.module.css';
@@ -20,6 +24,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <a href="#main" className={styles.skip}>
         Skip to main content
       </a>
+      <PullToRefresh />
       <div className={styles.shell}>
         <Sidebar />
         <main id="main" tabIndex={-1} className={styles.main}>
@@ -52,7 +57,12 @@ function PageFallback() {
 
 function BottomTabBar() {
   const { pathname } = useLocation();
-  const hasOverdue = useHasOverdueToday();
+  const today = useToday();
+  const overdueTasks = useHasOverdueToday(today);
+  const overdueChores = useHasOverdueChores(today);
+  const hasOverdue = overdueTasks || overdueChores;
+  const keyboardOpen = useKeyboardOpen();
+  if (keyboardOpen) return null;
   return (
     <nav className={styles.tabbar} aria-label="Main">
       {PRIMARY_TABS.map((item) => {

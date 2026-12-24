@@ -2,13 +2,15 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, CalendarClock, ChefHat, CircleAlert, Clock, House, PackageMinus, Sun, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { AppNotification, NotificationType } from '@/api/contract';
-import { Button, EmptyState, ErrorState, LoadingState, PageHeader, SectionHeading, SkeletonRows, useToast } from '@/design-system';
+import { Button, EmptyState, ErrorState, LoadMore, LoadingState, PageHeader, SectionHeading, SkeletonRows, useToast } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useTimezone, useToday } from '@/app/hooks/useToday';
 import { errorMessage } from '@/lib/errors/messages';
 import { addDays, todayISO } from '@/lib/format/dates';
 import { formatRelativeInstant } from '@/lib/format/time';
-import { useMarkAllRead, useMarkRead, useNotifications } from '../api/queries';
+import { PageMenu } from '@/components/PageMenu';
+import { loadMoreProps } from '@/lib/hooks/usePagedList';
+import { useMarkAllRead, useMarkRead, useNotifications, useUnreadCount } from '../api/queries';
 import styles from './NotificationsPage.module.css';
 
 const ICONS: Record<NotificationType, { icon: LucideIcon; tone?: 'danger' | 'attention' }> = {
@@ -43,7 +45,8 @@ export function NotificationsPage() {
     ].filter((g) => g.items.length);
   }, [list.data, today, tz]);
 
-  const unread = (list.data?.items ?? []).filter((n) => !n.read).length;
+  // The server's count, so unread ones on pages not loaded yet still enable "Mark all read".
+  const { data: unread = 0 } = useUnreadCount();
 
   const open = (n: AppNotification) => {
     if (!n.read) markRead.mutate(n.id);
@@ -56,26 +59,31 @@ export function NotificationsPage() {
       <PageHeader
         title="Notifications"
         actions={
+          <>
           <Button
             variant="ghost"
+            write
             disabled={!unread}
             loading={markAll.isPending}
             onClick={() => markAll.mutate(undefined, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) })}
           >
             Mark all read
           </Button>
+          <PageMenu />
+          </>
         }
       />
       {list.isPending ? (
         <LoadingState>
           <SkeletonRows count={6} />
         </LoadingState>
-      ) : list.error ? (
+      ) : !list.data ? (
         <ErrorState title="Couldn't load notifications" reason={errorMessage(list.error)} onRetry={() => void list.refetch()} />
       ) : groups.length === 0 ? (
         <EmptyState icon={Bell} title="No notifications yet." description="Reminders, expiry alerts and household updates show up here." />
       ) : (
-        groups.map((g, i) => (
+        <>
+        {groups.map((g, i) => (
           <section key={g.key} className={i ? styles.group : undefined} aria-labelledby={`n-${g.key}`}>
             <SectionHeading id={`n-${g.key}`} title={g.title} count={g.items.length} first />
             <ul>
@@ -102,7 +110,9 @@ export function NotificationsPage() {
               })}
             </ul>
           </section>
-        ))
+        ))}
+        <LoadMore {...loadMoreProps(list)} />
+        </>
       )}
     </div>
   );

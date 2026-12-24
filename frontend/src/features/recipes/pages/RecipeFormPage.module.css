@@ -13,14 +13,6 @@
   gap: var(--space-4);
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
-.summary {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-weight: var(--weight-medium);
-}
 .ingredientList {
   display: flex;
   flex-direction: column;

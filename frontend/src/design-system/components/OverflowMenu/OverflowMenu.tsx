@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { EllipsisVertical, type LucideIcon } from 'lucide-react';
 import { IconButton } from '../IconButton';
 import { useIsMobile } from '../../hooks/useMediaQuery';
+import { useWriteBlocked } from '../WriteGuard';
 import styles from './OverflowMenu.module.css';
 
 export interface MenuItem {
@@ -12,6 +13,8 @@ export interface MenuItem {
   onSelect: () => void;
   danger?: boolean;
   hidden?: boolean;
+  /** Saves something at once, so it is off while offline. */
+  write?: boolean;
 }
 
 export interface OverflowMenuProps {
@@ -25,6 +28,7 @@ export interface OverflowMenuProps {
 export function OverflowMenu({ label, items, icon = EllipsisVertical }: OverflowMenuProps) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
+  const blocked = useWriteBlocked() !== null;
   const visible = items.filter((i) => !i.hidden);
   if (visible.length === 0) return null;
 
@@ -47,6 +51,7 @@ export function OverflowMenu({ label, items, icon = EllipsisVertical }: Overflow
                 <li key={item.label}>
                   <button
                     type="button"
+                    disabled={item.write && blocked}
                     className={`${styles.item} ${item.danger ? styles.danger : ''}`}
                     onClick={() => {
                       setOpen(false);
@@ -73,7 +78,7 @@ export function OverflowMenu({ label, items, icon = EllipsisVertical }: Overflow
       <Dropdown.Portal>
         <Dropdown.Content className={styles.content} align="end" sideOffset={4}>
           {visible.map((item) => (
-            <Dropdown.Item key={item.label} className={`${styles.item} ${item.danger ? styles.danger : ''}`} onSelect={item.onSelect}>
+            <Dropdown.Item key={item.label} className={`${styles.item} ${item.danger ? styles.danger : ''}`} disabled={item.write && blocked} onSelect={item.onSelect}>
               {renderIcon(item.icon)}
               {item.label}
             </Dropdown.Item>

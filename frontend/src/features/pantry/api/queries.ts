@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActionResult, Ingredient, IngredientCategory, Page, PantryItem, PantryLogEntry, Quantity, StorageLocation, Unit } from '@/api/contract';
+import type { ActionResult, Ingredient, IngredientCategory, PantryItem, PantryLogEntry, Quantity, StorageLocation, Unit } from '@/api/contract';
 import { api } from '@/lib/apiClient';
+import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
+import { usePagedList } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export interface PantryFilters {
@@ -22,20 +24,17 @@ export const ingredientKeys = {
 };
 
 export function usePantryItems(filters: PantryFilters = {}) {
-  return useQuery({
-    queryKey: pantryKeys.list(filters),
-    queryFn: () => api.get<Page<PantryItem>>('/pantry-items', { ...filters, size: 100 }),
-    placeholderData: keepPreviousData,
-  });
+  return usePagedList<PantryItem>(pantryKeys.list(filters), '/pantry-items', { ...filters });
 }
 
+/** Who changed the amount and why (FR-PAN-08), newest first. */
 export function usePantryLog(id: string | null) {
-  return useQuery({ queryKey: pantryKeys.log(id ?? ''), queryFn: () => api.get<Page<PantryLogEntry>>(`/pantry-items/${id}/log`, { size: 20 }), enabled: Boolean(id) });
+  return usePagedList<PantryLogEntry>(pantryKeys.log(id ?? ''), `/pantry-items/${id}/log`, {}, { enabled: Boolean(id), size: 10 });
 }
 
 /** Ingredient autocomplete (FR-PAN-02). */
 export function useIngredientSearch(q: string) {
-  const term = q.trim();
+  const term = useDebouncedValue(q.trim());
   return useQuery({
     queryKey: ingredientKeys.search(term.toLowerCase()),
     queryFn: () => api.get<Ingredient[]>('/ingredients', { q: term, limit: 6 }),

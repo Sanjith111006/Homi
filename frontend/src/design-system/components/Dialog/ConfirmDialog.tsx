@@ -16,12 +16,14 @@ export interface ConfirmDialogProps {
   tone?: 'primary' | 'danger';
   loading?: boolean;
   confirmDisabled?: boolean;
+  /** Confirming saves something, so it is off while offline. */
+  write?: boolean;
   /** Extra content, e.g. a "type the household name" field. */
   children?: ReactNode;
 }
 
 /** Confirmations only: permanent, destructive or multi-item changes (DESIGN §2.6, §7.18). */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, tone = 'danger', loading, confirmDisabled, children }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, tone = 'danger', loading, confirmDisabled, write = true, children }: ConfirmDialogProps) {
   const onCloseAutoFocus = useReturnFocus(open);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -35,7 +37,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
             <Dialog.Close asChild>
               <Button variant="secondary">Cancel</Button>
             </Dialog.Close>
-            <Button variant={tone} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>
+            <Button variant={tone} write={write} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>
               {confirmLabel}
             </Button>
           </div>

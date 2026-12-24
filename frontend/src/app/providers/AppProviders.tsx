@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ToastProvider, TooltipProvider } from '@/design-system';
+import { ToastProvider, TooltipProvider, WriteGuard } from '@/design-system';
+import { useOnline } from '@/lib/hooks/useOnline';
 import { isApiError } from '@/lib/errors/ApiError';
 import { tokenStore } from '@/lib/auth/tokenStore';
 import { AuthProvider } from './AuthProvider';
@@ -20,20 +21,32 @@ export const queryClient: QueryClient = new QueryClient({
     queries: {
       // The API client already retries network errors on GET (API.md §14.3).
       retry: false,
+      // Offline requests fail at once with "Try again" instead of waiting forever; they run again on reconnect.
+      networkMode: 'always',
+      refetchOnReconnect: true,
       refetchOnWindowFocus: true, // PRD A10: refresh on focus and navigation
       staleTime: 15_000,
     },
-    mutations: { retry: false },
+    // The default would hold offline changes back and send them later, but the banner says they are not saved.
+    mutations: { retry: false, networkMode: 'always' },
   },
 });
+
+/** Write actions are off while offline, with a tooltip saying why (DESIGN §10.3). */
+function OfflineGuard({ children }: { children: ReactNode }) {
+  const online = useOnline();
+  return <WriteGuard reason={online ? null : "You're offline. Changes won't be saved."}>{children}</WriteGuard>;
+}
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={400}>
-        <ToastProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </ToastProvider>
+        <OfflineGuard>
+          <ToastProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </ToastProvider>
+        </OfflineGuard>
       </TooltipProvider>
     </QueryClientProvider>
   );

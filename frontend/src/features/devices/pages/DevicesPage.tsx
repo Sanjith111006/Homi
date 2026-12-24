@@ -4,6 +4,7 @@ import type { Device } from '@/api/contract';
 import { Banner, Button, Card, EmptyState, ErrorState, Fab, LoadingState, PageHeader, SectionHeading, SkeletonCards, Toggle, useToast } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { DEVICE_TYPE_ICONS } from '@/components/icons';
+import { PageMenu } from '@/components/PageMenu';
 import { NotificationBell } from '@/features/notifications';
 import { errorMessage } from '@/lib/errors/messages';
 import { useDevices, useSetDeviceState } from '../api/queries';
@@ -38,7 +39,12 @@ export function DevicesPage() {
     <div className={page.grid}>
       <PageHeader
         title="Smart Home"
-        actions={<NotificationBell />}
+        actions={
+          <>
+            <NotificationBell />
+            <PageMenu />
+          </>
+        }
         primaryAction={
           <Button variant="primary" icon={Plus} onClick={() => setAdding(true)}>
             Add device

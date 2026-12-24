@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Device, DeviceType } from '@/api/contract';
 import { Button, SelectField, Sheet, TextField, useToast } from '@/design-system';
 import { isApiError } from '@/lib/errors/ApiError';
@@ -18,8 +18,13 @@ export function DeviceFormSheet({ open, onOpenChange, device, rooms }: { open: b
   const [errors, setErrors] = useState<{ name?: string; room?: string }>({});
   const [dirty, setDirty] = useState(false);
 
+  const wasOpen = useRef(false);
+
+  // Fill the form when it opens, not when devices refresh behind it.
   useEffect(() => {
-    if (!open) return;
+    const justOpened = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!justOpened) return;
     setName(device?.name ?? '');
     setType(device?.type ?? 'LIGHT');
     setRoom(device?.room ?? rooms[0] ?? '');

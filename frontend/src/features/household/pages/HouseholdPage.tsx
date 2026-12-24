@@ -14,6 +14,7 @@ import {
   OverflowMenu,
   PageHeader,
   SectionHeading,
+  SelectField,
   Sheet,
   SkeletonRows,
   TextField,
@@ -27,6 +28,14 @@ import { useDeleteHousehold, useHousehold, useLeaveHousehold, useRegenerateInvit
 import styles from './HouseholdPage.module.css';
 
 type Pending = { kind: 'remove' | 'owner'; member: HouseholdMember } | { kind: 'regenerate' | 'leave' | 'delete' } | null;
+
+/** Every IANA zone the browser knows, plus the current one in case it doesn't. */
+function timezoneOptions(current: string) {
+  const zones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  return Array.from(new Set([current, ...zones]))
+    .sort((a, b) => a.localeCompare(b))
+    .map((z) => ({ value: z, label: z.replace(/_/g, ' ') }));
+}
 
 /** S31 Household (DESIGN §15.9). */
 export function HouseholdPage() {
@@ -42,6 +51,7 @@ export function HouseholdPage() {
   const [pending, setPending] = useState<Pending>(null);
   const [typedName, setTypedName] = useState('');
   const [deleteError, setDeleteError] = useState<string>();
+  const [timezone, setTimezone] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState('');
   const [nameError, setNameError] = useState<string>();
@@ -65,6 +75,7 @@ export function HouseholdPage() {
     );
 
   const h = household.data;
+  const alone = h.members.length === 1;
   const fail = (e: unknown) => toast.show({ message: errorMessage(e), tone: 'error' });
   const close = () => {
     setPending(null);
@@ -87,10 +98,10 @@ export function HouseholdPage() {
     if (!name) return setNameError('Enter a household name');
     if (name.length > 60) return setNameError('Keep the name under 60 characters');
     update.mutate(
-      { name, version: h.version },
+      { name, timezone, version: h.version },
       {
         onSuccess: () => {
-          toast.show({ message: 'Household renamed', tone: 'success' });
+          toast.show({ message: 'Household saved', tone: 'success' });
           setRenaming(false);
         },
         onError: fail,
@@ -110,6 +121,7 @@ export function HouseholdPage() {
               icon={Pencil}
               onClick={() => {
                 setNewName(h.name);
+                setTimezone(h.timezone);
                 setNameError(undefined);
                 setRenaming(true);
               }}
@@ -123,17 +135,17 @@ export function HouseholdPage() {
       {isOwner && h.inviteCode ? (
         <Card as="section" aria-labelledby="invite-h" className={styles.invite}>
           <h2 id="invite-h" className="t-h3" style={{ margin: 0 }}>
-            Invite people
+            {alone ? "It's just you for now." : 'Invite people'}
           </h2>
           <p className="t-small t-secondary" style={{ margin: 0 }}>
-            Share this code. Anyone with it can join {h.name}.
+            {alone ? 'Invite your family or flatmates. ' : ''}Share this code. Anyone with it can join {h.name}.
           </p>
           <p className={styles.code} aria-label={`Invite code ${h.inviteCode.split('').join(' ')}`}>
             {h.inviteCode}
           </p>
           <div className={styles.actions}>
-            <Button variant="secondary" icon={Copy} onClick={() => void copyCode()}>
-              Copy code
+            <Button variant={alone ? 'primary' : 'secondary'} icon={Copy} onClick={() => void copyCode()}>
+              {alone ? 'Copy invite code' : 'Copy code'}
             </Button>
             <Button variant="ghost" icon={RefreshCw} onClick={() => setPending({ kind: 'regenerate' })}>
               Regenerate
@@ -182,14 +194,15 @@ export function HouseholdPage() {
       <Sheet
         open={renaming}
         onOpenChange={setRenaming}
-        title="Rename household"
+        title="Edit household"
+        dirty={newName !== h.name || timezone !== h.timezone}
         onSubmit={(e) => {
           e.preventDefault();
           saveName();
         }}
         footer={
           <Button type="submit" variant="primary" fullWidth loading={update.isPending}>
-            Save name
+            Save changes
           </Button>
         }
       >
@@ -203,6 +216,15 @@ export function HouseholdPage() {
           }}
           error={nameError}
         />
+        <div style={{ marginTop: 'var(--space-4)' }}>
+          <SelectField
+            label="Time zone"
+            value={timezone}
+            onChange={(e) => setTimezone(e.target.value)}
+            options={timezoneOptions(h.timezone)}
+            helper="Due times, reminders and the morning briefing follow it."
+          />
+        </div>
       </Sheet>
 
       <ConfirmDialog

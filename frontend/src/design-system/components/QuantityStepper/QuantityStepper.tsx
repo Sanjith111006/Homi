@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { useWriteBlocked } from '../WriteGuard';
 import styles from './QuantityStepper.module.css';
 
 export interface QuantityStepperProps {
@@ -13,13 +14,17 @@ export interface QuantityStepperProps {
   min?: number;
   max?: number;
   disabled?: boolean;
+  /** Each tap saves (pantry rows), so it is off while offline. */
+  write?: boolean;
 }
 
 /**
  * Pill stepper for pantry quantity and servings (DESIGN §7.6).
  * Reaching 0 never deletes; tapping the value allows exact entry.
  */
-export function QuantityStepper({ value, onChange, step, format, itemName, min = 0, max = Number.POSITIVE_INFINITY, disabled }: QuantityStepperProps) {
+export function QuantityStepper({ value, onChange, step, format, itemName, min = 0, max = Number.POSITIVE_INFINITY, disabled: disabledProp, write }: QuantityStepperProps) {
+  const blocked = useWriteBlocked();
+  const disabled = disabledProp || (write && blocked !== null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(value));
   const inputRef = useRef<HTMLInputElement>(null);
@@ -36,7 +41,7 @@ export function QuantityStepper({ value, onChange, step, format, itemName, min =
   };
 
   return (
-    <div className={styles.stepper} role="group" aria-label={`${itemName}, ${format(value)}`}>
+    <div className={styles.stepper} title={write && blocked ? blocked : undefined} role="group" aria-label={`${itemName}, ${format(value)}`}>
       <button
         type="button"
         className={styles.btn}

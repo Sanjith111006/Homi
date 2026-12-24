@@ -45,3 +45,7 @@
   border: 2px solid var(--color-bg-canvas);
   box-sizing: content-box;
 }
+.iconButton[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
