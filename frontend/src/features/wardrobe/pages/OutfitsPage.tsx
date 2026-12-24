@@ -11,6 +11,7 @@ import { useSessionState } from '@/lib/hooks/useSessionState';
 import { useOutfitSuggestions, useSaveOutfit, useWearOutfit } from '../api/queries';
 import { ClothingFormSheet } from '../components/ClothingFormSheet';
 import { OutfitCard } from '../components/OutfitCard';
+import { OutfitCarousel } from '../components/OutfitCarousel';
 import { WardrobeHeader } from '../components/WardrobeHeader';
 import styles from '../components/wardrobe.module.css';
 
@@ -78,7 +79,7 @@ export function OutfitsPage() {
         />
       ) : (
         <>
-          <ul className={styles.outfits} aria-label="Outfit ideas" aria-live="polite">
+          <OutfitCarousel key={`${occasion}-${season}-${shuffle}`} label="Outfit ideas" live>
             {data.suggestions.map((s) => (
               <OutfitCard
                 key={ids(s).join('-')}
@@ -89,6 +90,7 @@ export function OutfitsPage() {
                   <>
                     <Button
                       variant="primary"
+                      write
                       loading={wear.isPending && wear.variables?.clothingItemIds.join() === ids(s).join()}
                       onClick={() =>
                         wear.mutate(
@@ -110,6 +112,7 @@ export function OutfitsPage() {
                     <Button
                       variant="ghost"
                       icon={Bookmark}
+                      write
                       onClick={() =>
                         save.mutate(
                           { clothingItemIds: ids(s), occasion },
@@ -123,7 +126,7 @@ export function OutfitsPage() {
                 }
               />
             ))}
-          </ul>
+          </OutfitCarousel>
           <div style={{ marginTop: 'var(--space-4)' }}>
             <Button variant="secondary" icon={Shuffle} loading={suggestions.isFetching} onClick={() => setShuffle((n) => (n + 1) % 21)}>
               Shuffle

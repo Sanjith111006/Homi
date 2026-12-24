@@ -32,9 +32,23 @@ class PlatformEndpointsIntegrationTest extends IntegrationTest {
     void sendsSecurityHeadersAndNoStoreOnApiResponses() throws Exception {
         mvc.perform(get("/api/v1/me"))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().exists("Strict-Transport-Security"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"))
                 .andExpect(header().exists("Content-Security-Policy"))
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
+    }
+
+    /** Uses {@code src/test/resources/static/assets/cache-test-1a2b3c.js}. */
+    @Test
+    void hashedAssetsAreCachedForGoodAndMissingOnesAre404_NFR_PERF_03() throws Exception {
+        mvc.perform(get("/assets/cache-test-1a2b3c.js"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"))
+                .andExpect(header().doesNotExist("Pragma"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(get("/assets/from-an-older-deploy.js"))
+                .andExpect(status().isNotFound())
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
     }
 

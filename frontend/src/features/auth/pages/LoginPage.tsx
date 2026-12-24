@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { CircleCheck } from 'lucide-react';
 import { Banner, Button, PasswordField, TextField } from '@/design-system';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { isApiError } from '@/lib/errors/ApiError';
@@ -7,12 +8,15 @@ import { errorMessage } from '@/lib/errors/messages';
 import { AuthLayout } from '../components/AuthLayout';
 import styles from '../components/auth.module.css';
 
-/**
- * S3 Log in (US-02). The guard returns the user to `?next=` after success.
- * No "Forgot password" link: password reset is open decision D3.
- */
+/** Set by the reset page after a new password was saved. */
+function cameFromReset(state: unknown): boolean {
+  return typeof state === 'object' && state !== null && 'passwordReset' in state && state.passwordReset === true;
+}
+
+/** S3 Log in (US-02). The guard returns the user to `?next=` after success. */
 export function LoginPage() {
   const { login, sessionExpired } = useAuth();
+  const location = useLocation();
   const [params] = useSearchParams();
   const [email, setEmail] = useState(() => params.get('email') ?? '');
   const [password, setPassword] = useState('');
@@ -54,10 +58,11 @@ export function LoginPage() {
         </>
       }
     >
+      {cameFromReset(location.state) ? <Banner icon={CircleCheck}>Password changed. Log in with your new one.</Banner> : null}
       {sessionExpired ? <Banner tone="attention">Your session expired. Please log in again.</Banner> : null}
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
         {error ? (
-          <p className="t-small" role="alert" style={{ margin: 0, color: 'var(--color-danger)', fontWeight: 500 }}>
+          <p className={`t-small ${styles.formError}`} role="alert">
             {error}
           </p>
         ) : null}
@@ -73,6 +78,9 @@ export function LoginPage() {
           error={fieldErrors.email}
         />
         <PasswordField label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password} />
+        <Link to="/forgot-password" state={{ email: email.trim() }} className={`t-small ${styles.forgot}`}>
+          Forgot password?
+        </Link>
         <Button type="submit" variant="primary" size="lg" fullWidth loading={busy}>
           Log in
         </Button>

@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
   TOKEN_EXPIRED: 'Your session expired. Please log in again.',
   REFRESH_INVALID: 'Your session expired. Please log in again.',
   INVALID_CREDENTIALS: 'Incorrect email or password.',
+  RESET_TOKEN_INVALID: 'This reset link has expired or was already used. Get a new one.',
   ACCOUNT_LOCKED: 'Too many attempts. Try again in 15 minutes.',
   EMAIL_TAKEN: 'An account with this email already exists.',
   INVITE_CODE_INVALID: "This code isn't valid. Check with your household owner.",
@@ -43,7 +44,9 @@ export const GENERIC_ERROR = 'Something went wrong. Please try again.';
 
 export function errorMessage(error: unknown): string {
   if (isApiError(error)) {
-    if (error.code === 'ACCOUNT_LOCKED' && error.retryAfterSeconds) {
+    // Hourly limits (password change, account deletion) can mean a long wait, so say how long.
+    const longWait = error.code === 'RATE_LIMITED' && (error.retryAfterSeconds ?? 0) > 60;
+    if ((error.code === 'ACCOUNT_LOCKED' || longWait) && error.retryAfterSeconds) {
       const minutes = Math.max(1, Math.ceil(error.retryAfterSeconds / 60));
       return `Too many attempts. Try again in ${minutes} min.`;
     }

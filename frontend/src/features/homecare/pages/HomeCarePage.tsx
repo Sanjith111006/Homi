@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CircleAlert, History, Plus, SprayCan, UserRound } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import type { ChoreCategory, ChoreOccurrence, ChoreOccurrenceStatus } from '@/api/contract';
 import {
   Avatar,
@@ -17,6 +18,7 @@ import {
   SectionHeading,
   SkeletonRows,
   TabPanel,
+  useIsMobile,
   Tabs,
   useToast,
 } from '@/design-system';
@@ -27,14 +29,19 @@ import { NotificationBell } from '@/features/notifications';
 import { errorMessage } from '@/lib/errors/messages';
 import { addDays, formatFullDate, startOfWeek } from '@/lib/format/dates';
 import { CHORE_CATEGORY_LABELS, firstName } from '@/lib/format/labels';
+import { PageMenu } from '@/components/PageMenu';
+import { useHighlight } from '@/lib/hooks/useHighlight';
+import { useLinger } from '@/lib/hooks/useLinger';
 import { useSessionState } from '@/lib/hooks/useSessionState';
-import { useChore, useChoreOccurrences, useChores, useCompleteOccurrence, useReopenOccurrence } from '../api/queries';
+import { useChore, useChoreOccurrences, useChores } from '../api/queries';
 import { ChoreFormSheet } from '../components/ChoreFormSheet';
 import { ChoreRescheduleSheet } from '../components/ChoreRescheduleSheet';
 import { ChoreRow } from '../components/ChoreRow';
 import styles from '../components/homecare.module.css';
+import { useToggleChore } from '../hooks/useToggleChore';
 
 type TabValue = 'today' | 'week';
+type Group = 'overdue' | 'pending' | 'done';
 interface Filters {
   assignees: string[];
   categories: ChoreCategory[];
@@ -45,6 +52,8 @@ const NO_FILTERS: Filters = { assignees: [], categories: [], statuses: [] };
 /** S11 HomeCare board (DESIGN §15.4). */
 export function HomeCarePage() {
   const today = useToday();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const members = useMembers();
   const toast = useToast();
   const [tab, setTab] = useSessionState<TabValue>('homecare.tab', 'today');
@@ -54,22 +63,39 @@ export function HomeCarePage() {
   const editing = useChore(form.choreId);
 
   const weekStart = startOfWeek(today);
-  const range = tab === 'today' ? { from: addDays(today, -7), to: today } : { from: weekStart, to: addDays(weekStart, 6) };
+  // From today: the API adds yesterday's missed chores, which stay overdue for one more day (FR-CHORE-03).
+  const range = tab === 'today' ? { from: today, to: today } : { from: weekStart, to: addDays(weekStart, 6) };
   const occurrences = useChoreOccurrences({ ...range, assignee: filters.assignees, category: filters.categories, status: filters.statuses });
   const allChores = useChores();
-  const complete = useCompleteOccurrence();
-  const reopen = useReopenOccurrence();
+  const { markDone, reopen } = useToggleChore();
+  const { held, hold, release } = useLinger<Group>();
+  const { highlightedId, highlight } = useHighlight();
+  const [newChoreId, setNewChoreId] = useState<string | null>(null);
 
   const anyFilter = filters.assignees.length + filters.categories.length + filters.statuses.length > 0;
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const list = useMemo(() => occurrences.data ?? [], [occurrences.data]);
 
   const todayGroups = useMemo(() => {
-    const overdue = list.filter((o) => o.status !== 'DONE' && (o.isOverdue || o.status === 'MISSED' || o.dueDate < today));
-    const pending = list.filter((o) => o.status === 'PENDING' && o.dueDate === today && !o.isOverdue);
-    const done = list.filter((o) => o.status === 'DONE' && o.dueDate === today);
-    return { overdue, pending, done };
-  }, [list, today]);
+    const groupOf = (o: ChoreOccurrence): Group => (o.status === 'DONE' ? held[o.id] ?? 'done' : o.isOverdue || o.status === 'MISSED' || o.dueDate < today ? 'overdue' : 'pending');
+    const inGroup = (g: Group) => list.filter((o) => groupOf(o) === g);
+    return { overdue: inGroup('overdue'), pending: inGroup('pending'), done: inGroup('done') };
+  }, [list, today, held]);
+
+  // A new chore scrolls into view once its first occurrence is in the list (DESIGN §9.4).
+  useEffect(() => {
+    if (!newChoreId || occurrences.isFetching) return;
+    const first = list.find((o) => o.choreId === newChoreId);
+    if (first) highlight(first.id);
+    setNewChoreId(null);
+  }, [newChoreId, occurrences.isFetching, list, highlight]);
+
+  const editError = form.open && form.choreId ? editing.error : null;
+  useEffect(() => {
+    if (!editError) return;
+    toast.show({ message: errorMessage(editError), tone: 'error' });
+    setForm({ open: false, choreId: null });
+  }, [editError, toast]);
 
   const weekDays = useMemo(
     () =>
@@ -87,15 +113,24 @@ export function HomeCarePage() {
     [list, members],
   );
 
-  const toggleDone = (o: ChoreOccurrence, done: boolean) => (done ? complete : reopen).mutate(o.id, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
+  const toggleDone = (o: ChoreOccurrence, done: boolean, group: Group | undefined) => {
+    if (!done) {
+      release(o.id);
+      reopen(o.id);
+      return;
+    }
+    if (group) hold(o.id, group);
+    markDone(o.id, { onError: () => release(o.id), onReopened: () => highlight(o.id) });
+  };
 
-  const row = (o: ChoreOccurrence, showDate = false) => (
+  const row = (o: ChoreOccurrence, group?: Group) => (
     <ChoreRow
       key={o.id}
       occurrence={o}
       today={today}
-      showDate={showDate}
-      onToggle={(d) => toggleDone(o, d)}
+      showDate={group === 'overdue'}
+      highlighted={highlightedId === o.id}
+      onToggle={(d) => toggleDone(o, d, group)}
       onOpen={() => setForm({ open: true, choreId: o.choreId })}
       trailing={
         o.status === 'MISSED' || (o.status === 'PENDING' && o.dueDate < today) ? (
@@ -140,19 +175,19 @@ export function HomeCarePage() {
           {overdue.length ? (
             <section className={styles.group} aria-labelledby="hc-overdue">
               <SectionHeading id="hc-overdue" title="Overdue" count={overdue.length} icon={CircleAlert} tone="danger" level={3} first />
-              <ListContainer>{overdue.map((o) => row(o, true))}</ListContainer>
+              <ListContainer>{overdue.map((o) => row(o, 'overdue'))}</ListContainer>
             </section>
           ) : null}
           {pending.length ? (
             <section className={styles.group} aria-labelledby="hc-pending">
               <SectionHeading id="hc-pending" title="Pending" count={pending.length} level={3} first={!overdue.length} />
-              <ListContainer>{pending.map((o) => row(o))}</ListContainer>
+              <ListContainer>{pending.map((o) => row(o, 'pending'))}</ListContainer>
             </section>
           ) : null}
           {done.length ? (
             <section className={styles.group} aria-labelledby="hc-done">
               <SectionHeading id="hc-done" title="Done" count={done.length} level={3} first={!overdue.length && !pending.length} />
-              <ListContainer>{done.map((o) => row(o))}</ListContainer>
+              <ListContainer>{done.map((o) => row(o, 'done'))}</ListContainer>
             </section>
           ) : null}
         </>
@@ -173,10 +208,14 @@ export function HomeCarePage() {
         title="HomeCare"
         actions={
           <>
-            <LinkButton variant="ghost" icon={History} to="/homecare/history">
-              History
-            </LinkButton>
+            {isMobile ? null : (
+              <LinkButton variant="ghost" icon={History} to="/homecare/history">
+                History
+              </LinkButton>
+            )}
             <NotificationBell />
+            {/* Phones fit two icon buttons beside the title (DESIGN §7.22), so History moves into the menu. */}
+            <PageMenu items={[{ label: 'Chore history', icon: History, hidden: !isMobile, onSelect: () => navigate('/homecare/history') }]} />
           </>
         }
         primaryAction={
@@ -252,6 +291,7 @@ export function HomeCarePage() {
         open={form.open && (form.choreId === null || Boolean(editing.data))}
         chore={form.choreId ? editing.data : null}
         onOpenChange={(open) => setForm((f) => ({ open, choreId: open ? f.choreId : null }))}
+        onSaved={(c) => setNewChoreId(c.id)}
       />
       <ChoreRescheduleSheet occurrence={rescheduling} onClose={() => setRescheduling(null)} />
     </div>

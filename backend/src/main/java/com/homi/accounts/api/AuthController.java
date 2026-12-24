@@ -1,9 +1,13 @@
 package com.homi.accounts.api;
 
 import com.homi.accounts.api.AuthRequests.ChangePasswordRequest;
+import com.homi.accounts.api.AuthRequests.ConfirmPasswordResetRequest;
 import com.homi.accounts.api.AuthRequests.LoginRequest;
+import com.homi.accounts.api.AuthRequests.PasswordResetRequest;
+import com.homi.accounts.api.AuthRequests.PasswordResetResponse;
 import com.homi.accounts.api.AuthRequests.SignupRequest;
 import com.homi.accounts.application.AuthService;
+import com.homi.accounts.application.PasswordResetService;
 import com.homi.accounts.application.TokenPair;
 import com.homi.common.error.ErrorCode;
 import com.homi.common.error.ProblemResponses;
@@ -24,9 +28,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** API.md §8.1 Auth. Password reset endpoints wait for decision D3. */
+/** API.md §8.1 Auth. */
 @RestController
 @RequestMapping("/api/v1/auth")
 class AuthController {
@@ -35,11 +40,14 @@ class AuthController {
     static final String REFRESH_HEADER = "X-HOMI-Refresh";
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
     private final RefreshCookies cookies;
     private final ProblemResponses problems;
 
-    AuthController(AuthService authService, RefreshCookies cookies, ProblemResponses problems) {
+    AuthController(AuthService authService, PasswordResetService passwordResetService, RefreshCookies cookies,
+                   ProblemResponses problems) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
         this.cookies = cookies;
         this.problems = problems;
     }
@@ -98,6 +106,19 @@ class AuthController {
                                         @CookieValue(value = RefreshCookies.NAME, required = false) String token) {
         authService.changePassword(context, request.currentPassword(), request.newPassword(), token);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password-reset/request")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    PasswordResetResponse requestPasswordReset(@Valid @RequestBody PasswordResetRequest request) {
+        passwordResetService.request(request.email());
+        return new PasswordResetResponse("If an account exists, we've sent an email.");
+    }
+
+    @PostMapping("/password-reset/confirm")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void confirmPasswordReset(@Valid @RequestBody ConfirmPasswordResetRequest request) {
+        passwordResetService.confirm(request.token(), request.newPassword());
     }
 
     private ResponseEntity<TokenResponse> withCookie(HttpStatus status, TokenPair tokens) {

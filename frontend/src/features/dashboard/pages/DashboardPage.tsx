@@ -1,18 +1,17 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, ChefHat, ChevronRight, CircleAlert, CircleCheck, ListChecks, PackageMinus, Shirt, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, ChefHat, ChevronRight, CircleAlert, CircleCheck, House, ListChecks, PackageMinus, Shirt, TriangleAlert, type LucideIcon } from 'lucide-react';
 import type { Briefing, PantryItem, WhatsNextItem } from '@/api/contract';
-import { Card, Checkbox, InlineError, LinkButton, MatchMeter, SkeletonBlock, SkeletonRows, StatusText, useToast } from '@/design-system';
+import { Card, Checkbox, EmptyState, InlineError, LinkButton, MatchMeter, SkeletonBlock, SkeletonRows, StatusText } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useTimezone, useToday } from '@/app/hooks/useToday';
 import { useMe } from '@/app/providers/AuthProvider';
-import { useChoreOccurrences, useCompleteOccurrence } from '@/features/homecare';
+import { useChoreOccurrences, useChores, useToggleChore } from '@/features/homecare';
 import { NotificationBell } from '@/features/notifications';
 import { usePantryItems } from '@/features/pantry';
-import { useRecipes } from '@/features/recipes';
-import { useCompleteTask, useDayTasks } from '@/features/tasks';
+import { CookedConfirmationSheet, useRecipes } from '@/features/recipes';
+import { useDayTasks, useToggleTask } from '@/features/tasks';
 import { ClothingPhoto, useClothes, useOutfitSuggestions } from '@/features/wardrobe';
-import { errorMessage } from '@/lib/errors/messages';
 import { daysBetween, formatLongDate, greetingFor, nowTime } from '@/lib/format/dates';
 import { firstName, MEAL_TYPE_LABELS } from '@/lib/format/labels';
 import { formatTime } from '@/lib/format/time';
@@ -39,6 +38,7 @@ export function DashboardPage() {
         </div>
         <NotificationBell />
       </header>
+      <WelcomeCard />
       <div className={styles.layout}>
         <div className={styles.column}>
           <WhatsNextCard />
@@ -50,6 +50,33 @@ export function DashboardPage() {
           <OutfitCard />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** PRD §13.2, new user: nothing added anywhere yet, so the dashboard points to Quick start. */
+function WelcomeCard() {
+  const today = useToday();
+  const pantry = usePantryItems({});
+  const chores = useChores();
+  const clothes = useClothes({});
+  const tasks = useDayTasks(today);
+  const isNew = pantry.data?.totalItems === 0 && chores.data?.length === 0 && clothes.data?.totalItems === 0 && tasks.data?.length === 0;
+  if (!isNew) return null;
+  return (
+    <div className={styles.welcome}>
+      <Card as="section" aria-label="Get started">
+        <EmptyState
+          icon={House}
+          title="Welcome to HOMI! Let's set up your home."
+          description="Add a few things from your kitchen, a chore and some clothes to get ideas from day one."
+          action={
+            <LinkButton variant="primary" to="/onboarding/start">
+              Open Quick start
+            </LinkButton>
+          }
+        />
+      </Card>
     </div>
   );
 }
@@ -76,22 +103,16 @@ function DashCard({ id, title, link, children }: { id: string; title: string; li
 
 /** DESIGN §7.16: up to 3 ranked actions with a reason and one inline action. */
 function WhatsNextCard() {
-  const toast = useToast();
   const next = useWhatsNext();
-  const completeTask = useCompleteTask();
-  const completeChore = useCompleteOccurrence();
+  const task = useToggleTask();
+  const chore = useToggleChore();
   const [leaving, setLeaving] = useState<string | null>(null);
 
-  const complete = (item: WhatsNextItem) => {
-    setLeaving(item.targetId);
-    const onError = (e: unknown) => {
-      setLeaving(null);
-      toast.show({ message: errorMessage(e), tone: 'error' });
-    };
-    window.setTimeout(() => {
-      if (item.quickAction === 'COMPLETE_TASK') completeTask.mutate(item.targetId, { onError, onSettled: () => setLeaving(null) });
-      else completeChore.mutate(item.targetId, { onError, onSettled: () => setLeaving(null) });
-    }, 200);
+  /** Quick-complete needs the task or chore ID; an item without one (the grocery run) only opens its screen. */
+  const complete = (item: WhatsNextItem, targetId: string) => {
+    setLeaving(targetId);
+    const onSettled = () => setLeaving(null);
+    window.setTimeout(() => (item.quickAction === 'COMPLETE_TASK' ? task : chore).markDone(targetId, { onSettled }), 200);
   };
 
   return (
@@ -109,7 +130,7 @@ function WhatsNextCard() {
       ) : (
         <ol className={styles.list} aria-live="polite">
           {next.data.map((item) => (
-            <li key={`${item.kind}-${item.targetId}`} className={`${styles.nextRow} ${leaving === item.targetId ? styles.leaving : ''}`}>
+            <li key={`${item.kind}-${item.targetId ?? item.rank}`} className={`${styles.nextRow} ${item.targetId && leaving === item.targetId ? styles.leaving : ''}`}>
               <span className={styles.rank} aria-hidden>
                 {item.rank}
               </span>
@@ -119,17 +140,22 @@ function WhatsNextCard() {
                 </Link>
                 <span className={`${styles.reason} ${styles[item.reasonSeverity]}`}>{item.reason}</span>
               </span>
-              {item.quickAction === 'OPEN' ? (
+              {item.quickAction === 'OPEN' || !item.targetId ? (
                 <LinkButton variant="ghost" size="sm" to={item.targetPath}>
                   Open
                 </LinkButton>
               ) : (
-                <Checkbox checked={leaving === item.targetId} label={`Mark ${item.title} as done`} onChange={(c) => c && complete(item)} />
+                <Checkbox
+                  checked={leaving === item.targetId}
+                  label={`Mark ${item.title} as done`}
+                  onChange={(c) => c && item.targetId && complete(item, item.targetId)}
+                />
               )}
             </li>
           ))}
         </ol>
       )}
+      <CookedConfirmationSheet mealPlanId={task.cookedMealPlanId} onClose={task.closeCooked} />
     </DashCard>
   );
 }
@@ -158,7 +184,13 @@ function BriefingCard() {
   const me = useMe();
   const today = useToday();
   const briefing = useBriefing();
-  if (briefing.isPending || briefing.error || !briefing.data) return null;
+  if (briefing.error && !briefing.data)
+    return (
+      <DashCard id="briefing-h" title="Morning briefing">
+        <InlineError message="Couldn't load your briefing." onRetry={() => void briefing.refetch()} />
+      </DashCard>
+    );
+  if (briefing.isPending || !briefing.data) return null;
   const b: Briefing = briefing.data;
   const parts = [b.tasksToday.count ? plural(b.tasksToday.count, 'task') : null, b.choresToday.count ? plural(b.choresToday.count, 'chore') : null].filter(Boolean);
   const expiringNames = b.expiringSoon.map((e) => e.name);
@@ -297,6 +329,13 @@ function KitchenCard() {
         <SkeletonRows count={3} />
       </DashCard>
     );
+  const failed = [expiring, low, recipes].filter((q) => q.error && !q.data);
+  if (failed.length)
+    return (
+      <DashCard id="kitchen-h" title="Kitchen">
+        <InlineError message="Couldn't load your kitchen." onRetry={() => failed.forEach((q) => void q.refetch())} />
+      </DashCard>
+    );
   const exp = (expiring.data?.items ?? []).slice().sort((a, b) => (a.nearestExpiryDate ?? '').localeCompare(b.nearestExpiryDate ?? '')).slice(0, 3);
   const lowCount = low.data?.totalItems ?? 0;
   const meal = (recipes.data?.items ?? []).find((r) => !r.missingEssential.length);
@@ -343,6 +382,13 @@ function OutfitCard() {
   const clothes = useClothes({});
   const has = (clothes.data?.totalItems ?? 0) > 0;
   const ideas = useOutfitSuggestions('COLLEGE_OFFICE', null, 0);
+  const failed = [clothes, ideas].filter((q) => q.error && !q.data);
+  if (clothes.error ? failed.length : has && failed.length)
+    return (
+      <DashCard id="outfit-h" title="Outfit for today">
+        <InlineError message="Couldn't load an outfit idea." onRetry={() => failed.forEach((q) => void q.refetch())} />
+      </DashCard>
+    );
   if (!has) return null;
   if (ideas.isPending)
     return (

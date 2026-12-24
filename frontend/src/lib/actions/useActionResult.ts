@@ -7,6 +7,7 @@ import { api } from '../apiClient';
 import { newId } from '../ids';
 import { errorMessage } from '../errors/messages';
 import { MODULE_ROOTS, QUERY_ROOTS } from '../queryRoots';
+import { rememberUndo } from './recentUndo';
 
 const MODULE_ICONS: Record<ChangeModule, LucideIcon> = {
   TASKS: CalendarCheck,
@@ -54,15 +55,17 @@ export function useActionResult() {
   );
 
   return useCallback(
-    <T,>(result: ActionResult<T>, successMessage: string, options: { undoable?: boolean } = {}) => {
+    <T,>(result: ActionResult<T>, successMessage: string, options: { undoable?: boolean; /** Items whose overflow menu also offers Undo for 30 s (DESIGN §13.2). */ itemIds?: string[] } = {}) => {
       const linked = result.linkedChanges;
       if (linked && linked.changes.length > 0) {
         const modules = Array.from(new Set(linked.changes.map((c) => c.module)));
         invalidateModules(modules);
+        const runUndo = () => void undo(linked.actionBatchId, modules);
+        const forget = options.undoable === false ? undefined : rememberUndo(options.itemIds ?? [], runUndo);
         toast.show({
           message: successMessage,
           lines: linked.changes.map((c) => ({ icon: moduleIcon(c.module), text: c.summary })),
-          action: options.undoable === false ? undefined : { label: 'Undo', isUndo: true, onAction: () => void undo(linked.actionBatchId, modules) },
+          action: options.undoable === false ? undefined : { label: 'Undo', isUndo: true, onAction: () => { forget?.(); runUndo(); } },
         });
       } else if (result.warnings.length > 0) {
         toast.show({ message: result.warnings.map((w) => w.message).join(' '), tone: 'info', duration: 6000 });

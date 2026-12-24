@@ -74,3 +74,22 @@
   color: var(--color-primary);
   font-weight: var(--weight-medium);
 }
+.message {
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.message:focus {
+  outline: none;
+}
+.formError {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+.forgot {
+  align-self: flex-end;
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}

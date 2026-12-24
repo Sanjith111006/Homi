@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Me, TokenResponse } from '@/api/contract';
 import { api, refreshAccessToken, setSessionExpiredHandler } from '@/lib/apiClient';
 import { tokenStore } from '@/lib/auth/tokenStore';
-import { disablePush } from '@/lib/push/push';
+import { clearRecentUndo } from '@/lib/actions/recentUndo';
+import { disablePush, onForegroundPush } from '@/lib/push/push';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 import { clearSessionState } from '@/lib/hooks/useSessionState';
 
@@ -20,6 +21,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Forgets the signed-in user in this browser, once the server has already ended the session. */
+  endSession: () => void;
   refetchMe: () => Promise<unknown>;
 }
 
@@ -64,6 +67,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 60_000,
   });
 
+  // While the app is on screen the service worker stays quiet, so refresh the list and the bell badge instead.
+  useEffect(() => {
+    if (!token) return;
+    return onForegroundPush(() => void queryClient.invalidateQueries({ queryKey: [QUERY_ROOTS.notifications] }));
+  }, [token, queryClient]);
+
   const acceptToken = useCallback(
     async (res: TokenResponse) => {
       // The token response already carries the user (API.md §3.2), so no extra /me round trip.
@@ -91,6 +100,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [acceptToken],
   );
 
+  const endSession = useCallback(() => {
+    setSignedOut(true);
+    setSessionExpired(false);
+    tokenStore.set(null);
+    queryClient.clear();
+    clearSessionState();
+    clearRecentUndo();
+  }, [queryClient]);
+
   const logout = useCallback(async () => {
     try {
       await disablePush();
@@ -100,12 +118,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.post('/auth/logout', undefined, { headers: { 'X-HOMI-Refresh': '1' } });
     } finally {
-      setSignedOut(true);
-      tokenStore.set(null);
-      queryClient.clear();
-      clearSessionState();
+      endSession();
     }
-  }, [queryClient]);
+  }, [endSession]);
 
   const status: Status = !started ? 'starting' : token ? 'authenticated' : 'anonymous';
 
@@ -119,9 +134,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       signup,
       logout,
+      endSession,
       refetchMe: meQuery.refetch,
     }),
-    [status, meQuery.data, meQuery.isPending, meQuery.refetch, token, sessionExpired, signedOut, login, signup, logout],
+    [status, meQuery.data, meQuery.isPending, meQuery.refetch, token, sessionExpired, signedOut, login, signup, logout, endSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

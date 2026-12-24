@@ -32,6 +32,7 @@ export function MorePage() {
         description="You'll need your email and password to log back in."
         confirmLabel="Log out"
         loading={busy}
+        write={false}
         onConfirm={async () => {
           setBusy(true);
           await logout();

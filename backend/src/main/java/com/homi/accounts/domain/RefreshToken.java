@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.annotation.CreatedDate;
@@ -18,6 +19,9 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Table(name = "refresh_tokens")
 @EntityListeners(AuditingEntityListener.class)
 public class RefreshToken {
+
+    /** API.md §3.3 (ADR 0014): tabs that refresh at the same time get the same new token for 10 seconds. */
+    public static final Duration REUSE_GRACE = Duration.ofSeconds(10);
 
     @Id
     private UUID id;
@@ -74,6 +78,11 @@ public class RefreshToken {
     /** A token that was already exchanged is being presented again (ARCHITECTURE.md §9.1 theft detection). */
     public boolean wasRotated() {
         return rotatedAt != null;
+    }
+
+    /** API6: rotated moments ago and not revoked, so this is another tab rather than a thief. */
+    public boolean isWithinGrace(Instant now) {
+        return rotatedAt != null && revokedAt == null && now.isBefore(rotatedAt.plus(REUSE_GRACE));
     }
 
     public void markRotated(Instant now) {

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Plus, Shirt } from 'lucide-react';
 import type { ClothingCategory, ClothingColour, ClothingItem, Occasion } from '@/api/contract';
-import { Button, ChipRow, EmptyState, ErrorState, Fab, FilterChip, FilteredEmpty, LoadingState, SkeletonCards } from '@/design-system';
+import { Button, ChipRow, EmptyState, ErrorState, Fab, FilterChip, FilteredEmpty, LoadMore, LoadingState, SkeletonCards } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { errorMessage } from '@/lib/errors/messages';
 import { daysBetween } from '@/lib/format/dates';
 import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS } from '@/lib/format/labels';
+import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useSessionState } from '@/lib/hooks/useSessionState';
 import { useClothes } from '../api/queries';
 import { ClothingFormSheet } from '../components/ClothingFormSheet';
@@ -73,7 +74,7 @@ export function WardrobePage() {
             <SkeletonCards count={8} imageRatio="1 / 1" />
           </div>
         </LoadingState>
-      ) : query.error ? (
+      ) : !query.data ? (
         <ErrorState title="Couldn't load your wardrobe" reason={errorMessage(query.error)} onRetry={() => void query.refetch()} />
       ) : empty ? (
         <EmptyState
@@ -89,6 +90,7 @@ export function WardrobePage() {
       ) : items.length === 0 ? (
         <FilteredEmpty title="No clothes match these filters." onClear={() => setFilters(NONE)} />
       ) : (
+        <>
         <ul className={styles.grid} aria-label="Clothes">
           {items.map((i) => (
             <li key={i.id} className={styles.tile}>
@@ -104,6 +106,8 @@ export function WardrobePage() {
             </li>
           ))}
         </ul>
+        <LoadMore {...loadMoreProps(query)} />
+        </>
       )}
       <Fab label="Add clothing" onClick={openNew} />
       <ClothingFormSheet open={sheet.open} item={sheet.item} onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} />

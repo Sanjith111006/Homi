@@ -1,6 +1,8 @@
 package com.homi.intelligence.api;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.homi.common.web.UserRef;
 import com.homi.intelligence.application.BriefingService;
 import com.homi.intelligence.application.BriefingService.Briefing;
 import com.homi.intelligence.domain.RuleId;
@@ -70,17 +72,26 @@ final class IntelligenceResponses {
     record SectionItemResponse(UUID id, String title, @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime) {
     }
 
-    /**
-     * A chore missed yesterday. API.md §7.7 asks for a full {@code ChoreOccurrence}; homecare's
-     * {@code ChoreQueryService} does not expose all its fields yet, so this is the subset it has.
-     */
+    /** A chore missed yesterday: the fields of API.md §7.4 {@code ChoreOccurrence}. */
     @Schema(name = "MissedChore")
-    record MissedChoreResponse(UUID id, UUID choreId, String title, LocalDate dueDate,
-                               @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime, String status) {
+    record MissedChoreResponse(
+            UUID id, UUID choreId, String title,
+            @Schema(allowableValues = {"CLEANING", "KITCHEN", "LAUNDRY", "PLANTS", "PETS", "MAINTENANCE", "OTHER"})
+            String category,
+            LocalDate dueDate,
+            @Nullable @JsonFormat(pattern = "HH:mm") LocalTime dueTime,
+            LocalDate scheduledDate,
+            @Nullable UserRef assignee,
+            @Schema(allowableValues = {"PENDING", "DONE", "MISSED"}) String status,
+            @JsonProperty("isOverdue") boolean isOverdue,
+            @Nullable UserRef completedBy,
+            @Nullable Instant completedAt,
+            boolean canComplete) {
 
         static MissedChoreResponse from(BriefingService.MissedChore chore) {
-            return new MissedChoreResponse(chore.id(), chore.choreId(), chore.title(), chore.dueDate(),
-                    chore.dueTime(), chore.status());
+            return new MissedChoreResponse(chore.id(), chore.choreId(), chore.title(), chore.category(),
+                    chore.dueDate(), chore.dueTime(), chore.scheduledDate(), chore.assignee(), chore.status(),
+                    chore.isOverdue(), chore.completedBy(), chore.completedAt(), chore.canComplete());
         }
     }
 

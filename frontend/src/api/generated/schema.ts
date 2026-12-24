@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/v1/wardrobe/items/{id}/photo": {
+    "/api/v1/action-batches/{id}/undo": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,15 +12,15 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["uploadPhoto"];
-        post?: never;
-        delete: operations["removePhoto"];
+        put?: never;
+        post: operations["undo"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/recipes/{id}/favourite": {
+    "/api/v1/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -28,25 +28,393 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["favourite"];
-        post?: never;
-        delete: operations["unfavourite"];
+        put?: never;
+        post: operations["logIn"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me/notification-settings": {
+    "/api/v1/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getSettings"];
-        put: operations["replaceSettings"];
+        get?: never;
+        put?: never;
+        post: operations["logOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password-reset/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["signUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/briefing/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["briefing"];
+        put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chore-occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chore-occurrences/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chore-occurrences/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reopen_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chore-occurrences/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reschedule_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_6"];
+        put?: never;
+        post: operations["create_5"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chores/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_7"];
+        options?: never;
+        head?: never;
+        patch: operations["update_7"];
+        trace?: never;
+    };
+    "/api/v1/device-schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteSchedule"];
+        options?: never;
+        head?: never;
+        patch: operations["updateSchedule"];
+        trace?: never;
+    };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_5"];
+        put?: never;
+        post: operations["create_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete_6"];
+        options?: never;
+        head?: never;
+        patch: operations["update_6"];
+        trace?: never;
+    };
+    "/api/v1/devices/{id}/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["log_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["schedules"];
+        put?: never;
+        post: operations["addSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["setState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/household": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_5"];
+        options?: never;
+        head?: never;
+        patch: operations["update_5"];
+        trace?: never;
+    };
+    "/api/v1/household/invite-code/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regenerateInviteCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/household/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/household/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["removeMember"];
         options?: never;
         head?: never;
         patch?: never;
@@ -68,39 +436,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/wardrobe/items": {
+    "/api/v1/household/rules": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["rules"];
         put?: never;
-        post: operations["create"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_1"];
-        put?: never;
-        post: operations["create_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tasks/{id}/reschedule": {
+    "/api/v1/household/transfer-ownership": {
         parameters: {
             query?: never;
             header?: never;
@@ -109,327 +461,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["reschedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tasks/{id}/reopen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reopen"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tasks/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["complete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/tasks/from-template": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createFromTemplate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shopping/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["complete_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shopping-items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_2"];
-        put?: never;
-        post: operations["add"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recipes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_3"];
-        put?: never;
-        post: operations["create_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/recipes/{id}/cook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["cook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-subscriptions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["register"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/push-subscriptions/unregister": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["unregister"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pantry-items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_4"];
-        put?: never;
-        post: operations["addStock"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pantry-items/{id}/adjust": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["adjust"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pantry-batches/{id}/keep": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["keep"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pantry-batches/{id}/discard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["discard"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/outfits/wear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["wear"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/outfits/saved": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["saved"];
-        put?: never;
-        post: operations["save"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications/{id}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["markRead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications/read-all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["markAllRead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/meal-plans/{id}/cook-confirmation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["confirmCooked"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/meal-plans/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/ingredients": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["searchIngredients"];
-        put?: never;
-        post: operations["createIngredient"];
+        post: operations["transferOwnership"];
         delete?: never;
         options?: never;
         head?: never;
@@ -468,340 +500,20 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/household/transfer-ownership": {
+    "/api/v1/ingredients": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["searchIngredients"];
         put?: never;
-        post: operations["transferOwnership"];
+        post: operations["createIngredient"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/household/leave": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["leave"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/household/invite-code/regenerate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["regenerateInviteCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_5"];
-        put?: never;
-        post: operations["create_4"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices/{id}/state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["setState"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices/{id}/schedules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["schedules"];
-        put?: never;
-        post: operations["addSchedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/chores": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["list_6"];
-        put?: never;
-        post: operations["create_5"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/chore-occurrences/{id}/reschedule": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reschedule_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/chore-occurrences/{id}/reopen": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reopen_1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/chore-occurrences/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["complete_2"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/signup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["signUp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["refresh"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["changePassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["logOut"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["logIn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/action-batches/{id}/undo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["undo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wardrobe/items/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["delete"];
-        options?: never;
-        head?: never;
-        patch: operations["update"];
-        trace?: never;
-    };
-    "/api/v1/tasks/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_1"];
-        options?: never;
-        head?: never;
-        patch: operations["update_1"];
-        trace?: never;
-    };
-    "/api/v1/shopping-items/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["delete_2"];
-        options?: never;
-        head?: never;
-        patch: operations["update_2"];
-        trace?: never;
-    };
-    "/api/v1/recipes/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_1"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_3"];
-        options?: never;
-        head?: never;
-        patch: operations["update_3"];
-        trace?: never;
-    };
-    "/api/v1/pantry-items/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_2"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_4"];
-        options?: never;
-        head?: never;
-        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/me": {
@@ -814,29 +526,45 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["deleteMe"];
         options?: never;
         head?: never;
         patch: operations["updateMe"];
         trace?: never;
     };
-    "/api/v1/household": {
+    "/api/v1/me/notification-settings": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
-        put?: never;
+        get: operations["getSettings"];
+        put: operations["replaceSettings"];
         post?: never;
-        delete: operations["delete_5"];
+        delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_5"];
+        patch?: never;
         trace?: never;
     };
-    "/api/v1/devices/{id}": {
+    "/api/v1/meal-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mealPlans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meal-plans/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -845,14 +573,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
-        delete: operations["delete_6"];
+        post: operations["cancel"];
+        delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_6"];
+        patch?: never;
         trace?: never;
     };
-    "/api/v1/device-schedules/{id}": {
+    "/api/v1/meal-plans/{id}/cook-confirmation": {
         parameters: {
             query?: never;
             header?: never;
@@ -861,117 +589,21 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
-        delete: operations["deleteSchedule"];
-        options?: never;
-        head?: never;
-        patch: operations["updateSchedule"];
-        trace?: never;
-    };
-    "/api/v1/chores/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_4"];
-        put?: never;
-        post?: never;
-        delete: operations["delete_7"];
-        options?: never;
-        head?: never;
-        patch: operations["update_7"];
-        trace?: never;
-    };
-    "/api/v1/whats-next": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["whatsNext"];
-        put?: never;
-        post?: never;
+        post: operations["confirmCooked"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/tasks/{id}/reschedule-options": {
+    "/api/v1/meal-plans/{id}/deduction-preview": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["rescheduleOptions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/task-templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["templates"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shopping/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["export"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pantry-items/{id}/log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["log"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/outfits/suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["suggestions"];
+        get: operations["deductionPreview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -996,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markAllRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/unread-count": {
         parameters: {
             query?: never;
@@ -1012,112 +660,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/meal-plans": {
+    "/api/v1/notifications/{id}/read": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["mealPlans"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["markRead"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/meal-plans/{id}/deduction-preview": {
+    "/api/v1/outfits/saved": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["deductionPreview"];
+        get: operations["saved"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/household/rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["rules"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices/{id}/log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["log_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/chores/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["history"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/chore-occurrences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["board"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/briefing/today": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["briefing"];
-        put?: never;
-        post?: never;
+        post: operations["save"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1140,7 +708,247 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/household/members/{userId}": {
+    "/api/v1/outfits/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outfits/wear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["wear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pantry-batches/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["discard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pantry-batches/{id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["keep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pantry-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post: operations["addStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pantry-items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_4"];
+        options?: never;
+        head?: never;
+        patch: operations["update_4"];
+        trace?: never;
+    };
+    "/api/v1/pantry-items/{id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pantry-items/{id}/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["log"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push-subscriptions/unregister": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["unregister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_3"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_3"];
+        options?: never;
+        head?: never;
+        patch: operations["update_3"];
+        trace?: never;
+    };
+    "/api/v1/recipes/{id}/cook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recipes/{id}/favourite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["favourite"];
+        post?: never;
+        delete: operations["unfavourite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopping-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopping-items/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1150,7 +958,231 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["removeMember"];
+        delete: operations["delete_2"];
+        options?: never;
+        head?: never;
+        patch: operations["update_2"];
+        trace?: never;
+    };
+    "/api/v1/shopping/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shopping/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/task-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/from-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createFromTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reschedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/reschedule-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["rescheduleOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wardrobe/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wardrobe/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/api/v1/wardrobe/items/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["uploadPhoto"];
+        post?: never;
+        delete: operations["removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/whats-next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["whatsNext"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1160,154 +1192,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ClothingItemView: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            category?: string;
-            colour?: string;
-            occasions?: string[];
-            seasons?: string[];
-            photoUrl?: string;
-            thumbnailUrl?: string;
-            /** Format: date */
-            lastWornOn?: string;
-            /** Format: date-time */
-            createdAt?: string;
+        ActionResultOutfit: {
+            data: components["schemas"]["Outfit"];
+            linkedChanges: components["schemas"]["LinkedChanges"] | null;
+            suggestions: components["schemas"]["Suggestion"][];
+            warnings: components["schemas"]["Warning"][];
         };
-        PhotoResponse: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            category?: string;
-            colour?: string;
-            occasions?: string[];
-            seasons?: string[];
-            photoUrl?: string;
-            thumbnailUrl?: string;
-            /** Format: date */
-            lastWornOn?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            warnings?: components["schemas"]["Warning"][];
-        };
-        Warning: {
-            code: string;
-            message: string;
-        };
-        NotificationTypeToggle: {
-            /** @enum {string} */
-            type: "TASK_REMINDER" | "CHORE_DUE" | "CHORE_MISSED" | "EXPIRY_ALERT" | "LOW_STOCK" | "COOKING_REMINDER" | "MORNING_BRIEFING" | "HOUSEHOLD";
-            enabled: boolean;
-        };
-        SettingsRequest: {
-            types: components["schemas"]["NotificationTypeToggle"][];
-        };
-        NotificationSettings: {
-            pushPermissionRegistered: boolean;
-            types: components["schemas"]["NotificationTypeSetting"][];
-        };
-        NotificationTypeSetting: {
-            /** @enum {string} */
-            type: "TASK_REMINDER" | "CHORE_DUE" | "CHORE_MISSED" | "EXPIRY_ALERT" | "LOW_STOCK" | "COOKING_REMINDER" | "MORNING_BRIEFING" | "HOUSEHOLD";
-            enabled: boolean;
-        };
-        ReplaceStaplesRequest: {
-            ingredientIds: string[];
-        };
-        StapleIngredient: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            category: string;
-            canonicalUnit: string;
-            isCustom: boolean;
-        };
-        CreateItemRequest: {
-            name?: string;
-            /** @enum {string} */
-            category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
-            /** @enum {string} */
-            colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
-            occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
-            seasons?: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
-        };
-        CreateTaskRequest: {
-            title: string;
-            notes?: string | null;
-            /** Format: date */
-            dueDate?: string | null;
-            dueTime?: string | null;
-            /** @enum {string} */
-            priority?: "LOW" | "MEDIUM" | "HIGH";
-            /** Format: int32 */
-            reminderOffsetMinutes?: number | null;
-            recurrence?: components["schemas"]["Recurrence"];
-            steps?: components["schemas"]["StepRequest"][];
-        };
-        Recurrence: {
-            /** @enum {string} */
-            type: "NONE" | "DAILY" | "WEEKLY" | "MONTHLY" | "EVERY_N_DAYS";
-            weekdays?: ("MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN")[] | null;
-            /** Format: int32 */
-            monthDay?: number | null;
-            /** Format: int32 */
-            intervalDays?: number | null;
-        };
-        StepRequest: {
-            /** Format: uuid */
-            id?: string;
-            title: string;
-        };
-        Task: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            notes: string | null;
-            /** Format: date */
-            dueDate: string | null;
-            dueTime: string | null;
-            /** @enum {string} */
-            priority: "LOW" | "MEDIUM" | "HIGH";
-            /** Format: int32 */
-            reminderOffsetMinutes: number | null;
-            recurrence: components["schemas"]["Recurrence"];
-            /** @enum {string} */
-            status: "PENDING" | "DONE" | "SKIPPED";
-            /** Format: date-time */
-            completedAt: string | null;
-            isOverdue: boolean;
-            /** @enum {string} */
-            source: "MANUAL" | "TEMPLATE" | "RULE";
-            /** Format: uuid */
-            mealPlanId: string | null;
-            steps: components["schemas"]["TaskStep"][];
-            stepProgress: components["schemas"]["TaskStepProgress"];
-            /** Format: int32 */
-            version: number;
-        };
-        TaskStep: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: int32 */
-            order: number;
-            /** @enum {string} */
-            status: "PENDING" | "DONE" | "SKIPPED";
-            locked: boolean;
-            /** Format: date-time */
-            completedAt: string | null;
-        };
-        TaskStepProgress: {
-            /** Format: int32 */
-            done: number;
-            /** Format: int32 */
-            total: number;
-        };
-        RescheduleRequest: {
-            /** Format: date */
-            dueDate: string;
-            dueTime?: string;
+        ActionResultPantryItemResponse: {
+            data: components["schemas"]["PantryItemResponse"];
+            linkedChanges: components["schemas"]["LinkedChanges"] | null;
+            suggestions: components["schemas"]["Suggestion"][];
+            warnings: components["schemas"]["Warning"][];
         };
         ActionResultTask: {
             data: components["schemas"]["Task"];
@@ -1315,177 +1210,182 @@ export interface components {
             suggestions: components["schemas"]["Suggestion"][];
             warnings: components["schemas"]["Warning"][];
         };
-        LinkedChange: {
-            module: string;
-            kind: string;
-            summary: string;
+        AddItemRequest: {
+            customName?: string;
             /** Format: uuid */
-            targetId: string;
-            targetPath: string | null;
+            ingredientId?: string;
+            quantity?: components["schemas"]["QuantityDto"];
         };
-        LinkedChanges: {
-            /** Format: uuid */
-            actionBatchId: string;
-            /** Format: date-time */
-            undoExpiresAt: string;
-            changes: components["schemas"]["LinkedChange"][];
-        };
-        Suggestion: {
-            type: string;
-            message: string;
-            acceptAction: {
-                [key: string]: Record<string, never>;
-            };
-        };
-        FromTemplateRequest: {
-            /** Format: uuid */
-            templateId: string;
+        AddStockRequest: {
             /** Format: date */
-            dueDate?: string;
-            dueTime?: string;
+            expiryDate?: string;
+            /** Format: uuid */
+            ingredientId: string;
+            lowStockThreshold?: number;
+            quantity: components["schemas"]["QuantityDto"];
+            /** @enum {string} */
+            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
+        };
+        AdjustRequest: {
+            /** Format: uuid */
+            batchId?: string;
+            delta?: number;
+            setToZero?: boolean;
+        };
+        AvailabilityResponse: {
+            have?: components["schemas"]["Quantity"];
+            ingredient?: components["schemas"]["IngredientRef"];
+            isEssential?: boolean;
+            needed?: components["schemas"]["Quantity"];
+            /** @enum {string} */
+            state?: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
+        };
+        BatchResponse: {
+            /** Format: date */
+            expiryDate?: string;
+            /** Format: uuid */
+            id?: string;
+            quantity?: number;
+            /** @enum {string} */
+            status?: "OK" | "EXPIRING_SOON" | "EXPIRED" | "EXPIRED_KEPT";
+        };
+        Briefing: {
+            choresToday: components["schemas"]["BriefingSection"];
+            /** Format: date */
+            date: string;
+            expiringSoon: components["schemas"]["BriefingExpiringItem"][];
+            /** Format: date-time */
+            generatedAt: string;
             /** Format: int32 */
-            reminderOffsetMinutes?: number | null;
+            lowStockCount: number;
+            mealSuggestion: components["schemas"]["RecipeCard"] | null;
+            missedYesterday: components["schemas"]["MissedChore"][];
+            outfitSuggestion: components["schemas"]["OutfitSuggestion"] | null;
+            tasksToday: components["schemas"]["BriefingSection"];
+        };
+        BriefingExpiringItem: {
+            /** Format: date */
+            expiryDate: string;
+            name: string;
+            /** Format: uuid */
+            pantryItemId: string;
+        };
+        BriefingItem: {
+            dueTime: string | null;
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        BriefingSection: {
+            /** Format: int32 */
+            count: number;
+            items: components["schemas"]["BriefingItem"][];
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        Chore: {
+            active: boolean;
+            assignee: components["schemas"]["UserRef"] | null;
+            canDelete: boolean;
+            /** @enum {string} */
+            category: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
+            createdBy: components["schemas"]["UserRef"];
+            dueTime: string | null;
+            /** Format: uuid */
+            id: string;
+            recurrence: components["schemas"]["Recurrence"];
+            /** Format: date */
+            startDate: string;
+            title: string;
+            /** Format: int32 */
+            version: number;
+        };
+        ChoreHistory: {
+            occurrences: components["schemas"]["PageResponseChoreOccurrence"];
+            summary: components["schemas"]["ChoreHistorySummary"][];
+        };
+        ChoreHistorySummary: {
+            /** Format: int64 */
+            done: number;
+            member: components["schemas"]["UserRef"];
+            /** Format: int64 */
+            missed: number;
+        };
+        ChoreOccurrence: {
+            assignee: components["schemas"]["UserRef"] | null;
+            canComplete: boolean;
+            /** @enum {string} */
+            category: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
+            /** Format: uuid */
+            choreId: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            completedBy: components["schemas"]["UserRef"] | null;
+            /** Format: date */
+            dueDate: string;
+            dueTime: string | null;
+            /** Format: uuid */
+            id: string;
+            isOverdue: boolean;
+            /** Format: date */
+            scheduledDate: string;
+            /** @enum {string} */
+            status: "PENDING" | "DONE" | "MISSED";
+            title: string;
+        };
+        ClothingItem: {
+            /** @enum {string} */
+            category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
+            /** @enum {string} */
+            colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            lastWornOn: string | null;
+            name: string | null;
+            occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            photoUrl: string | null;
+            seasons: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+            thumbnailUrl: string | null;
+        };
+        ClothingItemPhotoResponse: {
+            /** @enum {string} */
+            category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
+            /** @enum {string} */
+            colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            lastWornOn: string | null;
+            name: string | null;
+            occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            photoUrl: string | null;
+            seasons: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+            thumbnailUrl: string | null;
+            warnings?: components["schemas"]["Warning"][];
         };
         CompleteRequest: {
             items: components["schemas"]["CompletedItemDto"][];
         };
         CompletedItemDto: {
-            /** Format: uuid */
-            shoppingItemId: string;
-            quantity?: components["schemas"]["QuantityDto"];
             /** Format: date */
             expiryDate?: string;
-        };
-        QuantityDto: {
-            amount: number;
-            /** @enum {string} */
-            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-        };
-        AddItemRequest: {
-            /** Format: uuid */
-            ingredientId?: string;
-            customName?: string;
             quantity?: components["schemas"]["QuantityDto"];
-        };
-        IngredientRef: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
-            /** @enum {string} */
-            canonicalUnit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            isCustom?: boolean;
+            shoppingItemId: string;
         };
-        Quantity: {
-            amount?: number;
-            /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+        ConfirmPasswordResetRequest: {
+            newPassword: string;
+            token: string;
         };
-        ShoppingItemResponse: {
-            /** Format: uuid */
-            id?: string;
-            ingredient?: components["schemas"]["IngredientRef"];
-            customName?: string;
-            quantity?: components["schemas"]["Quantity"];
-            /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
-            bought?: boolean;
-            sources?: components["schemas"]["SourceResponse"][];
-            addedBy?: components["schemas"]["UserRef"];
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        SourceResponse: {
-            /** @enum {string} */
-            source?: "MANUAL" | "LOW_STOCK" | "RECIPE";
-            /** Format: uuid */
-            mealPlanId?: string;
-            recipeName?: string;
-            isAutomatic?: boolean;
-        };
-        UserRef: {
-            /** Format: uuid */
-            id: string | null;
-            name: string | null;
-            /** Format: int32 */
-            colourIndex: number | null;
-            formerMember: boolean;
-        };
-        CreateRecipeRequest: {
-            name: string;
-            description?: string;
-            /** @enum {string} */
-            cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            /** @enum {string} */
-            diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            /** Format: int32 */
-            prepMinutes: number;
-            /** @enum {string} */
-            difficulty: "EASY" | "MEDIUM" | "HARD";
-            /** Format: int32 */
-            servings: number;
-            steps: string[];
-            ingredients: components["schemas"]["RecipeIngredientDto"][];
-        };
-        RecipeIngredientDto: {
-            /** Format: uuid */
-            ingredientId: string;
-            quantity: number;
-            /** @enum {string} */
-            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            isEssential?: boolean;
-        };
-        AvailabilityResponse: {
-            ingredient?: components["schemas"]["IngredientRef"];
-            needed?: components["schemas"]["Quantity"];
-            have?: components["schemas"]["Quantity"];
-            /** @enum {string} */
-            state?: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
-            isEssential?: boolean;
-        };
-        RecipeIngredientResponse: {
-            ingredient?: components["schemas"]["IngredientRef"];
-            quantity?: number;
-            /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            isEssential?: boolean;
-        };
-        RecipeResponse: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** @enum {string} */
-            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            /** @enum {string} */
-            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            /** Format: int32 */
-            prepMinutes?: number;
-            /** @enum {string} */
-            difficulty?: "EASY" | "MEDIUM" | "HARD";
-            imageUrl?: string;
-            isCustom?: boolean;
-            isFavourite?: boolean;
-            /** Format: int32 */
-            matchScore?: number;
-            missingEssential?: string[];
-            usesExpiringItems?: boolean;
-            /** Format: int32 */
-            availableCount?: number;
-            /** Format: int32 */
-            requiredCount?: number;
-            description?: string;
-            /** Format: int32 */
-            servings?: number;
-            steps?: string[];
-            ingredients?: components["schemas"]["RecipeIngredientResponse"][];
-            availability?: components["schemas"]["AvailabilityResponse"][];
-            createdBy?: components["schemas"]["UserRef"];
-            canEdit?: boolean;
-            /** Format: int32 */
-            version?: number;
+        CookConfirmationRequest: {
+            deductions: components["schemas"]["DeductionDto"][];
         };
         CookRequest: {
             /** Format: date */
@@ -1494,252 +1394,179 @@ export interface components {
             /** Format: int32 */
             servings: number;
         };
-        RegisterRequest: {
-            fcmToken: string;
-            userAgent?: string;
-        };
-        PushSubscriptionId: {
+        CreateChoreRequest: {
+            active?: boolean;
             /** Format: uuid */
-            id: string;
-        };
-        UnregisterRequest: {
-            fcmToken: string;
-        };
-        AddStockRequest: {
-            /** Format: uuid */
-            ingredientId: string;
-            quantity: components["schemas"]["QuantityDto"];
+            assigneeUserId?: string | null;
+            /** @enum {string} */
+            category?: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
+            dueTime?: string | null;
+            recurrence: components["schemas"]["Recurrence"];
             /** Format: date */
-            expiryDate?: string;
-            lowStockThreshold?: number;
-            /** @enum {string} */
-            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
+            startDate?: string;
+            title: string;
         };
-        BatchResponse: {
-            /** Format: uuid */
-            id?: string;
-            quantity?: number;
+        CreateDeviceRequest: {
+            name: string;
+            room: string;
+            /** @enum {string} */
+            type: "LIGHT" | "PLUG" | "FAN" | "AC" | "ROBOT_VACUUM" | "WASHING_MACHINE";
+        };
+        CreateHouseholdRequest: {
+            name: string;
+            timezone?: string;
+        };
+        CreateIngredientRequest: {
+            /** @enum {string} */
+            canonicalUnit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            /** @enum {string} */
+            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
+            defaultThreshold?: number;
+            name: string;
+        };
+        CreateItemRequest: {
+            /** @enum {string} */
+            category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
+            /** @enum {string} */
+            colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
+            name?: string | null;
+            occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            seasons?: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+        };
+        CreateRecipeRequest: {
+            /** @enum {string} */
+            cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            description?: string;
+            /** @enum {string} */
+            diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            ingredients: components["schemas"]["RecipeIngredientDto"][];
+            mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            name: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            servings: number;
+            steps: string[];
+        };
+        CreateTaskRequest: {
             /** Format: date */
-            expiryDate?: string;
+            dueDate?: string | null;
+            dueTime?: string | null;
+            notes?: string | null;
             /** @enum {string} */
-            status?: "OK" | "EXPIRING_SOON" | "EXPIRED" | "EXPIRED_KEPT";
-        };
-        PantryItemResponse: {
-            /** Format: uuid */
-            id?: string;
-            ingredient?: components["schemas"]["IngredientRef"];
-            /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            totalQuantity?: number;
-            lowStockThreshold?: number;
-            /** @enum {string} */
-            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
-            status?: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
-            /** Format: date */
-            nearestExpiryDate?: string;
-            batches?: components["schemas"]["BatchResponse"][];
-            updatedBy?: components["schemas"]["UserRef"];
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        AdjustRequest: {
-            delta?: number;
-            setToZero?: boolean;
-            /** Format: uuid */
-            batchId?: string;
-        };
-        ActionResultPantryItemResponse: {
-            data: components["schemas"]["PantryItemResponse"];
-            linkedChanges: components["schemas"]["LinkedChanges"] | null;
-            suggestions: components["schemas"]["Suggestion"][];
-            warnings: components["schemas"]["Warning"][];
-        };
-        OutfitRequest: {
-            clothingItemIds: string[];
-            /** @enum {string} */
-            occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
-        };
-        ActionResultOutfitView: {
-            data: components["schemas"]["OutfitView"];
-            linkedChanges: components["schemas"]["LinkedChanges"] | null;
-            suggestions: components["schemas"]["Suggestion"][];
-            warnings: components["schemas"]["Warning"][];
-        };
-        OutfitView: {
-            /** Format: uuid */
-            id?: string;
-            items?: components["schemas"]["ClothingItemView"][];
-            occasion?: string;
-            saved?: boolean;
-            /** Format: date */
-            lastWornOn?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        CookConfirmationRequest: {
-            deductions: components["schemas"]["DeductionDto"][];
+            priority?: "LOW" | "MEDIUM" | "HIGH";
+            recurrence?: components["schemas"]["Recurrence"];
+            /** Format: int32 */
+            reminderOffsetMinutes?: number | null;
+            steps?: components["schemas"]["StepRequest"][];
+            title: string;
         };
         DeductionDto: {
             /** Format: uuid */
             ingredientId: string;
             quantity: components["schemas"]["QuantityDto"];
         };
-        CreateIngredientRequest: {
-            name: string;
-            /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
-            /** @enum {string} */
-            canonicalUnit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            defaultThreshold?: number;
-        };
-        IngredientView: {
+        DeductionLineResponse: {
+            currentlyHave?: components["schemas"]["Quantity"];
+            deduct?: components["schemas"]["Quantity"];
+            ingredient?: components["schemas"]["IngredientRef"];
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            aliases?: string[];
+            pantryItemId?: string;
+            remainingAfter?: components["schemas"]["Quantity"];
             /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
-            /** @enum {string} */
-            canonicalUnit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            defaultThreshold?: number;
-            isCustom?: boolean;
+            state?: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
         };
-        CreateHouseholdRequest: {
-            name: string;
-            timezone?: string;
+        DeductionPreviewResponse: {
+            lines?: components["schemas"]["DeductionLineResponse"][];
+            /** Format: uuid */
+            mealPlanId?: string;
         };
-        Household: {
+        DeleteHouseholdRequest: {
+            confirmName: string;
+        };
+        DeleteMeRequest: {
+            password: string;
+        };
+        Device: {
             /** Format: uuid */
             id: string;
+            isOn: boolean;
+            /** Format: date-time */
+            lastChangedAt: string | null;
+            lastChangedBy: components["schemas"]["UserRef"] | null;
             name: string;
-            timezone: string;
+            room: string;
+            simulated: boolean;
+            /** @enum {string} */
+            type: "LIGHT" | "PLUG" | "FAN" | "AC" | "ROBOT_VACUUM" | "WASHING_MACHINE";
+        };
+        DeviceLogEntry: {
+            /** Format: date-time */
+            createdAt: string;
+            isOn: boolean;
+            /** @enum {string} */
+            source: "USER" | "SCHEDULE";
+            user: components["schemas"]["UserRef"] | null;
+        };
+        DeviceSchedule: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            nextRunAt: string | null;
+            timeOfDay: string;
+            turnOn: boolean;
+            weekdays: ("MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN")[];
+        };
+        DeviceScheduleRequest: {
+            active?: boolean;
+            timeOfDay?: string;
+            turnOn?: boolean;
+            weekdays?: ("MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN")[];
+        };
+        DeviceStateRequest: {
+            isOn: boolean;
+        };
+        FieldError: {
+            code: string;
+            field: string;
+            message: string;
+        };
+        FromTemplateRequest: {
+            /** Format: date */
+            dueDate?: string;
+            dueTime?: string;
+            /** Format: int32 */
+            reminderOffsetMinutes?: number | null;
+            /** Format: uuid */
+            templateId: string;
+        };
+        Household: {
             /** @enum {string|null} */
             dietaryPreference: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN" | null;
-            preferredCuisines: ("INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER")[];
+            /** Format: uuid */
+            id: string;
             inviteCode?: string;
             members: components["schemas"]["HouseholdMember"][];
+            name: string;
+            preferredCuisines: ("INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER")[];
+            timezone: string;
             /** Format: int32 */
             version: number;
         };
         HouseholdMember: {
-            /** Format: uuid */
-            userId: string;
+            /** Format: int32 */
+            colourIndex: number;
+            isCurrentUser: boolean;
+            /** Format: date-time */
+            joinedAt: string;
             name: string;
             /** @enum {string} */
             role: "OWNER" | "MEMBER";
-            /** Format: int32 */
-            colourIndex: number;
-            /** Format: date-time */
-            joinedAt: string;
-            isCurrentUser: boolean;
-        };
-        JoinHouseholdRequest: {
-            inviteCode: string;
-        };
-        TransferOwnershipRequest: {
             /** Format: uuid */
             userId: string;
-        };
-        InviteCodeResponse: {
-            inviteCode: string;
-        };
-        CreateDeviceRequest: {
-            name: string;
-            /** @enum {string} */
-            type: "LIGHT" | "PLUG" | "FAN" | "AC" | "ROBOT_VACUUM" | "WASHING_MACHINE";
-            room: string;
-        };
-        DeviceResponse: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** @enum {string} */
-            type?: "LIGHT" | "PLUG" | "FAN" | "AC" | "ROBOT_VACUUM" | "WASHING_MACHINE";
-            room?: string;
-            isOn?: boolean;
-            /** Format: date-time */
-            lastChangedAt?: string;
-            lastChangedBy?: components["schemas"]["UserRef"];
-            simulated?: boolean;
-        };
-        StateRequest: {
-            isOn: boolean;
-        };
-        ScheduleRequest: {
-            turnOn?: boolean;
-            timeOfDay?: string;
-            weekdays?: ("MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN")[];
-            active?: boolean;
-        };
-        ScheduleResponse: {
-            /** Format: uuid */
-            id?: string;
-            turnOn?: boolean;
-            timeOfDay?: string;
-            weekdays?: ("MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN")[];
-            active?: boolean;
-            /** Format: date-time */
-            nextRunAt?: string;
-        };
-        CreateChoreRequest: {
-            title: string;
-            /** @enum {string} */
-            category?: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
-            recurrence: components["schemas"]["Recurrence"];
-            /** Format: date */
-            startDate?: string;
-            dueTime?: string | null;
-            /** Format: uuid */
-            assigneeUserId?: string | null;
-            active?: boolean;
-        };
-        Chore: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** @enum {string} */
-            category: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
-            recurrence: components["schemas"]["Recurrence"];
-            /** Format: date */
-            startDate: string;
-            dueTime: string | null;
-            assignee: components["schemas"]["UserRef"] | null;
-            createdBy: components["schemas"]["UserRef"];
-            active: boolean;
-            canDelete: boolean;
-            /** Format: int32 */
-            version: number;
-        };
-        RescheduleOccurrenceRequest: {
-            /** Format: date */
-            dueDate: string;
-        };
-        ChoreOccurrence: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            choreId: string;
-            title: string;
-            /** @enum {string} */
-            category: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
-            /** Format: date */
-            dueDate: string;
-            dueTime: string | null;
-            /** Format: date */
-            scheduledDate: string;
-            assignee: components["schemas"]["UserRef"] | null;
-            /** @enum {string} */
-            status: "PENDING" | "DONE" | "MISSED";
-            isOverdue: boolean;
-            completedBy: components["schemas"]["UserRef"] | null;
-            /** Format: date-time */
-            completedAt: string | null;
-            canComplete: boolean;
-        };
-        SignupRequest: {
-            name: string;
-            email: string;
-            password: string;
         };
         HouseholdSummary: {
             /** Format: uuid */
@@ -1747,342 +1574,168 @@ export interface components {
             name: string;
             timezone: string;
         };
-        Me: {
+        IngredientRef: {
+            /** @enum {string} */
+            canonicalUnit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            /** @enum {string} */
+            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
             /** Format: uuid */
-            id: string;
-            name: string;
-            email: string;
-            briefingTime: string;
-            household: components["schemas"]["HouseholdSummary"] | null;
-            /** @enum {string|null} */
-            role: "OWNER" | "MEMBER" | null;
-            /** Format: int32 */
-            colourIndex: number | null;
+            id?: string;
+            isCustom?: boolean;
+            name?: string;
         };
-        TokenResponse: {
-            accessToken: string;
+        IngredientView: {
+            aliases?: string[];
+            /** @enum {string} */
+            canonicalUnit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            /** @enum {string} */
+            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
+            defaultThreshold?: number;
+            /** Format: uuid */
+            id?: string;
+            isCustom?: boolean;
+            name?: string;
+        };
+        InviteCodeResponse: {
+            inviteCode: string;
+        };
+        JoinHouseholdRequest: {
+            inviteCode: string;
+        };
+        LinkedChange: {
+            kind: string;
+            module: string;
+            summary: string;
+            /** Format: uuid */
+            targetId: string;
+            targetPath: string | null;
+        };
+        LinkedChanges: {
+            /** Format: uuid */
+            actionBatchId: string;
+            changes: components["schemas"]["LinkedChange"][];
             /** Format: date-time */
-            accessTokenExpiresAt: string;
-            user: components["schemas"]["Me"];
+            undoExpiresAt: string;
         };
-        ChangePasswordRequest: {
-            currentPassword: string;
-            newPassword: string;
+        LogEntryResponse: {
+            changeAmount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            reason?: "MANUAL" | "COOKED" | "SHOPPING" | "DISCARDED" | "UNDO";
+            /** @enum {string} */
+            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            user?: components["schemas"]["UserRef"];
         };
         LoginRequest: {
             email: string;
             password: string;
         };
-        UpdateItemRequest: {
-            name?: string;
-            /** @enum {string} */
-            category?: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
-            /** @enum {string} */
-            colour?: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
-            occasions?: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
-            seasons?: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
-        };
-        UpdateTaskRequest: {
-            title?: string;
-            notes?: string | null;
-            /** Format: date */
-            dueDate?: string | null;
-            dueTime?: string | null;
-            /** @enum {string} */
-            priority?: "LOW" | "MEDIUM" | "HIGH";
+        Me: {
+            briefingTime: string;
             /** Format: int32 */
-            reminderOffsetMinutes?: number | null;
-            recurrence?: components["schemas"]["Recurrence"];
-            steps?: components["schemas"]["StepRequest"][];
-            /** Format: int32 */
-            version: number;
-            /** @enum {string} */
-            scope?: "THIS" | "FUTURE";
-        };
-        UpdateRecipeRequest: {
-            /** Format: int32 */
-            version: number;
-            name?: string;
-            description?: string;
-            /** @enum {string} */
-            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            /** @enum {string} */
-            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            /** Format: int32 */
-            prepMinutes?: number;
-            /** @enum {string} */
-            difficulty?: "EASY" | "MEDIUM" | "HARD";
-            /** Format: int32 */
-            servings?: number;
-            steps?: string[];
-            ingredients?: components["schemas"]["RecipeIngredientDto"][];
-        };
-        UpdatePantryItemRequest: {
-            lowStockThreshold?: number;
-            /** @enum {string} */
-            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
-        };
-        UpdateMeRequest: {
-            name?: string;
-            briefingTime?: string;
-        };
-        UpdateHouseholdRequest: {
-            name?: string;
-            timezone?: string;
-            /** @enum {string|null} */
-            dietaryPreference?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN" | null;
-            preferredCuisines?: ("INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER")[];
-            /** Format: int32 */
-            version: number;
-        };
-        UpdateDeviceRequest: {
-            name?: string;
-            room?: string;
-        };
-        UpdateChoreRequest: {
-            title?: string;
-            /** @enum {string} */
-            category?: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
-            recurrence?: components["schemas"]["Recurrence"];
-            /** Format: date */
-            startDate?: string;
-            dueTime?: string | null;
-            /** Format: uuid */
-            assigneeUserId?: string | null;
-            active?: boolean;
-            /** Format: int32 */
-            version: number;
-        };
-        WhatsNextItemResponse: {
-            /** Format: int32 */
-            rank?: number;
-            kind?: string;
-            title?: string;
-            reason?: string;
-            reasonSeverity?: string;
-            /** Format: uuid */
-            targetId?: string;
-            targetPath?: string;
-            quickAction?: string;
-        };
-        PageResponseClothingItemView: {
-            items: components["schemas"]["ClothingItemView"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        RescheduleOptions: {
-            laterToday: components["schemas"]["RescheduleSlot"] | null;
-            tomorrow: components["schemas"]["RescheduleSlot"];
-        };
-        RescheduleSlot: {
-            /** Format: date */
-            dueDate: string;
-            dueTime: string | null;
-        };
-        TaskTemplate: {
+            colourIndex: number | null;
+            email: string;
+            household: components["schemas"]["HouseholdSummary"] | null;
             /** Format: uuid */
             id: string;
-            code: string;
             name: string;
-            defaultRecurrence: components["schemas"]["Recurrence"];
-            steps: string[];
-        };
-        PageResponseRecipeCardResponse: {
-            items: components["schemas"]["RecipeCardResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        RecipeCardResponse: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** @enum {string} */
-            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            /** @enum {string} */
-            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            /** Format: int32 */
-            prepMinutes?: number;
-            /** @enum {string} */
-            difficulty?: "EASY" | "MEDIUM" | "HARD";
-            imageUrl?: string;
-            isCustom?: boolean;
-            isFavourite?: boolean;
-            /** Format: int32 */
-            matchScore?: number;
-            missingEssential?: string[];
-            usesExpiringItems?: boolean;
-            /** Format: int32 */
-            availableCount?: number;
-            /** Format: int32 */
-            requiredCount?: number;
-        };
-        PageResponsePantryItemResponse: {
-            items: components["schemas"]["PantryItemResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        LogEntryResponse: {
-            /** Format: uuid */
-            id?: string;
-            changeAmount?: number;
-            /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            /** @enum {string} */
-            reason?: "MANUAL" | "COOKED" | "SHOPPING" | "DISCARDED" | "UNDO";
-            user?: components["schemas"]["UserRef"];
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        PageResponseLogEntryResponse: {
-            items: components["schemas"]["LogEntryResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        OutfitSuggestionView: {
-            items?: components["schemas"]["ClothingItemView"][];
-            occasion?: string;
-            /** Format: int32 */
-            score?: number;
-            reason?: string;
-        };
-        SuggestionsResponse: {
-            suggestions?: components["schemas"]["OutfitSuggestionView"][];
-            missingCategories?: string[];
-            weather?: Record<string, never>;
-        };
-        PageResponseOutfitView: {
-            items: components["schemas"]["OutfitView"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        Notification: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            type: "TASK_REMINDER" | "CHORE_DUE" | "CHORE_MISSED" | "EXPIRY_ALERT" | "LOW_STOCK" | "COOKING_REMINDER" | "MORNING_BRIEFING" | "HOUSEHOLD";
-            title: string;
-            body: string | null;
-            targetPath: string | null;
-            read: boolean;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        PageResponseNotification: {
-            items: components["schemas"]["Notification"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
-        UnreadCount: {
-            /** Format: int64 */
-            count: number;
+            /** @enum {string|null} */
+            role: "OWNER" | "MEMBER" | null;
         };
         MealPlanResponse: {
+            /** Format: date-time */
+            cookedAt?: string;
+            /** Format: uuid */
+            cookingTaskId?: string;
+            createdBy?: components["schemas"]["UserRef"];
             /** Format: uuid */
             id?: string;
-            /** Format: uuid */
-            recipeId?: string;
-            recipeName?: string;
             /** Format: date */
             plannedDate?: string;
             plannedTime?: string;
+            /** Format: uuid */
+            recipeId?: string;
+            recipeName?: string;
             /** Format: int32 */
             servings?: number;
             /** @enum {string} */
             status?: "PLANNED" | "COOKED" | "CANCELLED";
+        };
+        MissedChore: {
             /** Format: uuid */
-            cookingTaskId?: string;
-            createdBy?: components["schemas"]["UserRef"];
+            choreId: string;
+            /** Format: date */
+            dueDate: string;
+            dueTime: string | null;
+            /** Format: uuid */
+            id: string;
+            status: string;
+            title: string;
+        };
+        Notification: {
+            body: string | null;
             /** Format: date-time */
-            cookedAt?: string;
-        };
-        DeductionLineResponse: {
+            createdAt: string;
             /** Format: uuid */
-            pantryItemId?: string;
-            ingredient?: components["schemas"]["IngredientRef"];
-            deduct?: components["schemas"]["Quantity"];
-            currentlyHave?: components["schemas"]["Quantity"];
-            remainingAfter?: components["schemas"]["Quantity"];
+            id: string;
+            read: boolean;
+            targetPath: string | null;
+            title: string;
             /** @enum {string} */
-            state?: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
+            type: "TASK_REMINDER" | "CHORE_DUE" | "CHORE_MISSED" | "EXPIRY_ALERT" | "LOW_STOCK" | "COOKING_REMINDER" | "MORNING_BRIEFING" | "HOUSEHOLD";
         };
-        DeductionPreviewResponse: {
-            /** Format: uuid */
-            mealPlanId?: string;
-            lines?: components["schemas"]["DeductionLineResponse"][];
+        NotificationSettings: {
+            pushPermissionRegistered: boolean;
+            types: components["schemas"]["NotificationTypeSetting"][];
         };
-        RuleSettingResponse: {
-            ruleId?: string;
-            name?: string;
-            description?: string;
-            enabled?: boolean;
-        };
-        LogEntryView: {
-            isOn?: boolean;
+        NotificationTypeSetting: {
+            enabled: boolean;
             /** @enum {string} */
-            source?: "USER" | "SCHEDULE";
-            user?: components["schemas"]["UserRef"];
+            type: "TASK_REMINDER" | "CHORE_DUE" | "CHORE_MISSED" | "EXPIRY_ALERT" | "LOW_STOCK" | "COOKING_REMINDER" | "MORNING_BRIEFING" | "HOUSEHOLD";
+        };
+        NotificationTypeToggle: {
+            enabled: boolean;
+            /** @enum {string} */
+            type: "TASK_REMINDER" | "CHORE_DUE" | "CHORE_MISSED" | "EXPIRY_ALERT" | "LOW_STOCK" | "COOKING_REMINDER" | "MORNING_BRIEFING" | "HOUSEHOLD";
+        };
+        Outfit: {
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["ClothingItem"][];
+            /** Format: date */
+            lastWornOn: string | null;
+            /** @enum {string} */
+            occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
+            saved: boolean;
         };
-        PageResponseLogEntryView: {
-            items: components["schemas"]["LogEntryView"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
+        OutfitRequest: {
+            clothingItemIds: string[];
+            /** @enum {string} */
+            occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
         };
-        ChoreHistory: {
-            summary: components["schemas"]["ChoreHistorySummary"][];
-            occurrences: components["schemas"]["PageResponseChoreOccurrence"];
+        OutfitSuggestion: {
+            items: components["schemas"]["ClothingItem"][];
+            /** @enum {string} */
+            occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
+            reason: string;
+            /** Format: int32 */
+            score: number;
         };
-        ChoreHistorySummary: {
-            member: components["schemas"]["UserRef"];
-            /** Format: int64 */
-            done: number;
-            /** Format: int64 */
-            missed: number;
+        OutfitSuggestionsResponse: {
+            missingCategories: ("TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY")[];
+            suggestions: components["schemas"]["OutfitSuggestion"][];
+            weather: components["schemas"]["OutfitWeather"] | null;
+        };
+        OutfitWeather: {
+            condition: string;
+            source: string;
+            /** Format: int32 */
+            temperatureC: number;
         };
         PageResponseChoreOccurrence: {
             items: components["schemas"]["ChoreOccurrence"][];
@@ -2095,98 +1748,510 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        BriefingResponse: {
-            /** Format: date */
-            date?: string;
-            /** Format: date-time */
-            generatedAt?: string;
-            tasksToday?: components["schemas"]["SectionResponse"];
-            choresToday?: components["schemas"]["SectionResponse"];
-            expiringSoon?: components["schemas"]["ExpiringItem"][];
+        PageResponseClothingItem: {
+            items: components["schemas"]["ClothingItem"][];
             /** Format: int32 */
-            lowStockCount?: number;
-            mealSuggestion?: components["schemas"]["RecipeCard"];
-            outfitSuggestion?: components["schemas"]["OutfitSuggestionView"];
-            missedYesterday?: components["schemas"]["MissedChoreResponse"][];
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
         };
-        ExpiringItem: {
-            /** Format: uuid */
-            pantryItemId?: string;
-            name?: string;
-            /** Format: date */
-            expiryDate?: string;
+        PageResponseDeviceLogEntry: {
+            items: components["schemas"]["DeviceLogEntry"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
         };
-        MissedChoreResponse: {
+        PageResponseLogEntryResponse: {
+            items: components["schemas"]["LogEntryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseNotification: {
+            items: components["schemas"]["Notification"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseOutfit: {
+            items: components["schemas"]["Outfit"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponsePantryItemResponse: {
+            items: components["schemas"]["PantryItemResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseRecipeCardResponse: {
+            items: components["schemas"]["RecipeCardResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PantryItemResponse: {
+            batches?: components["schemas"]["BatchResponse"][];
             /** Format: uuid */
             id?: string;
-            /** Format: uuid */
-            choreId?: string;
-            title?: string;
+            ingredient?: components["schemas"]["IngredientRef"];
+            lowStockThreshold?: number;
             /** Format: date */
-            dueDate?: string;
-            dueTime?: string;
-            status?: string;
+            nearestExpiryDate?: string;
+            status?: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
+            /** @enum {string} */
+            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
+            totalQuantity?: number;
+            /** @enum {string} */
+            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            /** Format: date-time */
+            updatedAt?: string;
+            updatedBy?: components["schemas"]["UserRef"];
+        };
+        PasswordResetRequest: {
+            email: string;
+        };
+        PasswordResetResponse: {
+            message: string;
+        };
+        ProblemDetails: {
+            /** @enum {string} */
+            code: "VALIDATION_FAILED" | "IDEMPOTENCY_KEY_REQUIRED" | "UNIT_INCOMPATIBLE" | "UNAUTHENTICATED" | "TOKEN_EXPIRED" | "INVALID_CREDENTIALS" | "REFRESH_INVALID" | "RESET_TOKEN_INVALID" | "HOUSEHOLD_REQUIRED" | "OWNER_ONLY" | "FORBIDDEN_ACTION" | "SYSTEM_RECIPE_READ_ONLY" | "NOT_FOUND" | "INVITE_CODE_INVALID" | "ALREADY_IN_HOUSEHOLD" | "HOUSEHOLD_FULL" | "OWNER_CANNOT_LEAVE" | "OWNER_MUST_TRANSFER" | "CONFIRMATION_MISMATCH" | "EMAIL_TAKEN" | "STALE_VERSION" | "STEP_LOCKED" | "INVALID_STATE" | "UNDO_EXPIRED" | "UNDO_CONFLICT" | "DUPLICATE" | "IN_USE" | "REQUEST_IN_PROGRESS" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE_TYPE" | "IDEMPOTENCY_KEY_REUSED" | "ACCOUNT_LOCKED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE";
+            current?: Record<string, never>;
+            detail: string;
+            fieldErrors?: components["schemas"]["FieldError"][];
+            instance: string;
+            requestId: string;
+            /** Format: int32 */
+            retryAfterSeconds?: number;
+            /** Format: int32 */
+            status: number;
+            title: string;
+            type: string;
+        };
+        PushSubscriptionId: {
+            /** Format: uuid */
+            id: string;
+        };
+        Quantity: {
+            amount?: number;
+            /** @enum {string} */
+            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+        };
+        QuantityDto: {
+            amount: number;
+            /** @enum {string} */
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
         };
         RecipeCard: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
+            /** Format: int32 */
+            availableCount?: number;
             /** @enum {string} */
             cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
             /** @enum {string} */
             diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            /** Format: int32 */
-            prepMinutes?: number;
             /** @enum {string} */
             difficulty?: "EASY" | "MEDIUM" | "HARD";
-            /** Format: int32 */
-            servings?: number;
+            /** Format: uuid */
+            id?: string;
             imageUrl?: string;
             isCustom?: boolean;
             isFavourite?: boolean;
             /** Format: int32 */
             matchScore?: number;
+            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
             missingEssential?: string[];
-            usesExpiringItems?: boolean;
+            name?: string;
             /** Format: int32 */
-            availableCount?: number;
+            prepMinutes?: number;
             /** Format: int32 */
             requiredCount?: number;
+            /** Format: int32 */
+            servings?: number;
+            usesExpiringItems?: boolean;
         };
-        SectionItemResponse: {
+        RecipeCardResponse: {
+            /** Format: int32 */
+            availableCount?: number;
+            /** @enum {string} */
+            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            /** @enum {string} */
+            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
             /** Format: uuid */
             id?: string;
-            title?: string;
+            imageUrl?: string;
+            isCustom?: boolean;
+            isFavourite?: boolean;
+            /** Format: int32 */
+            matchScore?: number;
+            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            missingEssential?: string[];
+            name?: string;
+            /** Format: int32 */
+            prepMinutes?: number;
+            /** Format: int32 */
+            requiredCount?: number;
+            usesExpiringItems?: boolean;
+        };
+        RecipeIngredientDto: {
+            /** Format: uuid */
+            ingredientId: string;
+            isEssential?: boolean;
+            quantity: number;
+            /** @enum {string} */
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+        };
+        RecipeIngredientResponse: {
+            ingredient?: components["schemas"]["IngredientRef"];
+            isEssential?: boolean;
+            quantity?: number;
+            /** @enum {string} */
+            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+        };
+        RecipeResponse: {
+            availability?: components["schemas"]["AvailabilityResponse"][];
+            /** Format: int32 */
+            availableCount?: number;
+            canEdit?: boolean;
+            createdBy?: components["schemas"]["UserRef"];
+            /** @enum {string} */
+            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            description?: string;
+            /** @enum {string} */
+            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
+            /** Format: uuid */
+            id?: string;
+            imageUrl?: string;
+            ingredients?: components["schemas"]["RecipeIngredientResponse"][];
+            isCustom?: boolean;
+            isFavourite?: boolean;
+            /** Format: int32 */
+            matchScore?: number;
+            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            missingEssential?: string[];
+            name?: string;
+            /** Format: int32 */
+            prepMinutes?: number;
+            /** Format: int32 */
+            requiredCount?: number;
+            /** Format: int32 */
+            servings?: number;
+            steps?: string[];
+            usesExpiringItems?: boolean;
+            /** Format: int32 */
+            version?: number;
+        };
+        Recurrence: {
+            /** Format: int32 */
+            intervalDays?: number | null;
+            /** Format: int32 */
+            monthDay?: number | null;
+            /** @enum {string} */
+            type: "NONE" | "DAILY" | "WEEKLY" | "MONTHLY" | "EVERY_N_DAYS";
+            weekdays?: ("MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN")[] | null;
+        };
+        RegisterRequest: {
+            fcmToken: string;
+            userAgent?: string;
+        };
+        ReplaceStaplesRequest: {
+            ingredientIds: string[];
+        };
+        RescheduleOccurrenceRequest: {
+            /** Format: date */
+            dueDate: string;
+        };
+        RescheduleOptions: {
+            laterToday: components["schemas"]["RescheduleSlot"] | null;
+            tomorrow: components["schemas"]["RescheduleSlot"];
+        };
+        RescheduleRequest: {
+            /** Format: date */
+            dueDate: string;
             dueTime?: string;
         };
-        SectionResponse: {
+        RescheduleSlot: {
+            /** Format: date */
+            dueDate: string;
+            dueTime: string | null;
+        };
+        RuleSetting: {
+            description: string;
+            enabled: boolean;
+            name: string;
+            /** @enum {string} */
+            ruleId: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9" | "R10" | "R11";
+        };
+        SettingsRequest: {
+            types: components["schemas"]["NotificationTypeToggle"][];
+        };
+        ShoppingItemResponse: {
+            addedBy?: components["schemas"]["UserRef"];
+            bought?: boolean;
+            /** @enum {string} */
+            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
+            /** Format: date-time */
+            createdAt?: string;
+            customName?: string;
+            /** Format: uuid */
+            id?: string;
+            ingredient?: components["schemas"]["IngredientRef"];
+            quantity?: components["schemas"]["Quantity"];
+            sources?: components["schemas"]["SourceResponse"][];
+        };
+        SignupRequest: {
+            email: string;
+            name: string;
+            password: string;
+        };
+        SourceResponse: {
+            isAutomatic?: boolean;
+            /** Format: uuid */
+            mealPlanId?: string;
+            recipeName?: string;
+            /** @enum {string} */
+            source?: "MANUAL" | "LOW_STOCK" | "RECIPE";
+        };
+        StapleIngredient: {
+            canonicalUnit: string;
+            category: string;
+            /** Format: uuid */
+            id: string;
+            isCustom: boolean;
+            name: string;
+        };
+        StepRequest: {
+            /** Format: uuid */
+            id?: string;
+            title: string;
+        };
+        Suggestion: {
+            acceptAction: {
+                [key: string]: Record<string, never>;
+            };
+            message: string;
+            type: string;
+        };
+        Task: {
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date */
+            dueDate: string | null;
+            dueTime: string | null;
+            /** Format: uuid */
+            id: string;
+            isOverdue: boolean;
+            /** Format: uuid */
+            mealPlanId: string | null;
+            notes: string | null;
+            /** @enum {string} */
+            priority: "LOW" | "MEDIUM" | "HIGH";
+            recurrence: components["schemas"]["Recurrence"];
             /** Format: int32 */
-            count?: number;
-            items?: components["schemas"]["SectionItemResponse"][];
+            reminderOffsetMinutes: number | null;
+            /** @enum {string} */
+            source: "MANUAL" | "TEMPLATE" | "RULE";
+            /** @enum {string} */
+            status: "PENDING" | "DONE" | "SKIPPED";
+            stepProgress: components["schemas"]["TaskStepProgress"];
+            steps: components["schemas"]["TaskStep"][];
+            title: string;
+            /** Format: int32 */
+            version: number;
         };
-        DeleteHouseholdRequest: {
-            confirmName: string;
+        TaskStep: {
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            id: string;
+            locked: boolean;
+            /** Format: int32 */
+            order: number;
+            /** @enum {string} */
+            status: "PENDING" | "DONE" | "SKIPPED";
+            title: string;
         };
-        FieldError: {
-            field: string;
+        TaskStepProgress: {
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            total: number;
+        };
+        TaskTemplate: {
+            code: string;
+            defaultRecurrence: components["schemas"]["Recurrence"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            steps: string[];
+        };
+        TokenResponse: {
+            accessToken: string;
+            /** Format: date-time */
+            accessTokenExpiresAt: string;
+            user: components["schemas"]["Me"];
+        };
+        TransferOwnershipRequest: {
+            /** Format: uuid */
+            userId: string;
+        };
+        UnreadCount: {
+            /** Format: int64 */
+            count: number;
+        };
+        UnregisterRequest: {
+            fcmToken: string;
+        };
+        UpdateChoreRequest: {
+            active?: boolean;
+            /** Format: uuid */
+            assigneeUserId?: string | null;
+            /** @enum {string} */
+            category?: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
+            dueTime?: string | null;
+            recurrence?: components["schemas"]["Recurrence"];
+            /** Format: date */
+            startDate?: string;
+            title?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        UpdateClothingItemRequest: {
+            /** @enum {string} */
+            category?: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
+            /** @enum {string} */
+            colour?: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
+            name?: string | null;
+            occasions?: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            seasons?: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+        };
+        UpdateDeviceRequest: {
+            name?: string;
+            room?: string;
+        };
+        UpdateHouseholdRequest: {
+            /** @enum {string|null} */
+            dietaryPreference?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN" | null;
+            name?: string;
+            preferredCuisines?: ("INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER")[];
+            timezone?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        UpdateItemRequest: {
+            bought?: boolean;
+            quantity?: components["schemas"]["QuantityDto"];
+        };
+        UpdateMeRequest: {
+            briefingTime?: string;
+            name?: string;
+        };
+        UpdatePantryItemRequest: {
+            lowStockThreshold?: number;
+            /** @enum {string} */
+            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
+        };
+        UpdateRecipeRequest: {
+            /** @enum {string} */
+            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            description?: string;
+            /** @enum {string} */
+            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty?: "EASY" | "MEDIUM" | "HARD";
+            ingredients?: components["schemas"]["RecipeIngredientDto"][];
+            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            name?: string;
+            /** Format: int32 */
+            prepMinutes?: number;
+            /** Format: int32 */
+            servings?: number;
+            steps?: string[];
+            /** Format: int32 */
+            version: number;
+        };
+        UpdateTaskRequest: {
+            /** Format: date */
+            dueDate?: string | null;
+            dueTime?: string | null;
+            notes?: string | null;
+            /** @enum {string} */
+            priority?: "LOW" | "MEDIUM" | "HIGH";
+            recurrence?: components["schemas"]["Recurrence"];
+            /** Format: int32 */
+            reminderOffsetMinutes?: number | null;
+            /** @enum {string} */
+            scope?: "THIS" | "FUTURE";
+            steps?: components["schemas"]["StepRequest"][];
+            title?: string;
+            /** Format: int32 */
+            version: number;
+        };
+        UserRef: {
+            /** Format: int32 */
+            colourIndex: number | null;
+            formerMember: boolean;
+            /** Format: uuid */
+            id: string | null;
+            name: string | null;
+        };
+        Warning: {
             code: string;
             message: string;
         };
-        ProblemDetails: {
-            type: string;
-            title: string;
-            /** Format: int32 */
-            status: number;
-            detail: string;
-            instance: string;
+        WhatsNextItem: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "IDEMPOTENCY_KEY_REQUIRED" | "UNIT_INCOMPATIBLE" | "UNAUTHENTICATED" | "TOKEN_EXPIRED" | "INVALID_CREDENTIALS" | "REFRESH_INVALID" | "RESET_TOKEN_INVALID" | "HOUSEHOLD_REQUIRED" | "OWNER_ONLY" | "FORBIDDEN_ACTION" | "SYSTEM_RECIPE_READ_ONLY" | "NOT_FOUND" | "INVITE_CODE_INVALID" | "ALREADY_IN_HOUSEHOLD" | "HOUSEHOLD_FULL" | "OWNER_CANNOT_LEAVE" | "OWNER_MUST_TRANSFER" | "CONFIRMATION_MISMATCH" | "EMAIL_TAKEN" | "STALE_VERSION" | "STEP_LOCKED" | "INVALID_STATE" | "UNDO_EXPIRED" | "UNDO_CONFLICT" | "DUPLICATE" | "IN_USE" | "REQUEST_IN_PROGRESS" | "FILE_TOO_LARGE" | "UNSUPPORTED_FILE_TYPE" | "IDEMPOTENCY_KEY_REUSED" | "ACCOUNT_LOCKED" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE";
-            requestId: string;
-            fieldErrors?: components["schemas"]["FieldError"][];
+            kind: "TASK" | "STEP" | "CHORE" | "EXPIRING_ITEM" | "GROCERY_RUN";
+            /** @enum {string} */
+            quickAction: "COMPLETE_TASK" | "COMPLETE_CHORE" | "OPEN";
             /** Format: int32 */
-            retryAfterSeconds?: number;
-            current?: Record<string, never>;
+            rank: number;
+            reason: string;
+            /** @enum {string} */
+            reasonSeverity: "DANGER" | "ATTENTION" | "INFO";
+            /** Format: uuid */
+            targetId: string | null;
+            targetPath: string;
+            title: string;
         };
     };
     responses: never;
@@ -2197,45 +2262,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    uploadPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PhotoResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    removePhoto: {
+    undo: {
         parameters: {
             query?: never;
             header?: never;
@@ -2252,7 +2279,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ClothingItemView"];
+                    "*/*": Record<string, never>;
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2266,94 +2293,7 @@ export interface operations {
             };
         };
     };
-    favourite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    unfavourite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    getSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["NotificationSettings"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    replaceSettings: {
+    logIn: {
         parameters: {
             query?: never;
             header?: never;
@@ -2362,7 +2302,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SettingsRequest"];
+                "application/json": components["schemas"]["LoginRequest"];
             };
         };
         responses: {
@@ -2372,8 +2312,1054 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["NotificationSettings"];
+                    "*/*": components["schemas"]["TokenResponse"];
                 };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    logOut: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Always 1 (CSRF guard, API.md §3.4) */
+                "X-HOMI-Refresh": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Logged out; the homi_rt cookie is cleared */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Password changed; other sessions are ended */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    confirmPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PasswordResetResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Always 1 (CSRF guard, API.md §3.4) */
+                "X-HOMI-Refresh": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description New access token; the homi_rt cookie is rotated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    signUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed up; the refresh token is set as the homi_rt cookie */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    briefing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Briefing"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    board: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                assignee?: string[];
+                status?: ("PENDING" | "DONE" | "MISSED")[];
+                category?: ("CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChoreOccurrence"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    complete_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChoreOccurrence"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    reopen_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChoreOccurrence"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    reschedule_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleOccurrenceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChoreOccurrence"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query?: {
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Chore"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    create_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateChoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Chore"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    history: {
+        parameters: {
+            query?: {
+                days?: number;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChoreHistory"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Chore"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update_7: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateChoreRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Chore"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeviceSchedule"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Device"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    create_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Device"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Device"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    log_1: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDeviceLogEntry"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    schedules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeviceSchedule"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    addSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeviceSchedule"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceStateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Device"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Household"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteHouseholdRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHouseholdRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Household"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    regenerateInviteCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InviteCodeResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (Problem Details, API.md §5.2) */
             default: {
@@ -2448,15 +3434,9 @@ export interface operations {
             };
         };
     };
-    list: {
+    rules: {
         parameters: {
-            query?: {
-                category?: ("TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY")[];
-                colour?: ("BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE")[];
-                occasion?: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
-                page?: number;
-                size?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -2469,7 +3449,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponseClothingItemView"];
+                    "*/*": components["schemas"]["RuleSetting"][];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2483,7 +3463,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    transferOwnership: {
         parameters: {
             query?: never;
             header?: never;
@@ -2492,7 +3472,40 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateItemRequest"];
+                "application/json": components["schemas"]["TransferOwnershipRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Household"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    create_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHouseholdRequest"];
             };
         };
         responses: {
@@ -2502,7 +3515,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ClothingItemView"];
+                    "*/*": components["schemas"]["Household"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2516,11 +3529,44 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinHouseholdRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Household"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    searchIngredients: {
         parameters: {
             query: {
-                date: string;
-                includeCompleted?: boolean;
+                q: string;
+                limit?: number;
             };
             header?: never;
             path?: never;
@@ -2534,7 +3580,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Task"][];
+                    "*/*": components["schemas"]["IngredientView"][];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2548,7 +3594,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    createIngredient: {
         parameters: {
             query?: never;
             header?: never;
@@ -2557,7 +3603,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateTaskRequest"];
+                "application/json": components["schemas"]["CreateIngredientRequest"];
             };
         };
         responses: {
@@ -2567,7 +3613,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Task"];
+                    "*/*": components["schemas"]["IngredientView"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2581,18 +3627,76 @@ export interface operations {
             };
         };
     };
-    reschedule: {
+    getMe: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Me"];
+                };
             };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RescheduleRequest"];
+                "application/json": components["schemas"]["DeleteMeRequest"];
+            };
+        };
+        responses: {
+            /** @description Account deleted; the homi_rt cookie is cleared */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeRequest"];
             };
         };
         responses: {
@@ -2602,7 +3706,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Task"];
+                    "*/*": components["schemas"]["Me"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2616,7 +3720,102 @@ export interface operations {
             };
         };
     };
-    reopen: {
+    getSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationSettings"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    replaceSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NotificationSettings"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    mealPlans: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                status?: ("PLANNED" | "COOKED" | "CANCELLED")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MealPlanResponse"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    cancel: {
         parameters: {
             query?: never;
             header?: never;
@@ -2633,7 +3832,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["Task"];
+                    "*/*": Record<string, never>;
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2647,7 +3846,7 @@ export interface operations {
             };
         };
     };
-    complete: {
+    confirmCooked: {
         parameters: {
             query?: never;
             header?: never;
@@ -2656,71 +3855,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ActionResultTask"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    createFromTemplate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["FromTemplateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Task"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    complete_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompleteRequest"];
+                "application/json": components["schemas"]["CookConfirmationRequest"];
             };
         };
         responses: {
@@ -2744,11 +3881,13 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    deductionPreview: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -2759,7 +3898,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ShoppingItemResponse"][];
+                    "*/*": components["schemas"]["DeductionPreviewResponse"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2773,51 +3912,10 @@ export interface operations {
             };
         };
     };
-    add: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddItemRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ShoppingItemResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    list_3: {
+    list_7: {
         parameters: {
             query?: {
-                mealType?: "BREAKFAST" | "LUNCH" | "SNACK" | "DINNER";
-                diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-                cuisine?: ("INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER")[];
-                maxPrepMinutes?: number;
-                difficulty?: ("EASY" | "MEDIUM" | "HARD")[];
-                favouritesOnly?: boolean;
-                usesIngredientId?: string;
-                showAll?: boolean;
-                q?: string;
+                unreadOnly?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -2833,7 +3931,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponseRecipeCardResponse"];
+                    "*/*": components["schemas"]["PageResponseNotification"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2847,7 +3945,124 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    markAllRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    unreadCount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UnreadCount"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    markRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    saved: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseOutfit"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    save: {
         parameters: {
             query?: never;
             header?: never;
@@ -2856,7 +4071,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateRecipeRequest"];
+                "application/json": components["schemas"]["OutfitRequest"];
             };
         };
         responses: {
@@ -2866,7 +4081,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeResponse"];
+                    "*/*": components["schemas"]["Outfit"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2880,7 +4095,296 @@ export interface operations {
             };
         };
     };
-    cook: {
+    unsave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    suggestions: {
+        parameters: {
+            query: {
+                occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
+                season?: "SUMMER" | "MONSOON" | "WINTER" | "ALL";
+                useWeather?: boolean;
+                shuffle?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OutfitSuggestionsResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    wear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutfitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ActionResultOutfit"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ActionResultPantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    keep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query?: {
+                status?: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
+                location?: ("FRIDGE" | "FREEZER" | "SHELF")[];
+                category?: ("VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER")[];
+                q?: string;
+                includeHidden?: boolean;
+                sort?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponsePantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    addStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddStockRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2891,7 +4395,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CookRequest"];
+                "application/json": components["schemas"]["UpdatePantryItemRequest"];
             };
         };
         responses: {
@@ -2901,7 +4405,76 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["PantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    adjust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ActionResultPantryItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    log: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseLogEntryResponse"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -2988,15 +4561,18 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_3: {
         parameters: {
             query?: {
-                status?: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
-                location?: ("FRIDGE" | "FREEZER" | "SHELF")[];
-                category?: ("VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER")[];
+                mealType?: "BREAKFAST" | "LUNCH" | "SNACK" | "DINNER";
+                diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+                cuisine?: ("INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER")[];
+                maxPrepMinutes?: number;
+                difficulty?: ("EASY" | "MEDIUM" | "HARD")[];
+                favouritesOnly?: boolean;
+                usesIngredientId?: string;
+                showAll?: boolean;
                 q?: string;
-                includeHidden?: boolean;
-                sort?: string;
                 page?: number;
                 size?: number;
             };
@@ -3012,7 +4588,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponsePantryItemResponse"];
+                    "*/*": components["schemas"]["PageResponseRecipeCardResponse"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -3026,7 +4602,7 @@ export interface operations {
             };
         };
     };
-    addStock: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3035,202 +4611,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddStockRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    adjust: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdjustRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ActionResultPantryItemResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    keep: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    discard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ActionResultPantryItemResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    wear: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OutfitRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ActionResultOutfitView"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    saved: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseOutfitView"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    save: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OutfitRequest"];
+                "application/json": components["schemas"]["CreateRecipeRequest"];
             };
         };
         responses: {
@@ -3240,1088 +4621,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OutfitView"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    markRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    markAllRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    confirmCooked: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CookConfirmationRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    cancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    searchIngredients: {
-        parameters: {
-            query: {
-                q: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["IngredientView"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    createIngredient: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateIngredientRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["IngredientView"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    create_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateHouseholdRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Household"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    join: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JoinHouseholdRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Household"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    transferOwnership: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransferOwnershipRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Household"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    leave: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    regenerateInviteCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["InviteCodeResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    list_5: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeviceResponse"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    create_4: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateDeviceRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeviceResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    setState: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StateRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeviceResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    schedules: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ScheduleResponse"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    addSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ScheduleResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    list_6: {
-        parameters: {
-            query?: {
-                active?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Chore"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    create_5: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateChoreRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Chore"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    reschedule_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RescheduleOccurrenceRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChoreOccurrence"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    reopen_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChoreOccurrence"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    complete_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChoreOccurrence"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    signUp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignupRequest"];
-            };
-        };
-        responses: {
-            /** @description Signed up; the refresh token is set as the homi_rt cookie */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TokenResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    refresh: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Always 1 (CSRF guard, API.md §3.4) */
-                "X-HOMI-Refresh": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description New access token; the homi_rt cookie is rotated */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TokenResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    changePassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description Password changed; other sessions are ended */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    logOut: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Always 1 (CSRF guard, API.md §3.4) */
-                "X-HOMI-Refresh": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Logged out; the homi_rt cookie is cleared */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    logIn: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TokenResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    undo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": Record<string, never>;
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateItemRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ClothingItemView"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Task"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    delete_1: {
-        parameters: {
-            query?: {
-                scope?: "THIS" | "SERIES";
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    update_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateTaskRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Task"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    delete_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    update_2: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateItemRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ShoppingItemResponse"];
+                    "*/*": components["schemas"]["RecipeResponse"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4434,7 +4734,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    cook: {
         parameters: {
             query?: never;
             header?: never;
@@ -4443,7 +4743,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CookRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -4451,7 +4755,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
+                    "*/*": Record<string, never>;
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4465,7 +4769,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    favourite: {
         parameters: {
             query?: never;
             header?: never;
@@ -4494,197 +4798,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePantryItemRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    getMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Me"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    updateMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Me"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    get_3: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Household"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    delete_5: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeleteHouseholdRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    update_5: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateHouseholdRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Household"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    delete_6: {
+    unfavourite: {
         parameters: {
             query?: never;
             header?: never;
@@ -4713,201 +4827,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDeviceRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeviceResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    deleteSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    updateSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ScheduleResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    get_4: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Chore"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    delete_7: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    update_7: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateChoreRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["Chore"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    whatsNext: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -4922,7 +4842,487 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["WhatsNextItemResponse"][];
+                    "*/*": components["schemas"]["ShoppingItemResponse"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShoppingItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ShoppingItemResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    complete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": Record<string, never>;
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TaskTemplate"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query: {
+                date: string;
+                includeCompleted?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createFromTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: {
+                scope?: "THIS" | "SERIES";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ActionResultTask"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    reschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Task"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4967,136 +5367,12 @@ export interface operations {
             };
         };
     };
-    templates: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TaskTemplate"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    export: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": string;
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    log: {
+    list: {
         parameters: {
             query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseLogEntryResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    suggestions: {
-        parameters: {
-            query: {
-                occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
-                season?: "SUMMER" | "MONSOON" | "WINTER" | "ALL";
-                useWeather?: boolean;
-                shuffle?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["SuggestionsResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    list_7: {
-        parameters: {
-            query?: {
-                unreadOnly?: boolean;
+                category?: ("TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY")[];
+                colour?: ("BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE")[];
+                occasion?: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
                 page?: number;
                 size?: number;
             };
@@ -5112,7 +5388,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponseNotification"];
+                    "*/*": components["schemas"]["PageResponseClothingItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -5126,22 +5402,26 @@ export interface operations {
             };
         };
     };
-    unreadCount: {
+    create: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateItemRequest"];
+            };
+        };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["UnreadCount"];
+                    "*/*": components["schemas"]["ClothingItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -5155,231 +5435,7 @@ export interface operations {
             };
         };
     };
-    mealPlans: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                status?: ("PLANNED" | "COOKED" | "CANCELLED")[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MealPlanResponse"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    deductionPreview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DeductionPreviewResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    rules: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["RuleSettingResponse"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    log_1: {
-        parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["PageResponseLogEntryView"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    history: {
-        parameters: {
-            query?: {
-                days?: number;
-                page?: number;
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChoreHistory"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    board: {
-        parameters: {
-            query: {
-                from: string;
-                to: string;
-                assignee?: string[];
-                status?: ("PENDING" | "DONE" | "MISSED")[];
-                category?: ("CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER")[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ChoreOccurrence"][];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    briefing: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["BriefingResponse"];
-                };
-            };
-            /** @description Error (Problem Details, API.md §5.2) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    unsave: {
+    delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -5408,23 +5464,127 @@ export interface operations {
             };
         };
     };
-    removeMember: {
+    update: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                userId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateClothingItemRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClothingItem"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    uploadPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClothingItemPhotoResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description No Content */
-            204: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["ClothingItem"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    whatsNext: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WhatsNextItem"][];
+                };
             };
             /** @description Error (Problem Details, API.md §5.2) */
             default: {

@@ -2,15 +2,21 @@ package com.homi.common.security;
 
 import com.homi.common.error.ErrorCode;
 import com.homi.common.error.ProblemResponses;
+import com.homi.common.web.RequestLogFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -25,6 +31,7 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     /** Request attribute read by the entry point to choose {@code TOKEN_EXPIRED} or {@code UNAUTHENTICATED}. */
     static final String FAILURE_ATTRIBUTE = JwtAuthenticationFilter.class.getName() + ".failure";
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtService jwtService;
@@ -61,14 +68,22 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         UUID userId = verification.userId();
-        if (!users.exists(userId)) {
+        Optional<HouseholdContext> loaded;
+        try {
+            loaded = loadContext(userId);
+        } catch (DataAccessResourceFailureException | CannotCreateTransactionException databaseDown) {
+            // Runs before Spring MVC, so the global exception handler cannot answer (API.md §14.2)
+            log.error("Database unavailable during authentication", databaseDown);
+            problems.write(ErrorCode.SERVICE_UNAVAILABLE, null, request, response);
+            return;
+        }
+        if (loaded.isEmpty()) {
             request.setAttribute(FAILURE_ATTRIBUTE, ErrorCode.UNAUTHENTICATED);
             chain.doFilter(request, response);
             return;
         }
-        HouseholdContext context = memberships.findMembership(userId)
-                .map(membership -> HouseholdContext.member(userId, membership.householdId(), membership.role()))
-                .orElseGet(() -> HouseholdContext.withoutHousehold(userId));
+        HouseholdContext context = loaded.get();
+        request.setAttribute(RequestLogFilter.USER_ID_ATTRIBUTE, userId);
         if (!context.hasHousehold() && ApiPaths.requiresHousehold(request)) {
             problems.write(ErrorCode.HOUSEHOLD_REQUIRED, null, request, response);
             return;
@@ -77,5 +92,15 @@ class JwtAuthenticationFilter extends OncePerRequestFilter {
         securityContext.setAuthentication(new HomiAuthentication(context));
         SecurityContextHolder.setContext(securityContext);
         chain.doFilter(request, response);
+    }
+
+    /** Empty when the token's user no longer exists. */
+    private Optional<HouseholdContext> loadContext(UUID userId) {
+        if (!users.exists(userId)) {
+            return Optional.empty();
+        }
+        return Optional.of(memberships.findMembership(userId)
+                .map(membership -> HouseholdContext.member(userId, membership.householdId(), membership.role()))
+                .orElseGet(() -> HouseholdContext.withoutHousehold(userId)));
     }
 }

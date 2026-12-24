@@ -13,6 +13,8 @@ html {
 
 body {
   margin: 0;
+  /* The app has its own pull to refresh (DESIGN §11.3); the browser's would reload the whole page. */
+  overscroll-behavior-y: contain;
   background: var(--color-bg-canvas);
   color: var(--color-text-primary);
   font-family: var(--font-ui);

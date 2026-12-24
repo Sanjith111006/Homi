@@ -1,1 +1,1 @@
-export { useDevices, deviceKeys } from './api/queries';
+export { useDevices, useSetDeviceState, deviceKeys } from './api/queries';

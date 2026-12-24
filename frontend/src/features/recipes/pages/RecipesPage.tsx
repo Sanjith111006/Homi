@@ -11,8 +11,8 @@ import {
   FilterChip,
   FilteredEmpty,
   LinkButton,
+  LoadMore,
   LoadingState,
-  OverflowMenu,
   SearchField,
   SegmentedControl,
   SkeletonCards,
@@ -26,6 +26,8 @@ import { usePantryItems } from '@/features/pantry';
 import { errorMessage } from '@/lib/errors/messages';
 import { nowTime, timeToMinutes } from '@/lib/format/dates';
 import { CUISINE_LABELS, DIET_LABELS, DIFFICULTY_LABELS, MEAL_TYPE_LABELS } from '@/lib/format/labels';
+import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
+import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useSessionState } from '@/lib/hooks/useSessionState';
 import { useRecipes, type RecipeFilters } from '../api/queries';
 import { RecipeCardView } from '../components/RecipeCardView';
@@ -71,6 +73,7 @@ export function RecipesPage() {
     setF((prev) => ({ ...prev, seeded: true, diet: household.data.dietaryPreference, cuisines: household.data.preferredCuisines.filter((c) => c !== 'OTHER') }));
   }, [f.seeded, household.data, setF]);
 
+  const q = useDebouncedValue(f.q.trim());
   const filters: RecipeFilters = {
     mealType: usesIngredientId ? undefined : f.mealType,
     diet: f.diet ?? undefined,
@@ -79,7 +82,7 @@ export function RecipesPage() {
     difficulty: f.difficulties,
     favouritesOnly: f.favourites || undefined,
     usesIngredientId,
-    q: f.q.trim() || undefined,
+    q: q || undefined,
     showAll: f.showAll || undefined,
   };
   const recipes = useRecipes(filters);
@@ -96,7 +99,7 @@ export function RecipesPage() {
     <div className={page.grid}>
       <KitchenHeader
         documentTitle="What's Cooking?"
-        actions={<OverflowMenu label="Recipe options" items={[{ label: 'Add recipe', icon: Plus, onSelect: () => navigate('/kitchen/recipes/new') }]} />}
+        menuItems={[{ label: 'Add recipe', icon: Plus, onSelect: () => navigate('/kitchen/recipes/new') }]}
       />
 
       {usesIngredientId ? (
@@ -144,7 +147,7 @@ export function RecipesPage() {
           <p className="t-small" aria-live="polite" style={{ margin: 0 }}>
             {recipes.isSuccess ? (f.showAll ? `${count} ${count === 1 ? 'recipe' : 'recipes'}` : `${count} ${count === 1 ? 'recipe' : 'recipes'} you can almost make`) : ' '}
           </p>
-          <Toggle label="Show all" checked={f.showAll} onChange={(showAll) => setF((p) => ({ ...p, showAll }))} />
+          <Toggle write={false} label="Show all" checked={f.showAll} onChange={(showAll) => setF((p) => ({ ...p, showAll }))} />
         </div>
       ) : null}
 
@@ -154,7 +157,7 @@ export function RecipesPage() {
             <SkeletonCards count={6} />
           </div>
         </LoadingState>
-      ) : recipes.error ? (
+      ) : !recipes.data ? (
         <ErrorState title="Couldn't load recipes" reason={errorMessage(recipes.error)} onRetry={() => void recipes.refetch()} />
       ) : pantryEmpty && !f.showAll ? (
         <EmptyState
@@ -186,11 +189,14 @@ export function RecipesPage() {
       ) : items.length === 0 ? (
         <EmptyState icon={ChefHat} title="No recipes for this meal yet." action={<LinkButton to="/kitchen/recipes/new" variant="primary">Add recipe</LinkButton>} />
       ) : (
-        <ul className={styles.grid} aria-label="Recipes">
-          {items.map((r) => (
-            <RecipeCardView key={r.id} recipe={r} />
-          ))}
-        </ul>
+        <>
+          <ul className={styles.grid} aria-label="Recipes">
+            {items.map((r) => (
+              <RecipeCardView key={r.id} recipe={r} />
+            ))}
+          </ul>
+          <LoadMore {...loadMoreProps(recipes)} />
+        </>
       )}
     </div>
   );

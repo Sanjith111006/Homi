@@ -319,7 +319,9 @@ export const taskHandlers = [
     const assignees = url.searchParams.getAll('assignee');
     const statuses = url.searchParams.getAll('status');
     const categories = url.searchParams.getAll('category');
-    let list = occurrencesFor(hh.id, from, to, user.id);
+    // As the API: from today, yesterday's missed chores are listed for one more day (FR-CHORE-03).
+    const carried = from === today() ? occurrencesFor(hh.id, addDays(from, -1), addDays(from, -1), user.id).filter((o) => o.status === 'MISSED') : [];
+    let list = [...carried, ...occurrencesFor(hh.id, from, to, user.id)];
     if (assignees.length)
       list = list.filter((o) => assignees.some((a) => (a === 'me' ? o.assignee?.id === user.id : a === 'unassigned' ? !o.assignee : o.assignee?.id === a)));
     if (statuses.length) list = list.filter((o) => statuses.includes(o.status));

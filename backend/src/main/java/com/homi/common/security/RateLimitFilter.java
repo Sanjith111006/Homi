@@ -71,6 +71,10 @@ class RateLimitFilter extends OncePerRequestFilter {
         if (post && path.equals("/auth/password")) {
             return new Limit("password-change:" + user, 5, Duration.ofHours(1));
         }
+        if (request.getMethod().equals("DELETE") && path.equals("/me")) {
+            // The body has the password, so a stolen session must not be able to guess it
+            return new Limit("account-deletion:" + user, 5, Duration.ofHours(1));
+        }
         if (post && path.equals("/households/join")) {
             // Prevents invite-code guessing (API.md §12.1)
             return new Limit("join:" + user, 10, Duration.ofMinutes(15));

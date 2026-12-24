@@ -13,6 +13,7 @@ import {
   LinkButton,
   ListContainer,
   ListRow,
+  LoadMore,
   LoadingState,
   OverflowMenu,
   PageHeader,
@@ -27,6 +28,7 @@ import { errorMessage } from '@/lib/errors/messages';
 import { WEEKDAY_CODES, WEEKDAY_LABELS } from '@/lib/format/dates';
 import { DEVICE_TYPE_LABELS, refFirstName } from '@/lib/format/labels';
 import { formatInstantTime, formatRelativeInstant, formatTime } from '@/lib/format/time';
+import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useDeleteDevice, useDevice, useDeviceLog, useSchedules, useSetDeviceState, useToggleSchedule } from '../api/queries';
 import { DeviceFormSheet } from '../components/DeviceFormSheet';
 import { ScheduleSheet } from '../components/ScheduleSheet';
@@ -175,7 +177,7 @@ export function DeviceDetailPage() {
         <SectionHeading id="log-h" title="Activity" first />
         {log.isPending ? (
           <SkeletonRows count={3} />
-        ) : log.error ? (
+        ) : !log.data ? (
           <InlineError message="Couldn't load activity." onRetry={() => void log.refetch()} />
         ) : log.data.items.length === 0 ? (
           <p className="t-small t-secondary">No activity yet.</p>
@@ -190,6 +192,7 @@ export function DeviceDetailPage() {
             ))}
           </ListContainer>
         )}
+        {log.data ? <LoadMore {...loadMoreProps(log)} /> : null}
       </section>
 
       <DeviceFormSheet open={editing} onOpenChange={setEditing} device={device} rooms={rooms} />

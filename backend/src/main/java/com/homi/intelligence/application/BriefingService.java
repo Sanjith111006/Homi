@@ -3,8 +3,12 @@ package com.homi.intelligence.application;
 import com.homi.accounts.application.MeService;
 import com.homi.accounts.application.UserDirectory;
 import com.homi.common.security.HouseholdContext;
+import com.homi.common.web.UserRef;
+import com.homi.homecare.application.ChoreBoardFilter;
+import com.homi.homecare.application.ChoreOccurrenceService;
 import com.homi.homecare.application.ChoreQueryService;
 import com.homi.homecare.application.ChoreQueryService.ChoreSummary;
+import com.homi.homecare.application.OccurrenceView;
 import com.homi.household.application.HouseholdTime;
 import com.homi.pantry.application.PantryQueryService;
 import com.homi.pantry.application.PantryQueryService.ExpiringBatch;
@@ -25,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +47,12 @@ public class BriefingService {
     static final int MAX_LIST_ITEMS = 5;
     /** FR-INT-04: items expiring within 2 days. */
     static final int EXPIRING_DAYS = 2;
+    private static final ChoreBoardFilter ASSIGNED_TO_ME =
+            new ChoreBoardFilter(true, false, Set.of(), Set.of(), Set.of());
 
     private final TaskQueryService tasks;
     private final ChoreQueryService chores;
+    private final ChoreOccurrenceService choreBoard;
     private final PantryQueryService pantry;
     private final RecipeQueryService recipes;
     private final OutfitQueryService outfits;
@@ -53,11 +61,13 @@ public class BriefingService {
     private final UserDirectory users;
     private final Clock clock;
 
-    BriefingService(TaskQueryService tasks, ChoreQueryService chores, PantryQueryService pantry,
+    BriefingService(TaskQueryService tasks, ChoreQueryService chores, ChoreOccurrenceService choreBoard,
+                    PantryQueryService pantry,
                     RecipeQueryService recipes, OutfitQueryService outfits, HouseholdTime householdTime, MeService me,
                     UserDirectory users, Clock clock) {
         this.tasks = tasks;
         this.chores = chores;
+        this.choreBoard = choreBoard;
         this.pantry = pantry;
         this.recipes = recipes;
         this.outfits = outfits;
@@ -75,7 +85,7 @@ public class BriefingService {
         if (now.toLocalTime().isBefore(briefingTime(context))) {
             return Optional.empty();
         }
-        return Optional.of(build(householdId, context.userId(), now));
+        return Optional.of(build(context, now));
     }
 
     /**
@@ -94,7 +104,9 @@ public class BriefingService {
 
     /** The briefing at household-local {@code now}, whatever the time (also used by the briefing job). */
     @Transactional(readOnly = true)
-    public Briefing build(UUID householdId, UUID userId, LocalDateTime now) {
+    public Briefing build(HouseholdContext context, LocalDateTime now) {
+        UUID householdId = context.requireHouseholdId();
+        UUID userId = context.userId();
         LocalDate today = now.toLocalDate();
         List<TaskSummary> dueTasks = tasks.findDueOn(householdId, userId, now);
         List<ChoreSummary> dueChores = chores.findDueToday(householdId, userId, now);
@@ -107,8 +119,16 @@ public class BriefingService {
                 pantry.lowStockItems(householdId).size(),
                 recipes.topRecipeFor(householdId, nextMeal(now.toLocalTime()), today).orElse(null),
                 outfits.suggestionFor(householdId, userId, today).orElse(null),
-                chores.findMissedOn(householdId, userId, today.minusDays(1)).stream().limit(MAX_LIST_ITEMS)
-                        .map(MissedChore::from).toList());
+                missedYesterday(context, today));
+    }
+
+    /** The board for today also lists yesterday's missed occurrences (FR-CHORE-03), with every field. */
+    private List<MissedChore> missedYesterday(HouseholdContext context, LocalDate today) {
+        return choreBoard.board(context, today, today, ASSIGNED_TO_ME).stream()
+                .filter(occurrence -> occurrence.dueDate().equals(today.minusDays(1)))
+                .limit(MAX_LIST_ITEMS)
+                .map(MissedChore::from)
+                .toList();
     }
 
     private List<ExpiringItem> expiringSoon(UUID householdId, LocalDate today) {
@@ -156,13 +176,19 @@ public class BriefingService {
     public record ExpiringItem(UUID pantryItemId, String name, LocalDate expiryDate) {
     }
 
-    /** The fields of {@code ChoreOccurrence} that {@link ChoreQueryService} provides. */
-    public record MissedChore(UUID id, UUID choreId, String title, LocalDate dueDate, LocalTime dueTime,
-                              String status) {
+    /**
+     * API.md §7.4 {@code ChoreOccurrence}. Enum values are plain strings, so this module does not
+     * depend on {@code homecare.domain}.
+     */
+    public record MissedChore(UUID id, UUID choreId, String title, String category, LocalDate dueDate,
+                              LocalTime dueTime, LocalDate scheduledDate, UserRef assignee, String status,
+                              boolean isOverdue, UserRef completedBy, Instant completedAt, boolean canComplete) {
 
-        static MissedChore from(ChoreSummary chore) {
-            return new MissedChore(chore.occurrenceId(), chore.choreId(), chore.title(), chore.dueDate(),
-                    chore.dueTime(), chore.status());
+        static MissedChore from(OccurrenceView view) {
+            return new MissedChore(view.id(), view.choreId(), view.title(), String.valueOf(view.category()),
+                    view.dueDate(), view.dueTime(), view.scheduledDate(), view.assignee(),
+                    String.valueOf(view.status()), view.isOverdue(), view.completedBy(), view.completedAt(),
+                    view.canComplete());
         }
     }
 }

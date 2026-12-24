@@ -25,6 +25,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** API.md §8.3 pantry staples (FR-COOK-04, FR-HH-07) and {@code HouseholdDirectory} (API.md §9.1). */
 class PantryStaplesIntegrationTest extends IntegrationTest {
 
+    /** FR-COOK-04: every new household starts with these. */
+    private static final String[] DEFAULTS =
+            {"Cooking oil", "Red chilli powder", "Salt", "Sugar", "Turmeric", "Water"};
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -50,7 +54,7 @@ class PantryStaplesIntegrationTest extends IntegrationTest {
 
         mvc.perform(get("/api/v1/household/pantry-staples").with(member.auth()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(jsonPath("$[*].name", contains(DEFAULTS)));
         mvc.perform(api.asJson(put("/api/v1/household/pantry-staples"), owner,
                         Map.of("ingredientIds", List.of(salt, ghee))))
                 .andExpect(status().isOk())
@@ -95,7 +99,7 @@ class PantryStaplesIntegrationTest extends IntegrationTest {
         }
         mvc.perform(api.asJson(put("/api/v1/household/pantry-staples"), owner, Map.of()))
                 .andExpect(status().isBadRequest());
-        assertThat(directory.stapleIngredientIds(household.id())).isEmpty();
+        assertThat(directory.stapleIngredientIds(household.id())).hasSize(DEFAULTS.length);
     }
 
     @Test
@@ -105,7 +109,7 @@ class PantryStaplesIntegrationTest extends IntegrationTest {
         Session outsider = api.ownerWithHousehold("Kiran", "Iyer family").owner();
 
         mvc.perform(get("/api/v1/household/pantry-staples").with(outsider.auth()))
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(jsonPath("$[*].name", contains(DEFAULTS)));
         mvc.perform(get("/api/v1/household/pantry-staples").with(api.signUp("Omar").auth()))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("HOUSEHOLD_REQUIRED"));

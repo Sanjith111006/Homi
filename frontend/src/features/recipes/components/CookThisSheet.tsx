@@ -58,7 +58,7 @@ export function CookThisSheet({ recipe, open, onOpenChange, mealType }: CookThis
     }
     try {
       const result = await cook.mutateAsync({ id: recipe.id, key: idempotencyKey.current, plannedDate: date, plannedTime: time, servings });
-      showResult(result, `${recipe.name} planned for ${formatRelativeDate(date, today).toLowerCase()}`);
+      showResult(result, `${recipe.name} planned for ${formatRelativeDate(date, today).toLowerCase()}`, { itemIds: [recipe.id, result.data.id] });
       onOpenChange(false);
     } catch (e) {
       toast.show({ message: errorMessage(e), tone: 'error' });

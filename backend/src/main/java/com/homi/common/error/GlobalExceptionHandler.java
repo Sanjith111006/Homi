@@ -13,6 +13,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -121,9 +122,8 @@ public class GlobalExceptionHandler {
         return problems.entity(ErrorCode.STALE_VERSION, List.of(), request);
     }
 
-    @ExceptionHandler(DataAccessResourceFailureException.class)
-    ResponseEntity<ProblemDetail> handleDatabaseDown(DataAccessResourceFailureException exception,
-                                                     HttpServletRequest request) {
+    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class})
+    ResponseEntity<ProblemDetail> handleDatabaseDown(Exception exception, HttpServletRequest request) {
         log.error("Database unavailable", exception);
         return problems.entity(ErrorCode.SERVICE_UNAVAILABLE, List.of(), request);
     }

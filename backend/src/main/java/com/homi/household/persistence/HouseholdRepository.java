@@ -19,6 +19,11 @@ public interface HouseholdRepository extends JpaRepository<Household, UUID> {
 
     boolean existsByInviteCode(String inviteCode);
 
+    /** Same lock as a join, so nobody can join while the household is being deleted. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select h from Household h where h.id = :id")
+    Optional<Household> findByIdForUpdate(@Param("id") UUID id);
+
     /** Serialises joins so member count and colour assignment stay correct (PRD A3). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select h from Household h where h.inviteCode = :inviteCode")

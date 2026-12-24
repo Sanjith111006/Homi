@@ -14,8 +14,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.OptimisticLock;
 import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -47,7 +49,11 @@ public class Household {
     @Column(name = "preferred_cuisines", nullable = false, columnDefinition = "text[]")
     private List<String> preferredCuisines = new ArrayList<>();
 
-    /** Written by the intelligence module's rule settings; read here for {@code HouseholdDirectory}. */
+    /**
+     * Rule toggles, saved through {@code HouseholdRuleSettings}. Not part of the settings form, so a
+     * change does not move {@code version} and make an open form stale.
+     */
+    @OptimisticLock(excluded = true)
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "disabled_rules", nullable = false, columnDefinition = "text[]")
     private List<String> disabledRules = new ArrayList<>();
@@ -104,6 +110,10 @@ public class Household {
 
     public List<String> getDisabledRules() {
         return List.copyOf(disabledRules);
+    }
+
+    public void replaceDisabledRules(Collection<String> ruleIds) {
+        this.disabledRules = new ArrayList<>(new TreeSet<>(ruleIds));
     }
 
     public int getVersion() {

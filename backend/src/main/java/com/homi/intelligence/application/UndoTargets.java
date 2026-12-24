@@ -7,6 +7,9 @@ package com.homi.intelligence.application;
  */
 public final class UndoTargets {
 
+    /** R1: an item added to the Shopping list, removed through {@code ShoppingService.delete}. */
+    public static final String SHOPPING_ITEMS = "shopping_items";
+
     /** R3: the cooking task of a meal plan, removed through {@code TaskCommandService.deleteByMealPlan}. */
     public static final String MEAL_PLAN_TASKS = "tasks";
     public static final String MEAL_PLAN_ID = "mealPlanId";

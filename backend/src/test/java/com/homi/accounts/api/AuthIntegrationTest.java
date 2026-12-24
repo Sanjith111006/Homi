@@ -138,11 +138,38 @@ class AuthIntegrationTest extends IntegrationTest {
         String rotated = first.getCookie("homi_rt").getValue();
         assertThat(rotated).isNotEqualTo(user.refreshToken());
 
+        clock.advance(Duration.ofSeconds(10)); // the grace window (API6) is over
         refresh(user.refreshToken())
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("REFRESH_INVALID"))
                 .andExpect(header().string("Set-Cookie", containsString("Max-Age=0")));
         refresh(rotated).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void tabsRefreshingTogetherGetTheSameNewToken_API6() throws Exception {
+        Session user = api.signUp("Dev");
+        String rotated = cookieFrom(refresh(user.refreshToken()).andReturn().getResponse());
+
+        clock.advance(Duration.ofSeconds(9));
+        String secondTab = cookieFrom(refresh(user.refreshToken()).andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isString()).andReturn().getResponse());
+        assertThat(secondTab).isEqualTo(rotated);
+
+        // A third tab that is still behind catches up with the newest token of the session
+        String newest = cookieFrom(refresh(rotated).andExpect(status().isOk()).andReturn().getResponse());
+        assertThat(cookieFrom(refresh(user.refreshToken()).andExpect(status().isOk()).andReturn().getResponse()))
+                .isEqualTo(newest);
+    }
+
+    @Test
+    void theGraceWindowDoesNotReviveALoggedOutSession_API6() throws Exception {
+        Session user = api.signUp("Dev");
+        String rotated = cookieFrom(refresh(user.refreshToken()).andReturn().getResponse());
+        mvc.perform(post("/api/v1/auth/logout").header("X-HOMI-Refresh", "1").cookie(new Cookie("homi_rt", rotated)))
+                .andExpect(status().isNoContent());
+
+        refresh(user.refreshToken()).andExpect(status().isUnauthorized());
     }
 
     @Test

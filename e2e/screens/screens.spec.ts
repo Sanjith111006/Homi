@@ -9,6 +9,9 @@ const PUBLIC_SCREENS: [string, string][] = [
   ['S1 Landing', '/'],
   ['S2 Sign up', '/signup'],
   ['S3 Log in', '/login'],
+  ['Forgot password', '/forgot-password'],
+  ['Reset password', '/reset-password#token=not-a-real-token'],
+  ['Reset password, bad link', '/reset-password'],
 ];
 
 const APP_SCREENS: [string, string][] = [

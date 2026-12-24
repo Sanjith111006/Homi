@@ -8,6 +8,9 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/homi}
     username: ${DB_USERNAME:homi_app}
     password: ${DB_PASSWORD:}
+    hikari:
+      # Fail fast with 503 when the database is unavailable (API.md §14.2)
+      connection-timeout: 3000
   flyway:
     # Flyway connects as the schema owner; the application as homi_app (DATABASE.md §9.3, ADR 0006).
     user: ${DB_MIGRATION_USERNAME:${DB_USERNAME:homi_app}}
@@ -65,12 +68,22 @@ homi:
   push:
     # Firebase service-account JSON (secret, API.md §13.1). Empty = pushes are logged, not sent.
     firebase-credentials-json: ${FIREBASE_CREDENTIALS_JSON:}
+  mail:
+    # Password reset email (ADR 0012). While disabled, requests are accepted but nothing is sent.
+    enabled: ${MAIL_ENABLED:false}
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:}
 
 springdoc:
   api-docs:
     path: /api/v1/openapi.json
     # OpenAPI 3.0: its `nullable` flag becomes `| null` in the generated frontend types
     version: openapi_3_0
+  # Same order on every run, so the generated frontend types only change when the contract does
+  writer-with-order-by-keys: true
   swagger-ui:
     enabled: false
   paths-to-match: /api/v1/**

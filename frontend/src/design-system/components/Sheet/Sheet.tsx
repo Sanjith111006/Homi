@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { Button } from '../Button';
+import { useBackToClose } from '../../hooks/useBackToClose';
 import { useReturnFocus } from '../../hooks/useReturnFocus';
 import { IconButton } from '../IconButton';
 import styles from './Sheet.module.css';
@@ -37,6 +38,11 @@ export function Sheet({ open, onOpenChange, title, description, children, footer
     if (dirty) setConfirmDiscard(true);
     else onOpenChange(false);
   };
+
+  useBackToClose(open, () => {
+    requestClose();
+    return !dirty;
+  });
 
   const inner = (
     <>

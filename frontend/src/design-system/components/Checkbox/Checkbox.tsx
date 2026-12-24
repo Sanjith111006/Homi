@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Lock } from 'lucide-react';
+import { Tooltip } from '../Tooltip';
+import { useWriteBlocked } from '../WriteGuard';
 import styles from './Checkbox.module.css';
 
 export interface CheckboxProps {
@@ -29,6 +31,7 @@ function CheckMark() {
 export function Checkbox({ checked, onChange, label, disabled, locked, lockedHint, onLockedTap }: CheckboxProps) {
   const [shaking, setShaking] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
+  const blocked = useWriteBlocked();
 
   if (locked) {
     return (
@@ -61,13 +64,13 @@ export function Checkbox({ checked, onChange, label, disabled, locked, lockedHin
     );
   }
 
-  return (
+  const box = (
     <label className={styles.target}>
       <input
         type="checkbox"
         className={styles.input}
         checked={checked}
-        disabled={disabled}
+        disabled={disabled || blocked !== null}
         aria-label={label}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -76,4 +79,5 @@ export function Checkbox({ checked, onChange, label, disabled, locked, lockedHin
       </span>
     </label>
   );
+  return blocked ? <Tooltip content={blocked}>{box}</Tooltip> : box;
 }

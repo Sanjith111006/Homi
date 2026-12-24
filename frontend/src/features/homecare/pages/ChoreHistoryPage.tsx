@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { History } from 'lucide-react';
 import type { ChoreOccurrence } from '@/api/contract';
-import { Avatar, EmptyState, ErrorState, ListContainer, ListRow, LoadingState, PageHeader, SectionHeading, SkeletonRows, StatusText } from '@/design-system';
+import { Avatar, EmptyState, ErrorState, ListContainer, ListRow, LoadMore, LoadingState, PageHeader, SectionHeading, SkeletonRows, StatusText } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { errorMessage } from '@/lib/errors/messages';
 import { formatFullDate, formatRelativeDate } from '@/lib/format/dates';
 import { CHORE_CATEGORY_LABELS, refFirstName, refName } from '@/lib/format/labels';
 import { formatInstantTime } from '@/lib/format/time';
+import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useChoreHistory } from '../api/queries';
 import styles from '../components/homecare.module.css';
 
@@ -29,7 +30,7 @@ export function ChoreHistoryPage() {
         <LoadingState>
           <SkeletonRows count={6} />
         </LoadingState>
-      ) : history.error ? (
+      ) : !history.data ? (
         <ErrorState title="Couldn't load chore history" reason={errorMessage(history.error)} onRetry={() => void history.refetch()} />
       ) : history.data.occurrences.items.length === 0 ? (
         <EmptyState icon={History} title="No completed chores in the last 30 days." />
@@ -73,6 +74,7 @@ export function ChoreHistoryPage() {
               </ListContainer>
             </section>
           ))}
+          <LoadMore {...loadMoreProps(history)} />
         </>
       )}
     </div>

@@ -22,4 +22,14 @@ final class AuthRequests {
 
     record ChangePasswordRequest(@NotNull String currentPassword, @NotNull String newPassword) {
     }
+
+    record PasswordResetRequest(@NotBlank @Size(max = 254) @Email String email) {
+    }
+
+    record ConfirmPasswordResetRequest(@NotBlank @Size(max = 200) String token, @NotNull String newPassword) {
+    }
+
+    /** The same answer whether or not the account exists (API.md §8.1). */
+    record PasswordResetResponse(String message) {
+    }
 }

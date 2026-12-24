@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   gap: var(--space-3);
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: var(--space-4);
 }
 .tile {
@@ -124,11 +124,65 @@
   display: grid;
   gap: var(--space-4);
   margin-top: var(--space-4);
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
-@media (max-width: 599px) {
+/* Mobile: a swipeable row with the next card's edge showing; dots and buttons below (DESIGN §12.2, §13.2). */
+.carousel {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-4) calc(var(--page-margin) * -1) 0;
+  padding: 0 var(--page-margin);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--page-margin);
+  scrollbar-width: none;
+}
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+.carousel > li {
+  flex: 0 0 88%;
+  scroll-snap-align: start;
+}
+.carousel > li:only-child {
+  flex-basis: 100%;
+}
+.carouselNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.dots {
+  display: flex;
+  gap: var(--space-2);
+}
+.dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+.dots .dotOn {
+  background: var(--color-primary);
+}
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
   .outfits {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .carouselNav {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .outfits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .outfitCard {

@@ -10,6 +10,7 @@ import {
   FilterChip,
   InlineError,
   InputChip,
+  LinkButton,
   PageHeader,
   PasswordField,
   SkeletonRows,
@@ -28,6 +29,7 @@ import { errorMessage } from '@/lib/errors/messages';
 import { CUISINE_LABELS, DIET_LONG_LABELS, NOTIFICATION_TYPE_LABELS } from '@/lib/format/labels';
 import { enablePush, pushPermission, pushSupported, type PushPermission } from '@/lib/push/push';
 import { useChangePassword, useNotificationSettings, useUpdateMe, useUpdateNotificationSettings } from '../api/queries';
+import { DeleteAccountDialog } from '../components/DeleteAccountDialog';
 import styles from './SettingsPage.module.css';
 
 /** S32 Settings (DESIGN §15.10): one column of sections; owner-only sections at the end. */
@@ -47,6 +49,7 @@ export function SettingsPage() {
         <NotificationsSection />
         {isOwner ? <StaplesSection /> : null}
         {isOwner ? <RulesSection /> : null}
+        <DeleteAccountSection />
         <div>
           <Button variant="dangerGhost" onClick={() => setConfirmLogout(true)}>
             Log out
@@ -59,6 +62,7 @@ export function SettingsPage() {
         title="Log out of HOMI?"
         description="You'll need your email and password to come back."
         confirmLabel="Log out"
+        write={false}
         onConfirm={() => void logout()}
       />
     </div>
@@ -85,6 +89,32 @@ function Section({ id, title, description, children }: { id: string; title: stri
   );
 }
 
+/** DR-03, ADR 0013. An owner with other members has to hand over the household first. */
+function DeleteAccountSection() {
+  const me = useMe();
+  const household = useHousehold();
+  const [open, setOpen] = useState(false);
+  const mustTransfer = me.role === 'OWNER' && (household.data?.members.length ?? 1) > 1;
+  return (
+    <Section
+      id="delete-account-h"
+      title="Delete account"
+      description={mustTransfer ? `You own ${me.household?.name ?? 'this household'}. Make another member the owner before you delete your account.` : 'Deletes your account and your personal data for good.'}
+    >
+      <div>
+        {mustTransfer ? (
+          <LinkButton to="/household">Go to Household</LinkButton>
+        ) : (
+          <Button variant="dangerGhost" onClick={() => setOpen(true)}>
+            Delete account
+          </Button>
+        )}
+      </div>
+      <DeleteAccountDialog open={open} onOpenChange={setOpen} />
+    </Section>
+  );
+}
+
 function ProfileSection() {
   const me = useMe();
   const toast = useToast();
@@ -95,7 +125,7 @@ function ProfileSection() {
     e.preventDefault();
     const n = name.trim();
     if (!n) return setError('Enter your name');
-    if (n.length > 60) return setError('Keep your name under 60 characters');
+    if (n.length > 80) return setError('Keep your name under 80 characters');
     update.mutate({ name: n }, { onSuccess: () => toast.show({ message: 'Profile saved', tone: 'success' }), onError: (err) => toast.show({ message: errorMessage(err), tone: 'error' }) });
   };
   return (
@@ -104,7 +134,7 @@ function ProfileSection() {
         <TextField
           label="Name"
           autoComplete="name"
-          maxLength={60}
+          maxLength={80}
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -176,7 +206,7 @@ function FoodSection({ editable }: { editable: boolean }) {
   const update = useUpdateHousehold();
   const h = household.data;
   const save = (patch: { dietaryPreference?: Diet | null; preferredCuisines?: Cuisine[] }) =>
-    h && update.mutate({ ...patch, version: h.version }, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
+    h && update.mutate({ ...patch, version: h.version }, { onSuccess: () => toast.show({ message: 'Saved', tone: 'success' }), onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
   return (
     <Section id="food-h" title="Food preferences" description={editable ? 'Recipes are filtered and ranked for the whole household.' : 'Set by the household owner. Recipes are filtered with these.'}>
       {household.isPending ? (
@@ -270,12 +300,12 @@ function NotificationsSection() {
     <Section id="notifications-h" title="Notifications" description="Choose what HOMI tells you about. Everything also shows in the notification list.">
       {permission === 'denied' ? (
         <Banner tone="attention" icon={BellOff}>
-          Notifications are blocked in this browser. Allow them in your browser's site settings to get push alerts.
+          Push notifications are blocked in your browser. You'll still see them in HOMI. To get push alerts, allow notifications in your browser's site settings.
         </Banner>
-      ) : permission === 'unsupported' ? null : permission !== 'granted' || !settings.data?.pushPermissionRegistered ? (
+      ) : permission === 'unsupported' || !pushSupported() ? null : permission !== 'granted' || !settings.data?.pushPermissionRegistered ? (
         <div className={styles.pushRow}>
           <span className="t-small">Get alerts on this device even when HOMI is closed.</span>
-          <Button variant="secondary" size="sm" loading={enabling} onClick={() => void enable()} disabled={!pushSupported() && permission === 'granted'}>
+          <Button variant="secondary" size="sm" loading={enabling} onClick={() => void enable()} write>
             Turn on push
           </Button>
         </div>
@@ -294,7 +324,7 @@ function NotificationsSection() {
               onChange={(enabled) =>
                 update.mutate(
                   settings.data.types.map((x) => (x.type === t.type ? { ...x, enabled } : x)),
-                  { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) },
+                  { onSuccess: () => toast.show({ message: 'Saved', tone: 'success' }), onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) },
                 )
               }
             />
@@ -311,7 +341,7 @@ function StaplesSection() {
   const update = useUpdateStaples();
   const [pickerKey, setPickerKey] = useState(0);
   const ids = (staples.data ?? []).map((s) => s.id);
-  const save = (next: string[]) => update.mutate(next, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
+  const save = (next: string[]) => update.mutate(next, { onSuccess: () => toast.show({ message: 'Saved', tone: 'success' }), onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) });
   return (
     <Section id="staples-h" title="Pantry staples" description="Staples are assumed to be in stock, so recipes never count them as missing.">
       {staples.isPending ? (
@@ -367,7 +397,7 @@ function RulesSection() {
               label={r.name}
               description={r.description}
               checked={r.enabled}
-              onChange={(enabled) => update.mutate([{ ruleId: r.ruleId, enabled }], { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) })}
+              onChange={(enabled) => update.mutate([{ ruleId: r.ruleId, enabled }], { onSuccess: () => toast.show({ message: 'Saved', tone: 'success' }), onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) })}
             />
           ))}
         </div>

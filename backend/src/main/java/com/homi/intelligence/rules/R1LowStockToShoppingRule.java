@@ -4,6 +4,7 @@ import com.homi.common.web.ActionBatchRecorder.ChangeModule;
 import com.homi.common.web.ActionBatchRecorder.RecordedChange;
 import com.homi.intelligence.application.RuleRunner;
 import com.homi.intelligence.application.RuleRunner.Outcome;
+import com.homi.intelligence.application.UndoTargets;
 import com.homi.intelligence.domain.RuleId;
 import com.homi.pantry.application.PantryItemLowStock;
 import com.homi.pantry.application.PantryQueryService;
@@ -50,8 +51,8 @@ class R1LowStockToShoppingRule {
             String name = pantry.ingredient(event.householdId(), event.ingredientId())
                     .map(PantryQueryService.IngredientRef::name)
                     .orElse("An item");
-            changes.record(event.actionBatchId(), RecordedChange.created(ChangeModule.SHOPPING, "shopping_items",
-                    outcome.shoppingItemId(), "Added " + name + " to Shopping list",
+            changes.record(event.actionBatchId(), RecordedChange.created(ChangeModule.SHOPPING,
+                    UndoTargets.SHOPPING_ITEMS, outcome.shoppingItemId(), "Added " + name + " to Shopping list",
                     LinkedChangeWriter.SHOPPING_PATH));
         }
         return Outcome.applied(sourceKey + " " + outcome.result());

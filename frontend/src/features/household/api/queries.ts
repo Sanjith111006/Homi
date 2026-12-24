@@ -24,7 +24,7 @@ export function useMembers() {
 export function useUpdateHousehold() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { name?: string; dietaryPreference?: Diet | null; preferredCuisines?: Cuisine[]; version: number }) =>
+    mutationFn: (body: { name?: string; timezone?: string; dietaryPreference?: Diet | null; preferredCuisines?: Cuisine[]; version: number }) =>
       api.patch<Household>('/household', body),
     onSuccess: (data) => {
       qc.setQueryData(householdKeys.detail(), data);

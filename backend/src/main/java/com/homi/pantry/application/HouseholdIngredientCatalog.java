@@ -1,8 +1,10 @@
 package com.homi.pantry.application;
 
 import com.homi.household.application.IngredientCatalog;
+import com.homi.pantry.persistence.IngredientRepository;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
@@ -16,9 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
 class HouseholdIngredientCatalog implements IngredientCatalog {
 
     private final PantryQueryService pantry;
+    private final IngredientRepository ingredients;
 
-    HouseholdIngredientCatalog(PantryQueryService pantry) {
+    HouseholdIngredientCatalog(PantryQueryService pantry, IngredientRepository ingredients) {
         this.pantry = pantry;
+        this.ingredients = ingredients;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<UUID> findSystemIngredientIds(Collection<String> seedKeys) {
+        return Set.copyOf(ingredients.findSystemIds(seedKeys));
     }
 
     @Override

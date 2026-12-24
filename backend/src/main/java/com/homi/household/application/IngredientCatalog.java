@@ -2,6 +2,7 @@ package com.homi.household.application;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -14,6 +15,9 @@ public interface IngredientCatalog {
 
     /** The requested ingredients the household can see (system or its own); others are left out. */
     Map<UUID, Ingredient> findVisible(UUID householdId, Collection<UUID> ingredientIds);
+
+    /** IDs of the system ingredients with these seed keys, for the default staples; unknown keys are left out. */
+    Set<UUID> findSystemIngredientIds(Collection<String> seedKeys);
 
     /**
      * API.md §7.1 {@code IngredientRef}. Enum values are passed as their names.

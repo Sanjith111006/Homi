@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Copy, ShoppingBasket, Trash2 } from 'lucide-react';
+import { Copy, Scale, ShoppingBasket, Trash2 } from 'lucide-react';
 import type { IngredientCategory, ShoppingItem } from '@/api/contract';
 import {
   Button,
@@ -14,6 +14,7 @@ import {
   OverflowMenu,
   SectionHeading,
   SkeletonRows,
+  useIsMobile,
   useToast,
 } from '@/design-system';
 import { page } from '@/app/layout/page';
@@ -23,8 +24,10 @@ import { errorMessage } from '@/lib/errors/messages';
 import { INGREDIENT_CATEGORY_LABELS } from '@/lib/format/labels';
 import { formatQty } from '@/lib/format/quantity';
 import { highlightDomId, useHighlight } from '@/lib/hooks/useHighlight';
+import { useLinger } from '@/lib/hooks/useLinger';
 import { exportShoppingText, useAddShoppingItem, useDeleteShoppingItem, useShoppingItems, useUpdateShoppingItem } from '../api/queries';
 import { RestockSheet } from '../components/RestockSheet';
+import { ShoppingQuantitySheet } from '../components/ShoppingQuantitySheet';
 import styles from '../components/shopping.module.css';
 
 function itemName(i: ShoppingItem) {
@@ -42,35 +45,80 @@ function sourceLabel(i: ShoppingItem): { text: string; reason: string } | null {
 /** S22 Shopping list (DESIGN §15.5). */
 export function ShoppingPage() {
   const toast = useToast();
+  const isMobile = useIsMobile();
   const items = useShoppingItems();
   const add = useAddShoppingItem();
   const update = useUpdateShoppingItem();
   const del = useDeleteShoppingItem();
   const [restockOpen, setRestockOpen] = useState(false);
+  const [quantityFor, setQuantityFor] = useState<ShoppingItem | null>(null);
+  const { held, hold, release } = useLinger<'buy'>();
   const [pickerKey, setPickerKey] = useState(0);
   const { highlightedId, highlight } = useHighlight();
 
-  const { groups, basket } = useMemo(() => {
+  const { groups, basket, bought } = useMemo(() => {
     const list = items.data ?? [];
-    const toBuy = list.filter((i) => !i.bought);
+    // A ticked item stays in its category for a moment before it moves to the basket (DESIGN §11.3).
+    const toBuy = list.filter((i) => !i.bought || held[i.id]);
     const byCat = new Map<IngredientCategory, ShoppingItem[]>();
     toBuy.forEach((i) => byCat.set(i.category, [...(byCat.get(i.category) ?? []), i]));
     return {
       groups: Array.from(byCat.entries())
         .map(([c, l]) => [c, l.sort((a, b) => itemName(a).localeCompare(itemName(b)))] as const)
         .sort((a, b) => INGREDIENT_CATEGORY_LABELS[a[0]].localeCompare(INGREDIENT_CATEGORY_LABELS[b[0]])),
-      basket: list.filter((i) => i.bought),
+      basket: list.filter((i) => i.bought && !held[i.id]),
+      bought: list.filter((i) => i.bought),
     };
-  }, [items.data]);
+  }, [items.data, held]);
 
   const addItem = (body: { ingredientId?: string; customName?: string }) =>
     add.mutate(body, {
       onSuccess: (item) => {
         setPickerKey((k) => k + 1);
         highlight(item.id);
-        toast.show({ message: `Added ${itemName(item).toLowerCase()}`, tone: 'success' });
+        toast.show({
+          message: `Added ${itemName(item).toLowerCase()}`,
+          tone: 'success',
+          action: item.quantity ? undefined : { label: 'Set quantity', onAction: () => setQuantityFor(item) },
+        });
       },
       onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
+    });
+
+  const fail = (e: unknown) => toast.show({ message: errorMessage(e), tone: 'error' });
+
+  const setBought = (item: ShoppingItem, isBought: boolean) => {
+    if (isBought) hold(item.id, 'buy');
+    else release(item.id);
+    update.mutate(
+      { id: item.id, bought: isBought },
+      {
+        onSuccess: () => isBought && toast.show({ message: 'Marked done', tone: 'success', action: { label: 'Undo', isUndo: true, onAction: () => setBought(item, false) } }),
+        onError: (e) => {
+          release(item.id);
+          fail(e);
+        },
+      },
+    );
+  };
+
+  const remove = (item: ShoppingItem) =>
+    del.mutate(item.id, {
+      onSuccess: () =>
+        toast.show({
+          message: `Removed ${itemName(item).toLowerCase()}`,
+          tone: 'success',
+          action: {
+            label: 'Undo',
+            isUndo: true,
+            onAction: () =>
+              add.mutate(
+                { ...(item.ingredient ? { ingredientId: item.ingredient.id } : { customName: itemName(item) }), quantity: item.quantity },
+                { onSuccess: (restored) => highlight(restored.id), onError: fail },
+              ),
+          },
+        }),
+      onError: fail,
     });
 
   const copy = async () => {
@@ -96,7 +144,7 @@ export function ShoppingPage() {
           <Checkbox
             checked={i.bought}
             label={`${itemName(i)}${i.quantity ? `, ${formatQty(i.quantity)}` : ''}`}
-            onChange={(bought) => update.mutate({ id: i.id, bought }, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) })}
+            onChange={(isBought) => setBought(i, isBought)}
           />
         }
         title={itemName(i)}
@@ -104,7 +152,10 @@ export function ShoppingPage() {
         trailing={
           <OverflowMenu
             label={`Options for ${itemName(i)}`}
-            items={[{ label: 'Remove from list', icon: Trash2, danger: true, onSelect: () => del.mutate(i.id, { onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) }) }]}
+            items={[
+              { label: i.quantity ? 'Change quantity' : 'Set quantity', icon: Scale, onSelect: () => setQuantityFor(i) },
+              { label: 'Remove from list', icon: Trash2, danger: true, write: true, onSelect: () => remove(i) },
+            ]}
           />
         }
       />
@@ -112,10 +163,15 @@ export function ShoppingPage() {
   };
 
   const empty = items.isSuccess && items.data.length === 0;
+  const canCopy = !empty && groups.length > 0;
 
   return (
     <div className={page.list}>
-      <KitchenHeader documentTitle="Shopping list" actions={<IconButton icon={Copy} label="Copy as text" disabled={empty || !groups.length} onClick={() => void copy()} />} />
+      <KitchenHeader
+        documentTitle="Shopping list"
+        actions={isMobile ? null : <IconButton icon={Copy} label="Copy as text" disabled={!canCopy} onClick={() => void copy()} />}
+        menuItems={[{ label: 'Copy as text', icon: Copy, hidden: !isMobile || !canCopy, onSelect: () => void copy() }]}
+      />
 
       <div className={styles.add}>
         <IngredientPicker
@@ -163,16 +219,17 @@ export function ShoppingPage() {
               <ListContainer>{basket.map(row)}</ListContainer>
             </section>
           ) : null}
-          {basket.length ? (
-            <div className={styles.doneBar}>
+          {bought.length ? (
+            <div className={styles.doneBar} data-action-bar>
               <Button variant="primary" size="lg" fullWidth onClick={() => setRestockOpen(true)}>
-                Done shopping ({basket.length})
+                Done shopping ({bought.length})
               </Button>
             </div>
           ) : null}
         </>
       )}
-      <RestockSheet items={basket} open={restockOpen} onOpenChange={setRestockOpen} />
+      <ShoppingQuantitySheet item={quantityFor} onClose={() => setQuantityFor(null)} />
+      <RestockSheet items={bought} open={restockOpen} onOpenChange={setRestockOpen} />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import type { ActionResult, LocalDate, LocalTime, RescheduleOptions, Task, TaskTemplate, TaskWrite } from '@/api/contract';
 import { api } from '@/lib/apiClient';
-import { todayISO } from '@/lib/format/dates';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export const taskKeys = {
@@ -17,8 +16,8 @@ export function useDayTasks(date: LocalDate) {
 }
 
 /** Danger dot on the My Day tab (DESIGN §8.2). */
-export function useHasOverdueToday(): boolean {
-  const { data } = useDayTasks(todayISO());
+export function useHasOverdueToday(today: LocalDate): boolean {
+  const { data } = useDayTasks(today);
   return Boolean(data?.some((t) => t.isOverdue && t.status === 'PENDING'));
 }
 
