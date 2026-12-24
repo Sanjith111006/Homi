@@ -1013,7 +1013,7 @@ Never exposed to the browser. Secrets are set in the host's secret store, never 
 | `JWT_SECRET` | ✓ | All | ≥ 32 random bytes, base64. App refuses to start if shorter |
 | `JWT_ACCESS_TTL` | | Optional | Default `PT15M` |
 | `REFRESH_TOKEN_TTL` | | Optional | Default `P7D` |
-| `TRUSTED_PROXY_HEADER` | | demo, prod | Header the host uses for the real client IP (rate limiting) |
+| `TRUSTED_PROXY_HEADER` | | demo, prod | Header the host uses for the real client IP (rate limiting). It must be one the client cannot set: `CF-Connecting-IP` on Render, never `X-Forwarded-For` there |
 | `FIREBASE_CREDENTIALS_JSON` | ✓ | demo, prod | Firebase service account JSON |
 | `CLOUDINARY_URL` | ✓ | demo, prod | Cloudinary API key and secret |
 | `WEATHER_ENABLED` | | Optional | `true` only if D4 = A. Default `false` |
