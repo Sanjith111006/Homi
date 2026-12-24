@@ -73,7 +73,7 @@ public class MorningBriefingJob {
             if (now.isBefore(briefingAt) || !now.isBefore(briefingAt.plus(SEND_WINDOW))) {
                 continue;
             }
-            Briefing briefing = briefings.build(householdId, member.userId(), now);
+            Briefing briefing = briefings.build(context, now);
             String dedupeKey = "MORNING_BRIEFING:" + member.userId() + ":" + now.toLocalDate();
             if (notifications.notify(new NewNotification(householdId, member.userId(),
                     NotificationType.MORNING_BRIEFING, "Your morning briefing is ready", body(briefing), "/home",

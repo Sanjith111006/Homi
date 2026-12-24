@@ -1,6 +1,5 @@
 package com.homi.intelligence.application;
 
-import com.homi.common.web.ActionBatchRecorder.Trigger;
 import com.homi.common.web.ActionResult;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -18,24 +17,17 @@ public final class CurrentAction {
     private static final ThreadLocal<CurrentAction> HOLDER = new ThreadLocal<>();
 
     private final UUID batchId;
-    private final UUID householdId;
-    private final UUID userId;
-    private final Trigger trigger;
     private final Instant startedAt;
     private final List<ActionResult.Change> changes = new ArrayList<>();
     private final List<ActionResult.Suggestion> suggestions = new ArrayList<>();
-    private boolean stored;
 
-    private CurrentAction(UUID batchId, UUID householdId, UUID userId, Trigger trigger, Instant startedAt) {
+    private CurrentAction(UUID batchId, Instant startedAt) {
         this.batchId = batchId;
-        this.householdId = householdId;
-        this.userId = userId;
-        this.trigger = trigger;
         this.startedAt = startedAt;
     }
 
-    static CurrentAction begin(UUID batchId, UUID householdId, UUID userId, Trigger trigger, Instant startedAt) {
-        CurrentAction action = new CurrentAction(batchId, householdId, userId, trigger, startedAt);
+    static CurrentAction begin(UUID batchId, Instant startedAt) {
+        CurrentAction action = new CurrentAction(batchId, startedAt);
         HOLDER.set(action);
         return action;
     }
@@ -43,7 +35,7 @@ public final class CurrentAction {
     /** The current action, or one without a batch for suggestions of an action that started none. */
     static CurrentAction getOrBeginWithoutBatch() {
         CurrentAction action = HOLDER.get();
-        return action != null ? action : begin(null, null, null, null, null);
+        return action != null ? action : begin(null, null);
     }
 
     static Optional<CurrentAction> get() {
@@ -63,28 +55,8 @@ public final class CurrentAction {
         return batchId;
     }
 
-    UUID householdId() {
-        return householdId;
-    }
-
-    UUID userId() {
-        return userId;
-    }
-
-    Trigger trigger() {
-        return trigger;
-    }
-
     Instant startedAt() {
         return startedAt;
-    }
-
-    boolean isStored() {
-        return stored;
-    }
-
-    void markStored() {
-        stored = true;
     }
 
     void addChange(ActionResult.Change change) {

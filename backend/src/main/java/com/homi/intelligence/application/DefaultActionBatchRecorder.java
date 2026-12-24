@@ -15,8 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Implements {@link ActionBatchRecorder} (API.md §9.1). The batch row is written with its first
- * change, in the transaction of the action, so a rolled-back action leaves no batch behind.
+ * Implements {@link ActionBatchRecorder} (API.md §9.1). The batch row is written when the action
+ * starts, because other modules' rows (the pantry log) refer to it before a rule records a change.
+ * A batch that never gets a change is never shown to the user and goes with the 30-day retention.
  */
 @Service
 class DefaultActionBatchRecorder implements ActionBatchRecorder {
@@ -32,20 +33,18 @@ class DefaultActionBatchRecorder implements ActionBatchRecorder {
     }
 
     @Override
+    @Transactional
     public UUID start(UUID householdId, UUID userId, Trigger trigger) {
-        return CurrentAction.begin(UUID.randomUUID(), householdId, userId, trigger, clock.instant()).batchId();
+        CurrentAction action = CurrentAction.begin(UUID.randomUUID(), clock.instant());
+        batches.saveAndFlush(new ActionBatch(action.batchId(), householdId, userId, trigger, action.startedAt()));
+        return action.batchId();
     }
 
     @Override
     @Transactional
     public void record(UUID actionBatchId, RecordedChange change) {
         Optional<CurrentAction> current = CurrentAction.get().filter(action -> action.hasBatch(actionBatchId));
-        if (current.isPresent() && !current.get().isStored()) {
-            CurrentAction action = current.get();
-            batches.save(new ActionBatch(action.batchId(), action.householdId(), action.userId(), action.trigger(),
-                    action.startedAt()));
-            action.markStored();
-        } else if (current.isEmpty() && !batches.existsById(actionBatchId)) {
+        if (current.isEmpty() && !batches.existsById(actionBatchId)) {
             throw new IllegalStateException("Changes can only be recorded against a started action batch");
         }
         int seq = Math.toIntExact(changes.countByActionBatchId(actionBatchId)) + 1;
