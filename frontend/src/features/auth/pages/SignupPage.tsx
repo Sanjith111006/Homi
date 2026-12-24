@@ -7,8 +7,7 @@ import { errorMessage } from '@/lib/errors/messages';
 import { AuthLayout } from '../components/AuthLayout';
 import { PasswordRules, passwordValid } from '../components/PasswordRules';
 import styles from '../components/auth.module.css';
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_HINT, emailValid } from '../emailFormat';
 
 /** S2 Sign up (US-01). After sign-up the guard sends the user to household setup. */
 export function SignupPage() {
@@ -25,7 +24,7 @@ export function SignupPage() {
     const next: typeof errors = {};
     if (!name.trim()) next.name = 'Enter your name';
     else if (name.trim().length > 80) next.name = 'Keep your name under 80 characters';
-    if (!EMAIL.test(email.trim())) next.email = 'Enter an email like name@example.com';
+    if (!emailValid(email)) next.email = EMAIL_HINT;
     if (!passwordValid(password)) next.password = 'Use at least 8 characters with a letter and a number';
     setErrors(next);
     setEmailTaken(false);
