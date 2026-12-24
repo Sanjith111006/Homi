@@ -75,16 +75,8 @@ public class RuleRunner {
     }
 
     private void save(UUID householdId, RuleId rule, Object event, UUID actionBatchId, Outcome outcome) {
-        executions.save(new RuleExecution(householdId, rule, eventType(event), actionBatchIdIfStored(actionBatchId),
+        executions.save(new RuleExecution(householdId, rule, eventType(event), actionBatchId,
                 outcome.result(), outcome.details(), clock.instant()));
-    }
-
-    /** The log may only reference a batch row that exists; a batch is stored with its first change. */
-    private static UUID actionBatchIdIfStored(UUID actionBatchId) {
-        boolean notStoredYet = CurrentAction.get()
-                .map(action -> action.hasBatch(actionBatchId) && !action.isStored())
-                .orElse(false);
-        return notStoredYet ? null : actionBatchId;
     }
 
     private static String eventType(Object event) {

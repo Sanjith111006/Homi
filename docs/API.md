@@ -553,7 +553,7 @@ Endpoints that can trigger intelligence rules (Section 9.3) return an `ActionRes
 
 **`WhatsNextItem`** (R/O): `rank` (1–3), `kind` (`TASK`, `STEP`, `CHORE`, `EXPIRING_ITEM`, `GROCERY_RUN`), `title`, `reason`, `reasonSeverity` (`DANGER`, `ATTENTION`, `INFO`; DESIGN §3.3), `targetId`, `targetPath`, `quickAction` (`COMPLETE_TASK`, `COMPLETE_CHORE`, or `OPEN`).
 
-**`Briefing`** (R/O): `date`, `generatedAt`, `tasksToday` (`{ count, items: [ { id, title, dueTime } ] }`, max 5 items), `choresToday` (same shape), `expiringSoon` (max 5 `{ pantryItemId, name, expiryDate }`), `lowStockCount`, `mealSuggestion` (`RecipeCard` or null), `outfitSuggestion` (`OutfitSuggestion` or null), `missedYesterday` (array of `ChoreOccurrence`, max 5). Empty sections are returned empty; the UI hides them (DESIGN §7.17).
+**`Briefing`** (R/O): `date`, `generatedAt`, `tasksToday` (`{ count, items: [ { id, title, dueTime } ] }`, max 5 items), `choresToday` (same shape), `expiringSoon` (max 5 `{ pantryItemId, name, expiryDate }`), `lowStockCount`, `mealSuggestion` (`RecipeCard` or null), `outfitSuggestion` (`OutfitSuggestion` or null), `missedYesterday` (max 5, the fields of `ChoreOccurrence`; schema `MissedChore`). Empty sections are returned empty; the UI hides them (DESIGN §7.17).
 
 **`RuleSetting`**: `ruleId` (`R1`–`R11`), `name`, `description`, `enabled`.
 
@@ -821,7 +821,7 @@ Every rule checks `HouseholdDirectory` for disabled rules first and records a `r
 
 | Change | Recorded as | Undone by |
 |---|---|---|
-| R1 item added to the list | `SHOPPING` `CREATE` on `shopping_items` | **Not yet:** needs a "remove rule-created item" command in `ShoppingCommandService` |
+| R1 item added to the list | `SHOPPING` `CREATE` on `shopping_items` | `ShoppingService.delete`. Stays on the list if someone has since added it by hand or for a recipe; `409 UNDO_CONFLICT` if already bought; nothing to do if already deleted |
 | R2 missing ingredients | `SHOPPING` `UPDATE` on `shopping_item_sources`, state `{ mealPlanId }` | `ShoppingCommandService.removeMealPlanContributions` |
 | R3 cooking task | `TASKS` `UPDATE` on `tasks`, state `{ mealPlanId }` | `TaskCommandService.deleteByMealPlan` |
 | R5 cooked amounts | `PANTRY` `UPDATE` on `pantry_items`, state `{ ingredientId, deducted, unit }` | `PantryCommandService.addStock` (reason `UNDO`). Comes back as one batch without an expiry date until the pantry offers a batch restore |
@@ -829,6 +829,8 @@ Every rule checks `HouseholdDirectory` for disabled rules first and records a `r
 | "Wear today" | `WARDROBE` `UPDATE` on `outfit_wears`, state `{ wornOn, lastWornOn, createdOutfit }` | `OutfitCommandService.undoWear` |
 
 R3 and R9 record `UPDATE` rather than `CREATE` because a `CREATE` change carries no state (DATABASE.md §4.10), so their linked change `kind` is `UPDATED`.
+
+`ActionBatchRecorder.start` stores the batch at once, because `pantry_log.action_batch_id` refers to it before a rule records its change. A batch without changes is never returned to the client.
 
 ---
 

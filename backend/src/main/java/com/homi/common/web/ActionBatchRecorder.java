@@ -24,8 +24,8 @@ public interface ActionBatchRecorder {
 
     /**
      * Starts the batch for the current user action and returns its ID, to pass to services and
-     * events. Nothing is stored until the first change is recorded, so an action that triggers no
-     * rule leaves no batch behind.
+     * events. The batch is stored at once, so rows written during the action (the pantry log) can
+     * refer to it. A batch without changes is never part of a response.
      */
     UUID start(UUID householdId, UUID userId, Trigger trigger);
 

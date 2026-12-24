@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.homi.homecare.application.ChoreRolloverJob;
 import com.homi.intelligence.domain.RuleId;
 import com.homi.support.IntegrationTest;
 import com.homi.support.TestApi.Household;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
@@ -29,6 +31,9 @@ import org.springframework.test.web.servlet.ResultActions;
  * Thursday 10 December 2026 at 13:30 in Asia/Kolkata.
  */
 class IntelligenceIntegrationTest extends IntegrationTest {
+
+    @Autowired
+    private ChoreRolloverJob rolloverJob;
 
     private Household household;
     private Session owner;
@@ -75,6 +80,33 @@ class IntelligenceIntegrationTest extends IntegrationTest {
 
         mvc.perform(get("/api/v1/briefing/today").with(member.auth())).andExpect(status().isOk());
         mvc.perform(get("/api/v1/briefing/today").with(owner.auth())).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void briefingListsYesterdaysMissedChoresInFull_J6() throws Exception {
+        mvc.perform(api.asJson(post("/api/v1/chores"), owner, Map.of("title", "Sweep", "category", "CLEANING",
+                        "recurrence", Map.of("type", "DAILY"), "assigneeUserId", member.userId().toString())))
+                .andExpect(status().isCreated());
+        // 08:30 on 11 December in Kolkata: after the daily rollover and the default briefing time.
+        clock.set(Instant.parse("2026-12-11T03:00:00Z"));
+        rolloverJob.run();
+        member = api.refreshed(member);
+        owner = api.refreshed(owner);
+
+        mvc.perform(get("/api/v1/briefing/today").with(member.auth()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.choresToday.count").value(1))
+                .andExpect(jsonPath("$.missedYesterday", hasSize(1)))
+                .andExpect(jsonPath("$.missedYesterday[0].title").value("Sweep"))
+                .andExpect(jsonPath("$.missedYesterday[0].category").value("CLEANING"))
+                .andExpect(jsonPath("$.missedYesterday[0].dueDate").value("2026-12-10"))
+                .andExpect(jsonPath("$.missedYesterday[0].status").value("MISSED"))
+                .andExpect(jsonPath("$.missedYesterday[0].isOverdue").value(true))
+                .andExpect(jsonPath("$.missedYesterday[0].assignee.name").value("Ravi"))
+                .andExpect(jsonPath("$.missedYesterday[0].canComplete").value(true));
+        // Only the user's own chores.
+        mvc.perform(get("/api/v1/briefing/today").with(owner.auth()))
+                .andExpect(jsonPath("$.missedYesterday", hasSize(0)));
     }
 
     @Test
