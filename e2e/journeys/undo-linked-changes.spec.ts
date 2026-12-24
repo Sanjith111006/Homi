@@ -2,11 +2,10 @@ import { isoDate, ownerWithHousehold } from '../support/api';
 import { expect, test } from '../support/fixtures';
 import { RecipeDetailPage } from '../pages';
 
-// FR-INT-05 / API.md §7.2: one Undo on the linked-change toast reverses everything a rule did across modules.
-// fixme: POST /recipes/{id}/cook answers with `linkedChanges: null` because RecipeController does not call
-// ActionBatchRecorder.attach (only TaskController and WardrobeController do), so there is no Undo to press.
-// The same applies to cook-confirmation, shopping/complete and the pantry actions (backend: Person 3).
-test.fixme('Undo on a planned meal removes its cooking task and shopping items', async ({ page }) => {
+// PRD §9.8 / API.md §7.2: one Undo on the linked-change toast reverses everything a rule did across modules.
+// Tomorrow at 20:00, so the plan does not depend on the time of day. The other undoable actions (cook confirmation,
+// Done shopping, pantry changes, Wear today) are covered by the backend integration tests.
+test('Undo on a planned meal removes its cooking task and shopping items', async ({ page }) => {
   const { api } = await ownerWithHousehold(page.request);
   const staples = await Promise.all(['Salt', 'Cooking oil', 'Water'].map((n) => api.ingredient(n)));
   await api.put('/household/pantry-staples', { ingredientIds: staples.map((i) => i.id) });
