@@ -113,11 +113,11 @@ class ShoppingServiceIntegrationTest extends PostgresIntegrationTest {
         shopping.update(home.householdId(), home.userId(), soapLine, null, null, true);
 
         assertThatThrownBy(() -> shopping.completeShopping(home.householdId(), home.userId(),
-                List.of(new CompletedLine(onionLine, BigDecimal.ONE, Unit.KG, null)), null))
+                List.of(new CompletedLine(onionLine, BigDecimal.ONE, Unit.KG, null, false, null)), null))
                 .isInstanceOf(HomiException.class);
         ShoppingCompleted completed = shopping.completeShopping(home.householdId(), home.userId(), List.of(
-                new CompletedLine(eggsLine, new BigDecimal("12"), Unit.PCS, LocalDate.of(2027, 1, 30)),
-                new CompletedLine(soapLine, null, null, null)), null);
+                new CompletedLine(eggsLine, new BigDecimal("12"), Unit.PCS, LocalDate.of(2027, 1, 30), false, null),
+                new CompletedLine(soapLine, null, null, null, false, null)), null);
 
         assertThat(completed.items()).singleElement().satisfies(item -> assertThat(item.ingredientId()).isEqualTo(eggs));
         assertThat(events.stream(ShoppingCompleted.class)).hasSize(1);

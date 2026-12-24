@@ -4,7 +4,9 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -24,6 +26,12 @@ public interface TaskQueryService {
 
     /** The first open (so unlocked) step of each task with at least one step done (FR-INT-03 item 2). */
     List<NextStep> findNextUnlockedSteps(UUID householdId, UUID userId);
+
+    /**
+     * Meal plan ID → ID of its cooking task (API.md §7.6 {@code cookingTaskId}). Only the user's own
+     * tasks: personal tasks are private (ADR 0016). Meal plans without one are left out.
+     */
+    Map<UUID, UUID> findCookingTaskIds(UUID householdId, UUID userId, Collection<UUID> mealPlanIds);
 
     record TaskSummary(UUID taskId, String title, LocalDate dueDate, LocalTime dueTime,
                        String priority) {

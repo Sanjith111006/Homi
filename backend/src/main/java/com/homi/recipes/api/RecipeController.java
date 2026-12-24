@@ -2,11 +2,14 @@ package com.homi.recipes.api;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
 import com.homi.common.security.HouseholdContext;
+import com.homi.common.web.ActionBatchRecorder;
+import com.homi.common.web.ActionBatchRecorder.Trigger;
 import com.homi.common.web.ActionResult;
 import com.homi.common.web.IdempotentRequests;
 import com.homi.common.web.PageResponse;
@@ -37,6 +40,7 @@ import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.domain.MealPlanStatus;
 import com.homi.recipes.application.MealType;
+import com.homi.tasks.application.TaskQueryService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -70,13 +74,17 @@ class RecipeController {
     private final HouseholdDirectory directory;
     private final HouseholdTime time;
     private final IdempotentRequests idempotentRequests;
+    private final ActionBatchRecorder recorder;
+    private final TaskQueryService tasks;
 
     RecipeController(RecipeService recipes, HouseholdDirectory directory, HouseholdTime time,
-            IdempotentRequests idempotentRequests) {
+            IdempotentRequests idempotentRequests, ActionBatchRecorder recorder, TaskQueryService tasks) {
         this.recipes = recipes;
         this.directory = directory;
         this.time = time;
         this.idempotentRequests = idempotentRequests;
+        this.recorder = recorder;
+        this.tasks = tasks;
     }
 
     @GetMapping("/recipes")
@@ -168,9 +176,11 @@ class RecipeController {
             @Valid @RequestBody CookRequest request) {
         UUID householdId = context.requireHouseholdId();
         return idempotentRequests.execute(context, http, () -> {
+            UUID batchId = recorder.start(householdId, context.userId(), Trigger.COOK_THIS);
             MealPlanView plan = recipes.cookThis(householdId, context.userId(), id, request.plannedDate(),
-                    request.plannedTime(), request.servings(), null, time.today(householdId));
-            return ResponseEntity.status(HttpStatus.CREATED).body(ActionResult.of(response(householdId, plan)));
+                    request.plannedTime(), request.servings(), batchId, time.today(householdId));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(recorder.attach(ActionResult.of(response(context, plan))));
         });
     }
 
@@ -179,8 +189,11 @@ class RecipeController {
             @RequestParam LocalDate to, @RequestParam(required = false) Set<MealPlanStatus> status) {
         UUID householdId = context.requireHouseholdId();
         Function<UUID, UserRef> members = members(householdId);
-        return recipes.mealPlans(householdId, from, to, status).stream()
-                .map(plan -> MealPlanResponse.from(plan, members))
+        List<MealPlanView> plans = recipes.mealPlans(householdId, from, to, status);
+        Map<UUID, UUID> taskIds = tasks.findCookingTaskIds(householdId, context.userId(),
+                plans.stream().map(MealPlanView::id).toList());
+        return plans.stream()
+                .map(plan -> MealPlanResponse.from(plan, taskIds.get(plan.id()), members))
                 .toList();
     }
 
@@ -188,7 +201,7 @@ class RecipeController {
     ResponseEntity<?> cancel(HouseholdContext context, HttpServletRequest http, @PathVariable UUID id) {
         UUID householdId = context.requireHouseholdId();
         return idempotentRequests.execute(context, http, () -> ResponseEntity.ok(
-                ActionResult.of(response(householdId, recipes.cancel(householdId, id, null)))));
+                ActionResult.of(response(context, recipes.cancel(householdId, id, null)))));
     }
 
     @GetMapping("/meal-plans/{id}/deduction-preview")
@@ -201,17 +214,22 @@ class RecipeController {
     ResponseEntity<?> confirmCooked(HouseholdContext context, HttpServletRequest http, @PathVariable UUID id,
             @Valid @RequestBody CookConfirmationRequest request) {
         UUID householdId = context.requireHouseholdId();
-        return idempotentRequests.execute(context, http, () -> ResponseEntity.ok(ActionResult.of(response(householdId,
-                recipes.confirmCooked(householdId, context.userId(), id,
-                        request.deductions().stream().map(DeductionDto::toDeduction).toList(), null)))));
+        return idempotentRequests.execute(context, http, () -> {
+            UUID batchId = recorder.start(householdId, context.userId(), Trigger.COOK_CONFIRMED);
+            MealPlanView plan = recipes.confirmCooked(householdId, context.userId(), id,
+                    request.deductions().stream().map(DeductionDto::toDeduction).toList(), batchId);
+            return ResponseEntity.ok(recorder.attach(ActionResult.of(response(context, plan))));
+        });
     }
 
     private RecipeResponse response(UUID householdId, RecipeDetail detail) {
         return RecipeResponse.from(detail, members(householdId));
     }
 
-    private MealPlanResponse response(UUID householdId, MealPlanView plan) {
-        return MealPlanResponse.from(plan, members(householdId));
+    private MealPlanResponse response(HouseholdContext context, MealPlanView plan) {
+        UUID householdId = context.requireHouseholdId();
+        UUID taskId = tasks.findCookingTaskIds(householdId, context.userId(), List.of(plan.id())).get(plan.id());
+        return MealPlanResponse.from(plan, taskId, members(householdId));
     }
 
     private Function<UUID, UserRef> members(UUID householdId) {

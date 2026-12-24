@@ -9,7 +9,7 @@ import com.homi.pantry.application.Unit;
 
 /**
  * Published in the transaction by Done shopping (FR-SHOP-04, API.md §9.2). Rule R9 adds the
- * catalogue items to the pantry. Free-text items are only removed from the list.
+ * items to the pantry. Free-text items the user did not choose to add are only removed from the list.
  */
 public record ShoppingCompleted(UUID householdId, UUID userId, List<Item> items, UUID actionBatchId) {
 

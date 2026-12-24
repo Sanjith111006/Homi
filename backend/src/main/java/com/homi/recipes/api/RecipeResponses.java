@@ -90,16 +90,16 @@ final class RecipeResponses {
     }
 
     /**
-     * API.md §7.6 {@code MealPlan}. {@code cookingTaskId} is null until the tasks module offers a
-     * lookup by meal plan (the cooking task is created by rule R3).
+     * API.md §7.6 {@code MealPlan}. {@code cookingTaskId} is the task rule R3 created, for the member
+     * who owns it; null for everyone else, because personal tasks are private (ADR 0016).
      */
     record MealPlanResponse(UUID id, UUID recipeId, String recipeName, LocalDate plannedDate, LocalTime plannedTime,
             int servings, MealPlanStatus status, UUID cookingTaskId, UserRef createdBy, Instant cookedAt) {
 
-        static MealPlanResponse from(MealPlanView view, Function<UUID, UserRef> members) {
+        static MealPlanResponse from(MealPlanView view, UUID cookingTaskId, Function<UUID, UserRef> members) {
             return new MealPlanResponse(view.id(), view.recipeId(), view.recipeName(), view.plannedDate(),
-                    view.plannedTime(), view.servings(), view.status(), null, members.apply(view.createdByUserId()),
-                    view.cookedAt());
+                    view.plannedTime(), view.servings(), view.status(), cookingTaskId,
+                    members.apply(view.createdByUserId()), view.cookedAt());
         }
     }
 

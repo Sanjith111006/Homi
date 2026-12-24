@@ -80,7 +80,7 @@ The app runs on a free Render web service ([`render.yaml`](render.yaml)) with a 
 3. Check `https://<service-name>.onrender.com/actuator/health` returns `{"status":"UP"}`.
 4. Free services sleep after 15 idle minutes, which stops scheduled jobs. Add a free UptimeRobot HTTP monitor on the health URL every 5 minutes.
 
-Every push to `main` redeploys. Take a Neon branch snapshot before pushing a migration.
+A push to `main` redeploys once CI passes ([ADR 0019](docs/adr/0019-d10-ad3-render-and-neon.md)). Take a Neon branch snapshot before pushing a migration.
 
 ## Tests and checks
 

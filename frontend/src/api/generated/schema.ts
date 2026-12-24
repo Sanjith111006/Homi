@@ -444,7 +444,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["rules"];
-        put?: never;
+        put: operations["replaceRules"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1374,6 +1374,9 @@ export interface components {
             items: components["schemas"]["CompletedItemDto"][];
         };
         CompletedItemDto: {
+            addToPantry?: boolean;
+            /** @enum {string} */
+            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
             /** Format: date */
             expiryDate?: string;
             quantity?: components["schemas"]["QuantityDto"];
@@ -1665,14 +1668,25 @@ export interface components {
             status?: "PLANNED" | "COOKED" | "CANCELLED";
         };
         MissedChore: {
+            assignee: components["schemas"]["UserRef"] | null;
+            canComplete: boolean;
+            /** @enum {string} */
+            category: "CLEANING" | "KITCHEN" | "LAUNDRY" | "PLANTS" | "PETS" | "MAINTENANCE" | "OTHER";
             /** Format: uuid */
             choreId: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            completedBy: components["schemas"]["UserRef"] | null;
             /** Format: date */
             dueDate: string;
             dueTime: string | null;
             /** Format: uuid */
             id: string;
-            status: string;
+            isOverdue: boolean;
+            /** Format: date */
+            scheduledDate: string;
+            /** @enum {string} */
+            status: "PENDING" | "DONE" | "MISSED";
             title: string;
         };
         Notification: {
@@ -2021,6 +2035,11 @@ export interface components {
             /** @enum {string} */
             ruleId: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9" | "R10" | "R11";
         };
+        RuleToggleRequest: {
+            enabled: boolean;
+            /** @enum {string} */
+            ruleId: "R1" | "R2" | "R3" | "R4" | "R5" | "R6" | "R7" | "R8" | "R9" | "R10" | "R11";
+        };
         SettingsRequest: {
             types: components["schemas"]["NotificationTypeToggle"][];
         };
@@ -2208,6 +2227,9 @@ export interface components {
             steps?: string[];
             /** Format: int32 */
             version: number;
+        };
+        UpdateRulesRequest: {
+            rules: components["schemas"]["RuleToggleRequest"][];
         };
         UpdateTaskRequest: {
             /** Format: date */
@@ -3442,6 +3464,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleSetting"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    replaceRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRulesRequest"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

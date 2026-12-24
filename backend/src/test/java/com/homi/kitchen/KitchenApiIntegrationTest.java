@@ -102,7 +102,7 @@ class KitchenApiIntegrationTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalQuantity").value(0))
                 .andExpect(jsonPath("$.data.status", hasItem("OUT_OF_STOCK")))
-                .andExpect(jsonPath("$.linkedChanges").doesNotExist())
+                .andExpect(jsonPath("$.linkedChanges.changes[0].module").value("SHOPPING"))
                 .andExpect(jsonPath("$.warnings[0].code").value("UNIT_NEEDS_CHECK"));
         mvc.perform(api.asJson(post("/api/v1/pantry-items/" + itemId + "/adjust"), ravi,
                         Map.of("delta", 5, "setToZero", true)))
@@ -268,6 +268,156 @@ class KitchenApiIntegrationTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
         mvc.perform(get("/api/v1/shopping-items").with(owner.auth())).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    /** API.md §7.2, §9.3.1: the rules' changes come back with one batch that undoes them. */
+    @Test
+    void cookThisReturnsLinkedChangesAndTheOwnersCookingTaskAndCanBeUndone() throws Exception {
+        JsonNode cooked = cook(createRecipe("Zz undo bowl"), ravi);
+        String planId = cooked.at("/data/id").asText();
+        String taskId = cooked.at("/data/cookingTaskId").asText();
+        mvc.perform(get("/api/v1/tasks/" + taskId).with(ravi.auth()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mealPlanId").value(planId));
+        // Personal tasks are private (ADR 0016), so other members get no task ID.
+        mealPlans(ravi).andExpect(jsonPath("$[0].cookingTaskId").value(taskId));
+        mealPlans(owner).andExpect(jsonPath("$[0].id").value(planId))
+                .andExpect(jsonPath("$[0].cookingTaskId").value(nullValue()));
+        shoppingList().andExpect(jsonPath("$", hasSize(2)));
+
+        undo(cooked, ravi).andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/tasks/" + taskId).with(ravi.auth())).andExpect(status().isNotFound());
+        shoppingList().andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    /** API.md §8.7: cancelling removes the cooking task and the unbought shopping contributions. */
+    @Test
+    void cancellingAMealRemovesItsCookingTaskAndShoppingItems() throws Exception {
+        JsonNode cooked = cook(createRecipe("Zz cancelled bowl"), ravi);
+        String taskId = cooked.at("/data/cookingTaskId").asText();
+
+        mvc.perform(withKey(api.asJson(post("/api/v1/meal-plans/" + cooked.at("/data/id").asText() + "/cancel"),
+                        owner, Map.of()), UUID.randomUUID().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"))
+                .andExpect(jsonPath("$.data.cookingTaskId").value(nullValue()));
+
+        mvc.perform(get("/api/v1/tasks/" + taskId).with(ravi.auth())).andExpect(status().isNotFound());
+        shoppingList().andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void confirmingAMealDeductsThePantryAndCanBeUndone() throws Exception {
+        String itemId = read(addStock(Map.of("ingredientId", grain, "quantity", qty("500", "G")))).get("id").asText();
+        String planId = cook(createRecipe("Zz cooked bowl"), ravi).at("/data/id").asText();
+        JsonNode confirmed = read(mvc.perform(withKey(
+                        api.asJson(post("/api/v1/meal-plans/" + planId + "/cook-confirmation"), ravi,
+                                Map.of("deductions", List.of(
+                                        Map.of("ingredientId", grain, "quantity", qty("200", "G"))))),
+                        UUID.randomUUID().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkedChanges.changes", hasSize(1))));
+        pantryItem(itemId).andExpect(jsonPath("$.totalQuantity").value(300));
+
+        undo(confirmed, ravi).andExpect(status().isOk());
+
+        pantryItem(itemId).andExpect(jsonPath("$.totalQuantity").value(500));
+    }
+
+    @Test
+    void usingSomethingUpAddsItToShoppingAndCanBeUndone() throws Exception {
+        String itemId = read(addStock(Map.of("ingredientId", grain, "quantity", qty("500", "G")))).get("id").asText();
+        JsonNode adjusted = read(mvc.perform(api.asJson(post("/api/v1/pantry-items/" + itemId + "/adjust"), ravi,
+                        Map.of("setToZero", true)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkedChanges.changes[0].module").value("SHOPPING")));
+        shoppingList().andExpect(jsonPath("$", hasSize(1)));
+
+        undo(adjusted, ravi).andExpect(status().isOk());
+
+        shoppingList().andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    /** API3 (ADR 0020): a hand-typed item goes into the pantry only when the user asks for it. */
+    @Test
+    void handTypedItemsGoToThePantryOnlyWhenChosen() throws Exception {
+        String name = "Zz soap " + UUID.randomUUID().toString().substring(0, 8);
+        String wanted = boughtCustomItem(name);
+        String unwanted = boughtCustomItem("Zz gift wrap");
+
+        complete(Map.of("shoppingItemId", wanted, "addToPantry", true)).andExpect(status().isBadRequest());
+        shoppingList().andExpect(jsonPath("$", hasSize(2)));
+
+        JsonNode done = read(complete(
+                        Map.of("shoppingItemId", wanted, "quantity", qty("2", "PCS"), "addToPantry", true,
+                                "category", "CONDIMENTS"),
+                        Map.of("shoppingItemId", unwanted, "quantity", qty("1", "PCS")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(1)))
+                .andExpect(jsonPath("$.data[0].ingredient.name").value(name))
+                .andExpect(jsonPath("$.data[0].ingredient.category").value("CONDIMENTS"))
+                .andExpect(jsonPath("$.data[0].totalQuantity").value(2)));
+        shoppingList().andExpect(jsonPath("$", hasSize(0)));
+
+        // Typed again in another case: tops up the same pantry item instead of failing as a duplicate.
+        String itemId = done.at("/data/0/id").asText();
+        complete(Map.of("shoppingItemId", boughtCustomItem(name.toUpperCase()), "quantity", qty("3", "PCS"),
+                "addToPantry", true))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].id").value(itemId))
+                .andExpect(jsonPath("$.data[0].totalQuantity").value(5));
+
+        undo(done, ravi).andExpect(status().isOk());
+        pantryItem(itemId).andExpect(jsonPath("$.totalQuantity").value(3));
+    }
+
+    private String createRecipe(String name) throws Exception {
+        return read(mvc.perform(api.asJson(post("/api/v1/recipes"), ravi, recipe(name)))
+                .andExpect(status().isCreated())).get("id").asText();
+    }
+
+    /** Plans the recipe for tomorrow; the response must carry the linked changes. */
+    private JsonNode cook(String recipeId, Session session) throws Exception {
+        return read(mvc.perform(withKey(api.asJson(post("/api/v1/recipes/" + recipeId + "/cook"), session,
+                        Map.of("plannedDate", "2026-12-11", "plannedTime", "20:00", "servings", 2)),
+                        UUID.randomUUID().toString()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.linkedChanges.actionBatchId").isNotEmpty())
+                .andExpect(jsonPath("$.linkedChanges.changes[*].module", hasItem("TASKS"))));
+    }
+
+    private ResultActions mealPlans(Session session) throws Exception {
+        return mvc.perform(get("/api/v1/meal-plans").param("from", "2026-12-10").param("to", "2026-12-12")
+                .with(session.auth())).andExpect(status().isOk());
+    }
+
+    private ResultActions shoppingList() throws Exception {
+        return mvc.perform(get("/api/v1/shopping-items").with(owner.auth())).andExpect(status().isOk());
+    }
+
+    private ResultActions pantryItem(String id) throws Exception {
+        return mvc.perform(get("/api/v1/pantry-items/" + id).with(owner.auth())).andExpect(status().isOk());
+    }
+
+    private ResultActions undo(JsonNode actionResult, Session session) throws Exception {
+        String batchId = actionResult.at("/linkedChanges/actionBatchId").asText();
+        return mvc.perform(withKey(post("/api/v1/action-batches/" + batchId + "/undo").with(session.auth()),
+                UUID.randomUUID().toString()));
+    }
+
+    private String boughtCustomItem(String name) throws Exception {
+        String id = read(mvc.perform(api.asJson(post("/api/v1/shopping-items"), ravi, Map.of("customName", name)))
+                .andExpect(status().isCreated())).get("id").asText();
+        mvc.perform(api.asJson(patch("/api/v1/shopping-items/" + id), ravi, Map.of("bought", true)))
+                .andExpect(status().isOk());
+        return id;
+    }
+
+    @SafeVarargs
+    private ResultActions complete(Map<String, Object>... items) throws Exception {
+        return mvc.perform(withKey(api.asJson(post("/api/v1/shopping/complete"), ravi,
+                Map.of("items", List.of(items))), UUID.randomUUID().toString()));
     }
 
     private String createIngredient(String name, String unit) throws Exception {

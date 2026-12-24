@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 import com.homi.common.error.ErrorCode;
 import com.homi.common.error.HomiException;
+import com.homi.pantry.application.IngredientService;
 import com.homi.pantry.application.PantryQueryService;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.IngredientCategory;
@@ -37,14 +38,16 @@ public class ShoppingService {
     private final ShoppingItemRepository shopping;
     private final ShoppingCommandService commands;
     private final PantryQueryService pantry;
+    private final IngredientService ingredients;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     ShoppingService(ShoppingItemRepository shopping, ShoppingCommandService commands, PantryQueryService pantry,
-            ApplicationEventPublisher events, Clock clock) {
+            IngredientService ingredients, ApplicationEventPublisher events, Clock clock) {
         this.shopping = shopping;
         this.commands = commands;
         this.pantry = pantry;
+        this.ingredients = ingredients;
         this.events = events;
         this.clock = clock;
     }
@@ -65,8 +68,13 @@ public class ShoppingService {
     public record AddResult(ShoppingItemView item, boolean created) {
     }
 
-    /** One bought line confirmed on the Done shopping screen (J3). Quantity is required for catalogue items. */
-    public record CompletedLine(UUID shoppingItemId, BigDecimal quantity, Unit unit, LocalDate expiryDate) {
+    /**
+     * One bought line confirmed on the Done shopping screen (J3). A free-text item goes into the pantry
+     * only when {@code addToPantry} is set (API3); {@code category} is for the ingredient created for it.
+     * Quantity is required for everything that goes into the pantry.
+     */
+    public record CompletedLine(UUID shoppingItemId, BigDecimal quantity, Unit unit, LocalDate expiryDate,
+            boolean addToPantry, IngredientCategory category) {
     }
 
     /** Sorted by category, then name; bought items last (API.md §8.8). */
@@ -158,8 +166,8 @@ public class ShoppingService {
 
     /**
      * {@code POST /shopping/complete} (J3, FR-SHOP-04). Removes the confirmed bought lines and
-     * publishes {@link ShoppingCompleted}; rule R9 adds the catalogue items to the pantry in the
-     * same transaction.
+     * publishes {@link ShoppingCompleted}; rule R9 adds the items to the pantry in the same
+     * transaction. Free-text items are included only if the user chose to add them (API3).
      */
     public ShoppingCompleted completeShopping(UUID householdId, UUID userId, List<CompletedLine> lines,
             UUID actionBatchId) {
@@ -172,11 +180,13 @@ public class ShoppingService {
             if (!item.isBought()) {
                 throw new HomiException(ErrorCode.INVALID_STATE, "Only ticked items can be completed");
             }
-            if (item.getIngredientId() != null) {
+            if (item.getIngredientId() != null || line.addToPantry()) {
                 if (line.quantity() == null || line.unit() == null || line.quantity().signum() <= 0) {
                     throw new HomiException(ErrorCode.VALIDATION_FAILED, "Quantity is required for pantry items");
                 }
-                forPantry.add(new ShoppingCompleted.Item(item.getIngredientId(), line.quantity(), line.unit(),
+                UUID ingredientId = item.getIngredientId() != null ? item.getIngredientId()
+                        : ingredients.findOrCreate(householdId, item.getCustomName(), line.category(), line.unit());
+                forPantry.add(new ShoppingCompleted.Item(ingredientId, line.quantity(), line.unit(),
                         line.expiryDate()));
             }
             shopping.delete(item);

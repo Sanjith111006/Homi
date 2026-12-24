@@ -11,7 +11,8 @@ services:
     # frankfurt ↔ eu-central-1, singapore ↔ ap-southeast-1, virginia ↔ us-east-1).
     region: oregon
     branch: main
-    autoDeploy: true
+    # Deploy only when CI has passed on the commit (ARCHITECTURE.md §16.5)
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /actuator/health
