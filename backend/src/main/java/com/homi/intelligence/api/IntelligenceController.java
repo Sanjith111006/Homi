@@ -10,13 +10,18 @@ import com.homi.intelligence.application.BriefingService;
 import com.homi.intelligence.application.RuleSettingsService;
 import com.homi.intelligence.application.UndoService;
 import com.homi.intelligence.application.WhatsNextService;
+import com.homi.intelligence.domain.RuleId;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -67,8 +72,26 @@ class IntelligenceController {
 
     @GetMapping("/household/rules")
     List<RuleSettingResponse> rules(HouseholdContext context) {
-        return ruleSettings.list(context).stream()
+        return responses(ruleSettings.list(context));
+    }
+
+    /** Saves the toggles (US-75). Owner only, which the service checks before the list itself. */
+    @PutMapping("/household/rules")
+    List<RuleSettingResponse> replaceRules(HouseholdContext context, @Valid @RequestBody UpdateRulesRequest request) {
+        return responses(ruleSettings.replace(context, request.rules().stream()
+                .map(rule -> new RuleSettingsService.Toggle(rule.ruleId(), rule.enabled()))
+                .toList()));
+    }
+
+    private static List<RuleSettingResponse> responses(List<RuleSettingsService.RuleSetting> settings) {
+        return settings.stream()
                 .map(rule -> new RuleSettingResponse(rule.ruleId(), rule.name(), rule.description(), rule.enabled()))
                 .toList();
+    }
+
+    record UpdateRulesRequest(@NotNull List<@NotNull @Valid RuleToggleRequest> rules) {
+    }
+
+    record RuleToggleRequest(@NotNull RuleId ruleId, @NotNull Boolean enabled) {
     }
 }
