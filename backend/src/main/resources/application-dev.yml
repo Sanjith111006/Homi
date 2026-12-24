@@ -1,5 +1,8 @@
 # Local development (ARCHITECTURE.md §13.1): http cookies, SQL logging, Swagger on.
 spring:
+  flyway:
+    # Demo household data (DR-07) is loaded only in dev and demo, never in prod (DATABASE.md §11.4).
+    locations: classpath:db/migration,classpath:db/seed,classpath:db/demo
   jpa:
     show-sql: false
     properties:

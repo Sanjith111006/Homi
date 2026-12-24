@@ -10,6 +10,8 @@ import java.util.UUID;
 
 import com.homi.common.error.ValidationException;
 import com.homi.common.security.HouseholdContext;
+import com.homi.common.web.ActionBatchRecorder;
+import com.homi.common.web.ActionBatchRecorder.Trigger;
 import com.homi.common.web.ActionResult;
 import com.homi.common.web.PageResponse;
 import com.homi.household.application.HouseholdDirectory;
@@ -28,7 +30,7 @@ import com.homi.pantry.application.PantryViews;
 import com.homi.pantry.application.PantryViews.ListQuery;
 import com.homi.pantry.application.PantryViews.PantryItemView;
 import com.homi.pantry.application.IngredientCategory;
-import com.homi.pantry.domain.PantryChangeReason;
+import com.homi.pantry.application.PantryChangeReason;
 import com.homi.pantry.domain.PantryItemStatus;
 import com.homi.pantry.domain.StorageLocation;
 
@@ -60,13 +62,15 @@ class PantryController {
     private final IngredientService ingredients;
     private final HouseholdDirectory directory;
     private final HouseholdTime time;
+    private final ActionBatchRecorder recorder;
 
     PantryController(PantryService pantry, IngredientService ingredients, HouseholdDirectory directory,
-            HouseholdTime time) {
+            HouseholdTime time, ActionBatchRecorder recorder) {
         this.pantry = pantry;
         this.ingredients = ingredients;
         this.directory = directory;
         this.time = time;
+        this.recorder = recorder;
     }
 
     @GetMapping("/ingredients")
@@ -133,20 +137,23 @@ class PantryController {
     ActionResult<PantryItemResponse> adjust(HouseholdContext context, @PathVariable UUID id,
             @Valid @RequestBody AdjustRequest request) {
         UUID householdId = context.requireHouseholdId();
+        UUID actionBatchId = recorder.start(householdId, context.userId(), Trigger.PANTRY_ADJUSTED);
         PantryViews.AdjustResult result = pantry.adjust(householdId, context.userId(), id, request.delta(),
-                Boolean.TRUE.equals(request.setToZero()), request.batchId(), null, time.today(householdId));
+                Boolean.TRUE.equals(request.setToZero()), request.batchId(), actionBatchId,
+                time.today(householdId));
         List<ActionResult.Warning> warnings = result.clamped()
                 ? List.of(new ActionResult.Warning("UNIT_NEEDS_CHECK",
                         "That was more than you had, so this item is now at 0."))
                 : List.of();
-        return new ActionResult<>(response(householdId, result.item()), null, List.of(), warnings);
+        return recorder.attach(new ActionResult<>(response(householdId, result.item()), null, List.of(), warnings));
     }
 
     @PostMapping("/pantry-batches/{id}/discard")
     ActionResult<PantryItemResponse> discard(HouseholdContext context, @PathVariable UUID id) {
         UUID householdId = context.requireHouseholdId();
-        return ActionResult.of(response(householdId,
-                pantry.discardBatch(householdId, context.userId(), id, null, time.today(householdId))));
+        UUID actionBatchId = recorder.start(householdId, context.userId(), Trigger.PANTRY_ADJUSTED);
+        return recorder.attach(ActionResult.of(response(householdId,
+                pantry.discardBatch(householdId, context.userId(), id, actionBatchId, time.today(householdId)))));
     }
 
     @PostMapping("/pantry-batches/{id}/keep")

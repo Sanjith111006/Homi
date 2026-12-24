@@ -519,7 +519,7 @@ Endpoints that can trigger intelligence rules (Section 9.3) return an `ActionRes
 
 **`IngredientAvailability`** (R/O): `ingredient`, `needed` (`Quantity`), `have` (`Quantity` or null), `state` (`AVAILABLE`, `NOT_ENOUGH`, `MISSING`, `CHECK_QUANTITY`, `STAPLE`), `isEssential`.
 
-**`MealPlan`** (R/O): `id`, `recipeId` (nullable), `recipeName`, `plannedDate`, `plannedTime`, `servings`, `status` (`PLANNED`, `COOKED`, `CANCELLED`), `cookingTaskId`, `createdBy`, `cookedAt`.
+**`MealPlan`** (R/O): `id`, `recipeId` (nullable), `recipeName`, `plannedDate`, `plannedTime`, `servings`, `status` (`PLANNED`, `COOKED`, `CANCELLED`), `cookingTaskId` (null unless the task is the caller's own, ADR 0016), `createdBy`, `cookedAt`.
 
 **`DeductionPreview`** (R/O): `mealPlanId`, `lines` (array of `{ pantryItemId (nullable), ingredient, deduct (Quantity), currentlyHave (Quantity or null), remainingAfter (Quantity or null), state }`).
 
@@ -681,7 +681,7 @@ The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The toke
 | POST | `/shopping-items` | MEMBER | Add manually (US-50) | `ingredientId` **or** `customName`; optional `quantity` | `201 ShoppingItem` (new) or `200 ShoppingItem` (merged, FR-SHOP-03) | — |
 | PATCH | `/shopping-items/{id}` | MEMBER | Change quantity or tick/untick | `quantity`, `bought` | `200 ShoppingItem` | — |
 | DELETE | `/shopping-items/{id}` | MEMBER | Remove | — | `204` | Removes all sources |
-| POST | `/shopping/complete` | MEMBER | **Done shopping** (J3, FR-SHOP-04, R9) | `items`: array of `{ shoppingItemId, quantity: Quantity, expiryDate (optional) }` for bought items | `200` **AR** (`data`: array of updated `PantryItem`) | **IK**. Catalogue items are added to the pantry; custom-name items are only removed from the list. **[API DECISION NEEDED: API3]** |
+| POST | `/shopping/complete` | MEMBER | **Done shopping** (J3, FR-SHOP-04, R9) | `items`: array of `{ shoppingItemId, quantity: Quantity, expiryDate (optional), addToPantry (optional), category (optional) }` for bought items | `200` **AR** (`data`: array of updated `PantryItem`) | **IK**. Catalogue items are added to the pantry. Custom-name items are only removed from the list, unless `addToPantry` is `true` (default `false`): then `quantity` is required and the ingredient with that name is used, or created with `category` (default `OTHER`) (API3, ADR 0020) |
 | GET | `/shopping/export` | MEMBER | Copy as text (FR-SHOP-05) | — | `200 text/plain` | Unbought items grouped by category, one per line with quantity |
 
 ### 8.9 Wardrobe
@@ -761,8 +761,8 @@ Modules communicate only through public service interfaces and domain events (AR
 | pantry | `PantryCommandService` | Deduct quantity (earliest expiry first); add stock (with batch merge); restore a previous batch state (undo) | intelligence (R5, R9, undo) |
 | recipes | `RecipeQueryService` | Top recipe for a meal type; recipes using an ingredient | intelligence (briefing, R6) |
 | shopping | `ShoppingCommandService` | Add or merge item with source and `sourceKey`; remove a meal plan's contributions; count open items | intelligence (R1, R2), recipes (cancel) |
-| tasks | `TaskCommandService` | Create rule task with `sourceKey` and reminder; delete task by meal plan. Suggested reminders (R7, R10) are created by the client with `POST /tasks` | intelligence (R3, undo) |
-| tasks | `TaskQueryService` | Overdue, due-soon and next-unlocked-step tasks for a user | intelligence (What's Next, briefing) |
+| tasks | `TaskCommandService` | Create rule task with `sourceKey` and reminder; delete task by meal plan. Suggested reminders (R7, R10) are created by the client with `POST /tasks` | intelligence (R3, undo), recipes (cancel meal) |
+| tasks | `TaskQueryService` | Overdue, due-soon and next-unlocked-step tasks for a user; the user's cooking task per meal plan | intelligence (What's Next, briefing), recipes |
 | homecare | `ChoreQueryService` | Today's, overdue and yesterday-missed occurrences for a user | intelligence |
 | wardrobe | `OutfitQueryService` | Today's best suggestion for a user (College/Office on weekdays, Casual at weekends) | intelligence (briefing) |
 | wardrobe | `OutfitCommandService` | Undo a "Wear today" (remove the wear, restore last-worn dates) | intelligence (undo) |

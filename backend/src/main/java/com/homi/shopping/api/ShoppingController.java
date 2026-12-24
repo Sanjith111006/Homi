@@ -11,6 +11,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.homi.common.security.HouseholdContext;
+import com.homi.common.web.ActionBatchRecorder;
+import com.homi.common.web.ActionBatchRecorder.Trigger;
 import com.homi.common.web.ActionResult;
 import com.homi.common.web.IdempotentRequests;
 import com.homi.common.web.UserRef;
@@ -27,7 +29,7 @@ import com.homi.shopping.application.ShoppingCompleted;
 import com.homi.shopping.application.ShoppingService;
 import com.homi.shopping.application.ShoppingService.CompletedLine;
 import com.homi.shopping.application.ShoppingService.ShoppingItemView;
-import com.homi.shopping.domain.ShoppingSource;
+import com.homi.shopping.application.ShoppingSource;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -61,15 +63,18 @@ class ShoppingController {
     private final HouseholdDirectory directory;
     private final HouseholdTime time;
     private final IdempotentRequests idempotentRequests;
+    private final ActionBatchRecorder recorder;
 
     ShoppingController(ShoppingService shopping, PantryService pantry, RecipeQueryService recipes,
-            HouseholdDirectory directory, HouseholdTime time, IdempotentRequests idempotentRequests) {
+            HouseholdDirectory directory, HouseholdTime time, IdempotentRequests idempotentRequests,
+            ActionBatchRecorder recorder) {
         this.shopping = shopping;
         this.pantry = pantry;
         this.recipes = recipes;
         this.directory = directory;
         this.time = time;
         this.idempotentRequests = idempotentRequests;
+        this.recorder = recorder;
     }
 
     record QuantityDto(@NotNull @Positive @Digits(integer = 9, fraction = 3) BigDecimal amount, @NotNull Unit unit) {
@@ -83,7 +88,9 @@ class ShoppingController {
     record UpdateItemRequest(@Valid QuantityDto quantity, Boolean bought) {
     }
 
-    record CompletedItemDto(@NotNull UUID shoppingItemId, @Valid QuantityDto quantity, LocalDate expiryDate) {
+    /** {@code addToPantry} and {@code category} matter only for free-text items (API3). */
+    record CompletedItemDto(@NotNull UUID shoppingItemId, @Valid QuantityDto quantity, LocalDate expiryDate,
+            Boolean addToPantry, IngredientCategory category) {
     }
 
     record CompleteRequest(@NotEmpty @Size(max = 200) List<@NotNull @Valid CompletedItemDto> items) {
@@ -135,7 +142,7 @@ class ShoppingController {
 
     /**
      * Done shopping. The pantry items are added by rule R9 in the same transaction; the response
-     * returns the current pantry items for the catalogue ingredients that were bought.
+     * returns the current pantry items for everything that was added.
      */
     @PostMapping("/shopping/complete")
     ResponseEntity<?> complete(HouseholdContext context, HttpServletRequest http,
@@ -144,10 +151,12 @@ class ShoppingController {
         List<CompletedLine> lines = request.items().stream()
                 .map(item -> new CompletedLine(item.shoppingItemId(),
                         item.quantity() == null ? null : item.quantity().amount(),
-                        item.quantity() == null ? null : item.quantity().unit(), item.expiryDate()))
+                        item.quantity() == null ? null : item.quantity().unit(), item.expiryDate(),
+                        Boolean.TRUE.equals(item.addToPantry()), item.category()))
                 .toList();
         return idempotentRequests.execute(context, http, () -> {
-            ShoppingCompleted completed = shopping.completeShopping(householdId, context.userId(), lines, null);
+            UUID batchId = recorder.start(householdId, context.userId(), Trigger.SHOPPING_COMPLETED);
+            ShoppingCompleted completed = shopping.completeShopping(householdId, context.userId(), lines, batchId);
             Set<UUID> ingredientIds = completed.items().stream()
                     .map(ShoppingCompleted.Item::ingredientId)
                     .collect(Collectors.toSet());
@@ -156,7 +165,7 @@ class ShoppingController {
                     time.today(householdId)).stream()
                     .map(view -> PantryItemResponse.from(view, members))
                     .toList();
-            return ResponseEntity.ok(ActionResult.of(items));
+            return ResponseEntity.ok(recorder.attach(ActionResult.of(items)));
         });
     }
 

@@ -1,5 +1,6 @@
 package com.homi.recipes.domain;
 
+import com.homi.recipes.application.MealType;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

@@ -9,6 +9,7 @@ import com.homi.tasks.domain.TaskSource;
 import com.homi.tasks.persistence.TaskRepository;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +82,17 @@ class TaskModuleInterfaces implements TaskQueryService, TaskCommandService {
         return parents.stream()
                 .flatMap(parent -> nextStep(parent, stepsByParent.getOrDefault(parent.getId(), List.of())).stream())
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UUID> findCookingTaskIds(UUID householdId, UUID userId, Collection<UUID> mealPlanIds) {
+        if (mealPlanIds.isEmpty()) {
+            return Map.of();
+        }
+        return tasks.findByHouseholdIdAndUserIdAndMealPlanIdIn(householdId, userId, mealPlanIds).stream()
+                .collect(Collectors.toMap(task -> task.getMealPlanId().orElseThrow(), Task::getId,
+                        (first, second) -> first));
     }
 
     @Override

@@ -12,7 +12,7 @@ import com.homi.database.PostgresIntegrationTest;
 import com.homi.database.TestHouseholds;
 import com.homi.shopping.domain.ShoppingItem;
 import com.homi.shopping.domain.ShoppingItemSource;
-import com.homi.shopping.domain.ShoppingSource;
+import com.homi.shopping.application.ShoppingSource;
 
 import jakarta.persistence.EntityManager;
 

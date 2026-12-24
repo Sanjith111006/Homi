@@ -22,7 +22,6 @@ import com.homi.pantry.application.PantryViews.LogEntryView;
 import com.homi.pantry.application.PantryViews.PantryItemView;
 import com.homi.pantry.domain.BatchStatus;
 import com.homi.pantry.domain.PantryBatch;
-import com.homi.pantry.domain.PantryChangeReason;
 import com.homi.pantry.domain.PantryItem;
 import com.homi.pantry.domain.PantryItemStatus;
 import com.homi.pantry.domain.PantryStatusRules;

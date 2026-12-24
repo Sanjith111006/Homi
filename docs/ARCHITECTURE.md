@@ -1026,7 +1026,7 @@ End-to-end tests run on pull requests to `main` that touch more than one module,
 | Secrets | Set in the host's secret settings, never in the workflow file |
 | Post-deploy check | Automated smoke test: health endpoint, login with a test account, load Home |
 
-**[ARCH DECISION NEEDED: AD3]** Hosting provider for the application container and managed PostgreSQL (links to PRD D10). Recommendation: any provider that offers (a) container deployment from GitHub with HTTPS, (b) a managed PostgreSQL with daily backups, and (c) a free or student tier. Avoid providers whose free tier sleeps the app if live reminders are needed during evaluation, since a sleeping app cannot run scheduled jobs.
+**Hosting (AD3, PRD D10, decided in ADR 0019):** a free Render web service with a free Neon PostgreSQL database, kept awake by an external health-check monitor. The criteria were: any provider that offers (a) container deployment from GitHub with HTTPS, (b) a managed PostgreSQL with daily backups, and (c) a free or student tier. Avoid providers whose free tier sleeps the app if live reminders are needed during evaluation, since a sleeping app cannot run scheduled jobs.
 
 ---
 

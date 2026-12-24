@@ -75,6 +75,9 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     List<Task> findByHouseholdIdAndMealPlanId(UUID householdId, UUID mealPlanId);
 
+    List<Task> findByHouseholdIdAndUserIdAndMealPlanIdIn(UUID householdId, UUID userId,
+                                                         Collection<UUID> mealPlanIds);
+
     /** Pending top-level tasks of a user due on or before a date, for the query interface. */
     @Query("""
             select t from Task t

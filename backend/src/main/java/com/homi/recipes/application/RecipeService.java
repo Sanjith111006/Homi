@@ -34,7 +34,6 @@ import com.homi.recipes.domain.AvailabilityState;
 import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.MealPlan;
 import com.homi.recipes.domain.MealPlanStatus;
-import com.homi.recipes.domain.MealType;
 import com.homi.recipes.domain.Recipe;
 import com.homi.recipes.domain.RecipeMatch;
 import com.homi.recipes.domain.RecipeRanking;
@@ -42,6 +41,7 @@ import com.homi.recipes.domain.RecipeRanking.RankedRecipe;
 import com.homi.recipes.persistence.FavouriteRecipeRepository;
 import com.homi.recipes.persistence.MealPlanRepository;
 import com.homi.recipes.persistence.RecipeRepository;
+import com.homi.tasks.application.TaskCommandService;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -67,17 +67,19 @@ public class RecipeService implements RecipeQueryService {
     private final FavouriteRecipeRepository favourites;
     private final RecipeMatching matching;
     private final PantryQueryService pantry;
+    private final TaskCommandService tasks;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RecipeService(RecipeRepository recipes, MealPlanRepository mealPlans, FavouriteRecipeRepository favourites,
-            RecipeMatching matching, PantryQueryService pantry,
+            RecipeMatching matching, PantryQueryService pantry, TaskCommandService tasks,
             ApplicationEventPublisher events, Clock clock) {
         this.recipes = recipes;
         this.mealPlans = mealPlans;
         this.favourites = favourites;
         this.matching = matching;
         this.pantry = pantry;
+        this.tasks = tasks;
         this.events = events;
         this.clock = clock;
     }
@@ -240,7 +242,7 @@ public class RecipeService implements RecipeQueryService {
                 .toList();
     }
 
-    /** {@code POST /meal-plans/{id}/cancel}. Shopping removes the unbought contributions on {@link MealPlanCancelled}. */
+    /** {@code POST /meal-plans/{id}/cancel}. Shopping removes its unbought items on {@link MealPlanCancelled}. */
     public MealPlanView cancel(UUID householdId, UUID mealPlanId, UUID actionBatchId) {
         MealPlan plan = findPlan(householdId, mealPlanId);
         cancelPlan(plan, actionBatchId);
@@ -346,6 +348,7 @@ public class RecipeService implements RecipeQueryService {
     private void cancelPlan(MealPlan plan, UUID actionBatchId) {
         requirePlanned(plan);
         plan.cancel();
+        tasks.deleteByMealPlan(plan.getHouseholdId(), plan.getId());
         events.publishEvent(new MealPlanCancelled(plan.getHouseholdId(), plan.getId(), actionBatchId));
     }
 

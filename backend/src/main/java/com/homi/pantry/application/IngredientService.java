@@ -79,6 +79,16 @@ public class IngredientService {
         return IngredientView.of(ingredients.save(created));
     }
 
+    /**
+     * The visible ingredient with this name, or a new custom one. Used when a hand-typed shopping item
+     * goes into the pantry (API3), where an existing name is a match, not an error.
+     */
+    public UUID findOrCreate(UUID householdId, String name, IngredientCategory category, Unit unit) {
+        List<Ingredient> existing = ingredients.findVisibleByName(householdId, name.strip());
+        return existing.isEmpty() ? createCustom(householdId, name, category, unit, null).id()
+                : existing.getFirst().getId();
+    }
+
     /** Escapes LIKE wildcards so user input is matched literally (PostgreSQL's default escape is {@code \}). */
     static String escapeLike(String value) {
         return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");

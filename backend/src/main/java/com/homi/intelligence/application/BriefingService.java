@@ -14,7 +14,7 @@ import com.homi.pantry.application.PantryQueryService;
 import com.homi.pantry.application.PantryQueryService.ExpiringBatch;
 import com.homi.recipes.application.RecipeQueryService;
 import com.homi.recipes.application.RecipeViews.RecipeCard;
-import com.homi.recipes.domain.MealType;
+import com.homi.recipes.application.MealType;
 import com.homi.tasks.application.TaskQueryService;
 import com.homi.tasks.application.TaskQueryService.TaskSummary;
 import com.homi.wardrobe.application.OutfitQueryService;
