@@ -14,9 +14,19 @@ function onHouseholdRequired(error: unknown, client: QueryClient) {
   }
 }
 
+/** 409 STALE_VERSION: load the latest data, so the open form shows it and the next save can work (API.md §14.3). */
+function onStaleVersion(error: unknown, client: QueryClient) {
+  if (isApiError(error) && error.code === 'STALE_VERSION') void client.invalidateQueries();
+}
+
 export const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({ onError: (error) => onHouseholdRequired(error, queryClient) }),
-  mutationCache: new MutationCache({ onError: (error) => onHouseholdRequired(error, queryClient) }),
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      onHouseholdRequired(error, queryClient);
+      onStaleVersion(error, queryClient);
+    },
+  }),
   defaultOptions: {
     queries: {
       // The API client already retries network errors on GET (API.md §14.3).

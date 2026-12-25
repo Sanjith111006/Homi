@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,23 +25,26 @@ import {
 } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
 import { FormErrorSummary } from '@/components/forms/FormErrorSummary';
+import { PhotoField } from '@/components/forms/PhotoField';
+import { photoUploadMessage, usePhotoDraft } from '@/components/forms/usePhotoDraft';
 import formStyles from '@/components/forms/forms.module.css';
 import { page } from '@/app/layout/page';
 import { IngredientPicker } from '@/features/pantry';
 import { applyServerFieldErrors } from '@/lib/errors/fieldErrors';
+import { isApiError } from '@/lib/errors/ApiError';
 import { errorMessage } from '@/lib/errors/messages';
 import { CUISINE_LABELS, DIET_LONG_LABELS, DIFFICULTY_LABELS, MEAL_TYPE_LABELS } from '@/lib/format/labels';
 import { UNIT_OPTIONS } from '@/lib/format/quantity';
-import { useCreateRecipe, useRecipe, useUpdateRecipe } from '../api/queries';
+import { useCreateRecipe, useRecipe, useRemoveRecipePhoto, useUpdateRecipe, useUploadRecipePhoto } from '../api/queries';
 import styles from './RecipeFormPage.module.css';
 
 const schema = z.object({
-  name: z.string().trim().min(1, 'Enter a recipe name').max(80, 'Keep the name under 80 characters'),
-  description: z.string().max(300, 'Keep the description under 300 characters'),
+  name: z.string().trim().min(1, 'Enter a recipe name').max(100, 'Keep the name to 100 characters'),
+  description: z.string().max(500, 'Keep the description to 500 characters'),
   cuisine: z.enum(['INDIAN', 'INDO_CHINESE', 'ITALIAN', 'MEXICAN', 'CONTINENTAL', 'OTHER']),
   diet: z.enum(['VEGETARIAN', 'VEGAN', 'EGGETARIAN', 'NON_VEGETARIAN']),
   mealTypes: z.array(z.enum(['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'])).min(1, 'Pick at least one meal'),
-  prepMinutes: z.string().refine((v) => Number(v) >= 1 && Number(v) <= 600, 'Enter minutes from 1 to 600'),
+  prepMinutes: z.string().refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 600, 'Enter minutes from 1 to 600'),
   difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']),
   servings: z.string().refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 20, 'Enter 1 to 20 servings'),
   ingredients: z
@@ -49,13 +52,21 @@ const schema = z.object({
       z.object({
         ingredientId: z.string().min(1, 'Choose an ingredient from the list'),
         name: z.string(),
-        amount: z.string().refine((v) => Number(v) > 0, 'Enter a quantity above 0'),
+        amount: z.string().refine((v) => Number(v) > 0, 'Enter a quantity above 0').refine((v) => !/\.\d{4,}$/.test(v), 'Use up to 3 decimal places'),
         unit: z.string(),
         isEssential: z.boolean(),
       }),
     )
-    .min(1, 'Add at least one ingredient'),
-  steps: z.array(z.object({ text: z.string().trim().min(1, 'Describe this step or remove it').max(500, 'Keep each step under 500 characters') })).min(1, 'Add at least one step'),
+    .min(1, 'Add at least one ingredient')
+    .max(40, 'Use up to 40 ingredients')
+    .superRefine((rows, ctx) => {
+      rows.forEach((row, i) => {
+        if (row.ingredientId && rows.findIndex((r) => r.ingredientId === row.ingredientId) < i) {
+          ctx.addIssue({ code: 'custom', path: [i, 'ingredientId'], message: 'This ingredient is already in the list' });
+        }
+      });
+    }),
+  steps: z.array(z.object({ text: z.string().trim().min(1, 'Describe this step or remove it').max(1000, 'Keep each step to 1000 characters') })).min(1, 'Add at least one step').max(30, 'Use up to 30 steps'),
 });
 type Values = z.infer<typeof schema>;
 
@@ -125,15 +136,38 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
   const toast = useToast();
   const create = useCreateRecipe();
   const update = useUpdateRecipe();
+  const uploadPhoto = useUploadRecipePhoto();
+  const removePhoto = useRemoveRecipePhoto();
+  const photo = usePhotoDraft(recipe?.imageUrl ?? null);
   const [pickerKeys, setPickerKeys] = useState<Record<number, number>>({});
   const form = useForm<Values>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: recipe ? fromRecipe(recipe) : EMPTY });
   const { control, register, handleSubmit, formState, setValue, setError, watch, reset } = form;
   const ingredients = useFieldArray({ control, name: 'ingredients' });
   const steps = useFieldArray({ control, name: 'steps' });
 
+  // The recipe refetches when the window gets focus again (after taking a photo, for one) and changes with the pantry.
+  // Unsaved edits stay, with the version they are based on, until a save finds a newer one (API.md §14.3).
+  const base = useRef(recipe);
+  const { isDirty } = formState;
   useEffect(() => {
-    if (recipe) reset(fromRecipe(recipe));
-  }, [recipe, reset]);
+    if (!recipe || isDirty) return;
+    base.current = recipe;
+    reset(fromRecipe(recipe));
+  }, [recipe, isDirty, reset]);
+
+  const savePhoto = async (id: string): Promise<string | null> => {
+    try {
+      if (photo.file) {
+        const res = await uploadPhoto.mutateAsync({ id, file: photo.file });
+        if (res.warnings.some((w) => w.code === 'IMAGE_UPLOAD_FAILED')) throw new Error('upload');
+      } else if (photo.removed && recipe?.imageUrl) {
+        await removePhoto.mutateAsync(id);
+      }
+      return null;
+    } catch (e) {
+      return photo.file ? photoUploadMessage(e, 'recipe') : `Couldn't remove the photo. ${errorMessage(e)}`;
+    }
+  };
 
   const onSubmit = handleSubmit(
     async (v) => {
@@ -150,10 +184,18 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
         steps: v.steps.map((s) => s.text.trim()),
       };
       try {
-        const saved = recipe ? await update.mutateAsync({ id: recipe.id, ...body, version: recipe.version }) : await create.mutateAsync(body);
-        toast.show({ message: recipe ? 'Recipe saved' : 'Recipe added', tone: 'success' });
+        const saved = recipe ? await update.mutateAsync({ id: recipe.id, ...body, version: (base.current ?? recipe).version }) : await create.mutateAsync(body);
+        const done = recipe ? 'Recipe saved' : 'Recipe added';
+        const photoProblem = await savePhoto(saved.id);
+        if (photoProblem) toast.show({ message: `${done}. ${photoProblem}`, tone: 'info', duration: 6000 });
+        else toast.show({ message: done, tone: 'success' });
         navigate(`/kitchen/recipes/${saved.id}`, { replace: true });
       } catch (e) {
+        // Drop the edits so the latest version, which the query client is loading, can replace them.
+        if (recipe && isApiError(e) && e.code === 'STALE_VERSION') {
+          base.current = recipe;
+          reset(fromRecipe(recipe));
+        }
         if (!applyServerFieldErrors(e, setError)) toast.show({ message: errorMessage(e), tone: 'error' });
       }
     },
@@ -165,7 +207,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
   const errors = formState.errors;
   const errorCount = Object.keys(errors).length;
-  const saving = create.isPending || update.isPending;
+  const saving = create.isPending || update.isPending || uploadPhoto.isPending || removePhoto.isPending;
   const mealTypes = watch('mealTypes');
 
   return (
@@ -176,8 +218,8 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
 
         <section aria-labelledby="basics" className={styles.section}>
           <SectionHeading id="basics" title="Basics" first />
-          <TextField label="Recipe name" maxLength={80} {...register('name')} error={errors.name?.message} />
-          <TextAreaField label="Short description" optional rows={2} maxLength={300} {...register('description')} error={errors.description?.message} />
+          <TextField label="Recipe name" maxLength={100} {...register('name')} error={errors.name?.message} />
+          <TextAreaField label="Short description" optional rows={2} maxLength={500} {...register('description')} error={errors.description?.message} />
           <div className={styles.pair}>
             <SelectField label="Cuisine" options={(Object.keys(CUISINE_LABELS) as Cuisine[]).map((c) => ({ value: c, label: CUISINE_LABELS[c] }))} {...register('cuisine')} />
             <SelectField label="Diet" options={(Object.keys(DIET_LONG_LABELS) as Diet[]).map((d) => ({ value: d, label: DIET_LONG_LABELS[d] }))} {...register('diet')} />
@@ -300,7 +342,7 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
                 <span className={formStyles.stepNumber} aria-hidden>
                   {i + 1}.
                 </span>
-                <TextAreaField label={`Step ${i + 1}`} hideLabel rows={2} maxLength={500} {...register(`steps.${i}.text`)} error={errors.steps?.[i]?.text?.message} />
+                <TextAreaField label={`Step ${i + 1}`} hideLabel rows={2} maxLength={1000} {...register(`steps.${i}.text`)} error={errors.steps?.[i]?.text?.message} />
                 <IconButton icon={ArrowUp} label={`Move step ${i + 1} up`} disabled={i === 0} onClick={() => steps.move(i, i - 1)} showTooltip={false} />
                 <IconButton icon={ArrowDown} label={`Move step ${i + 1} down`} disabled={i === steps.fields.length - 1} onClick={() => steps.move(i, i + 1)} showTooltip={false} />
                 <IconButton icon={X} label={`Remove step ${i + 1}`} disabled={steps.fields.length === 1} onClick={() => steps.remove(i)} showTooltip={false} />
@@ -314,7 +356,12 @@ function RecipeForm({ recipe }: { recipe?: Recipe }) {
           </div>
         </section>
 
-        <div className={styles.saveBar}>
+        <section aria-labelledby="photo-h" className={styles.section}>
+          <SectionHeading id="photo-h" title="Photo" first />
+          <PhotoField photo={photo} alt="Selected recipe photo" fit="cover" hideLegend />
+        </section>
+
+        <div className={styles.saveBar} data-action-bar>
           <Button type="button" variant="ghost" onClick={() => navigate(-1)} disabled={saving}>
             Cancel
           </Button>

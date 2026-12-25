@@ -96,6 +96,10 @@ export class Api {
     return this.send<T>('PUT', path, data);
   }
 
+  patch<T>(path: string, data?: unknown): Promise<T> {
+    return this.send<T>('PATCH', path, data);
+  }
+
   /** A catalogue ingredient by name (DATABASE.md seed), for pantry, shopping and recipe data. */
   async ingredient(name: string): Promise<{ id: string; name: string; canonicalUnit: string }> {
     const found = await this.get<{ id: string; name: string; canonicalUnit: string }[]>(`/ingredients?q=${encodeURIComponent(name)}`);

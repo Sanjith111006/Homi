@@ -2,12 +2,8 @@
  * The API contract (docs/API.md §7) as the frontend uses it.
  *
  * AGENTS.md §6.1: API types come from `src/api/generated/schema.ts` (`npm run generate:api`, never edited by hand).
- * - Modules whose backend follows the contract conventions (common, accounts, household, tasks, homecare,
- *   notifications, wardrobe, devices, intelligence: backend `ContractConventions`) are re-exported from the
- *   generated schema below.
- * - The kitchen types (pantry, recipes, shopping) are still written from API.md here. The backend now generates them
- *   with the API.md names and the right nullable fields, so they can be re-exported too. Until then
- *   `contract.check.ts` fails the type check if a field is added, removed or renamed on either side.
+ * This file re-exports them under the names the frontend uses. The few request bodies written by hand here (`…Write`)
+ * are shared by a create and an update form; `contract.check.ts` checks that the API accepts them.
  */
 import type { components } from './generated/schema';
 
@@ -68,19 +64,10 @@ export type ProblemDetails = Omit<S['ProblemDetails'], 'code' | 'current'> & {
 };
 
 // ---- §7.1 Common value objects ----
-export interface Quantity {
-  amount: number;
-  unit: Unit;
-}
+export type Quantity = S['Quantity'];
 /** API.md §7.1: `id`, `name` and `colourIndex` are null with `formerMember: true` once the user has left (DR-03). */
 export type UserRef = S['UserRef'];
-export interface IngredientRef {
-  id: string;
-  name: string;
-  category: IngredientCategory;
-  canonicalUnit: Unit;
-  isCustom: boolean;
-}
+export type IngredientRef = S['IngredientRef'];
 /** The API sends the fields that do not apply to the type as null. */
 export type Recurrence = S['Recurrence'];
 
@@ -149,86 +136,18 @@ export type ChoreOccurrence = S['ChoreOccurrence'];
 export type ChoreHistory = S['ChoreHistory'];
 
 // ---- §7.5 Pantry ----
-export interface Ingredient {
-  id: string;
-  name: string;
-  aliases: string[];
-  category: IngredientCategory;
-  canonicalUnit: Unit;
-  defaultThreshold: number | null;
-  isCustom: boolean;
-}
-export type PantryStatus = 'EXPIRING_SOON' | 'EXPIRED' | 'LOW_STOCK' | 'OUT_OF_STOCK';
-export interface PantryBatch {
-  id: string;
-  quantity: number;
-  expiryDate: LocalDate | null;
-  status: 'OK' | 'EXPIRING_SOON' | 'EXPIRED' | 'EXPIRED_KEPT';
-}
-export interface PantryItem {
-  id: string;
-  ingredient: IngredientRef;
-  unit: Unit;
-  totalQuantity: number;
-  lowStockThreshold: number;
-  storageLocation: StorageLocation | null;
-  status: PantryStatus[];
-  nearestExpiryDate: LocalDate | null;
-  batches: PantryBatch[];
-  updatedBy: UserRef | null;
-  updatedAt: Instant;
-}
-export interface PantryLogEntry {
-  id: string;
-  changeAmount: number;
-  unit: Unit;
-  reason: string;
-  user: UserRef | null;
-  createdAt: Instant;
-}
+export type Ingredient = S['Ingredient'];
+export type PantryBatch = S['PantryBatch'];
+export type PantryItem = S['PantryItem'];
+export type PantryStatus = PantryItem['status'][number];
+export type PantryLogEntry = S['PantryLogEntry'];
 
 // ---- §7.6 Recipes, meal plans, shopping ----
-export interface RecipeCard {
-  id: string;
-  name: string;
-  cuisine: Cuisine;
-  diet: Diet;
-  mealTypes: MealType[];
-  prepMinutes: number;
-  difficulty: Difficulty;
-  imageUrl: string | null;
-  isCustom: boolean;
-  isFavourite: boolean;
-  matchScore: number;
-  missingEssential: string[];
-  usesExpiringItems: boolean;
-  availableCount: number;
-  requiredCount: number;
-}
-export type AvailabilityState = 'AVAILABLE' | 'NOT_ENOUGH' | 'MISSING' | 'CHECK_QUANTITY' | 'STAPLE';
-export interface IngredientAvailability {
-  ingredient: IngredientRef;
-  needed: Quantity;
-  have: Quantity | null;
-  state: AvailabilityState;
-  isEssential: boolean;
-}
-export interface RecipeIngredient {
-  ingredient: IngredientRef;
-  quantity: number;
-  unit: Unit;
-  isEssential: boolean;
-}
-export interface Recipe extends RecipeCard {
-  description: string | null;
-  servings: number;
-  steps: string[];
-  ingredients: RecipeIngredient[];
-  availability: IngredientAvailability[];
-  createdBy: UserRef | null;
-  canEdit: boolean;
-  version: number;
-}
+export type RecipeCard = S['RecipeCard'];
+export type Recipe = S['Recipe'];
+export type RecipeIngredient = S['RecipeIngredient'];
+export type IngredientAvailability = S['IngredientAvailability'];
+export type AvailabilityState = IngredientAvailability['state'];
 export interface RecipeWrite {
   name: string;
   description?: string | null;
@@ -242,44 +161,12 @@ export interface RecipeWrite {
   ingredients: { ingredientId: string; quantity: number; unit: Unit; isEssential: boolean }[];
   version?: number;
 }
-export type MealPlanStatus = 'PLANNED' | 'COOKED' | 'CANCELLED';
-export interface MealPlan {
-  id: string;
-  recipeId: string | null;
-  recipeName: string;
-  plannedDate: LocalDate;
-  plannedTime: LocalTime | null;
-  servings: number;
-  status: MealPlanStatus;
-  cookingTaskId: string | null;
-  createdBy: UserRef | null;
-  cookedAt: Instant | null;
-}
-export interface DeductionLine {
-  pantryItemId: string | null;
-  ingredient: IngredientRef;
-  deduct: Quantity;
-  currentlyHave: Quantity | null;
-  remainingAfter: Quantity | null;
-  state: AvailabilityState;
-}
-export interface DeductionPreview {
-  mealPlanId: string;
-  lines: DeductionLine[];
-}
-export type ShoppingSource = 'MANUAL' | 'LOW_STOCK' | 'RECIPE';
-export interface ShoppingItem {
-  id: string;
-  ingredient: IngredientRef | null;
-  customName: string | null;
-  quantity: Quantity | null;
-  category: IngredientCategory;
-  bought: boolean;
-  sources: { source: ShoppingSource; mealPlanId: string | null; recipeName: string | null; isAutomatic: boolean }[];
-  addedBy: UserRef | null;
-  createdAt: Instant;
-}
-
+export type MealPlan = S['MealPlan'];
+export type MealPlanStatus = MealPlan['status'];
+export type DeductionLine = S['DeductionLine'];
+export type DeductionPreview = S['DeductionPreview'];
+export type ShoppingItem = S['ShoppingItem'];
+export type ShoppingSource = S['ShoppingItemSource']['source'];
 /** One bought item in `POST /shopping/complete`. `addToPantry` and `category` are for hand-typed items (ADR 0020). */
 export type RestockLine = S['CompletedItemRequest'];
 
@@ -304,8 +191,7 @@ export type Severity = S['WhatsNextItem']['reasonSeverity'];
 /** `targetId` is null for an item that points at a whole screen (the grocery run). */
 export type WhatsNextItem = S['WhatsNextItem'];
 export type BriefingItem = S['BriefingItem'];
-/** The meal suggestion is a kitchen RecipeCard, which is still written by hand above (see the header). */
-export type Briefing = Omit<S['Briefing'], 'mealSuggestion'> & { mealSuggestion: RecipeCard | null };
+export type Briefing = S['Briefing'];
 export type RuleSetting = S['RuleSetting'];
 /** `body` and `targetPath` may be null (a notification with nowhere to go). */
 export type AppNotification = S['Notification'];
