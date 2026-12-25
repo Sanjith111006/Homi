@@ -76,6 +76,18 @@ homi:
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     from: ${MAIL_FROM:}
+  weather:
+    # Open-Meteo needs no key and gets only the coordinates of a city the user picked (ADR 0032).
+    enabled: ${WEATHER_ENABLED:true}
+    base-url: ${WEATHER_BASE_URL:}
+    archive-url: https://archive-api.open-meteo.com
+    geocoding-url: https://geocoding-api.open-meteo.com
+  ai:
+    # Clothing photo tagging (ADR 0032). While disabled or without a key, tags come from the photo's colours.
+    enabled: ${AI_ENABLED:false}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:}
+    base-url: https://api.anthropic.com
 
 springdoc:
   api-docs:

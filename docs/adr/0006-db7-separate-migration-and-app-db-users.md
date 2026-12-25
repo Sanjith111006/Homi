@@ -1,6 +1,6 @@
 # ADR 0006 — DB7: Separate migration and application database users
 
-- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. To be confirmed at the next weekly sync (consulted: Person 2).
+- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. Confirmed by the team, 25 December 2026 (consulted: Person 2).
 - **Decides:** DATABASE.md §14 DB7
 
 ## Decision

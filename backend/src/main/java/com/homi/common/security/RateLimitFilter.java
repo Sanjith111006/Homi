@@ -82,6 +82,10 @@ class RateLimitFilter extends OncePerRequestFilter {
         if (request.getMethod().equals("PUT") && path.endsWith("/photo")) {
             return new Limit("photo:" + user, 30, Duration.ofHours(1));
         }
+        if (post && path.equals("/wardrobe/items/from-photo")) {
+            // Each one may be a paid vision call; enough to add a whole wardrobe in one sitting
+            return new Limit("photo-tagging:" + user, 60, Duration.ofHours(1));
+        }
         return new Limit("user:" + user, 300, MINUTE);
     }
 

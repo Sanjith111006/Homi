@@ -237,6 +237,9 @@ class CrossHouseholdSecurityTest extends IntegrationTest {
         calls.put("PATCH /api/v1/wardrobe/items/{id}", Call.of("clothingTop", Map.of("name", "Mine")));
         calls.put("PUT /api/v1/wardrobe/items/{id}/photo", Call.photo("clothingTop"));
         calls.put("DELETE /api/v1/wardrobe/items/{id}/photo", Call.of("clothingTop", null));
+        calls.put("GET /api/v1/wardrobe/trips/{id}", Call.of("trip", null));
+        calls.put("PATCH /api/v1/wardrobe/trips/{id}", Call.of("trip", Map.of("bag", "SUITCASE")));
+        calls.put("DELETE /api/v1/wardrobe/trips/{id}", Call.of("trip", null));
         return calls;
     }
 
@@ -284,6 +287,9 @@ class CrossHouseholdSecurityTest extends IntegrationTest {
         String shoes = create("/api/v1/wardrobe/items", Map.of("name", "Secret shoes", "category", "FOOTWEAR",
                 "colour", "WHITE", "occasions", List.of("CASUAL"), "seasons", List.of("ALL"))).get("id").asText();
         idsOfA.put("clothingTop", top);
+        idsOfA.put("trip", create("/api/v1/wardrobe/trips", Map.of(
+                "city", Map.of("name", "Pune", "latitude", 18.52, "longitude", 73.85), "startsOn", today.toString(),
+                "endsOn", today.toString(), "bag", "DAYPACK", "purposes", List.of("CASUAL"))).get("id").asText());
         idsOfA.put("clothingBottom", bottom);
         idsOfA.put("clothingShoes", shoes);
         idsOfA.put("outfit", create("/api/v1/outfits/saved", Map.of("clothingItemIds", List.of(top, bottom, shoes),

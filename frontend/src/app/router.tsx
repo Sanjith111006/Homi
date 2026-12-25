@@ -35,6 +35,8 @@ const ShoppingPage = lazyPage(() => import('@/features/shopping/pages/ShoppingPa
 const WardrobePage = lazyPage(() => import('@/features/wardrobe/pages/WardrobePage'), 'WardrobePage');
 const OutfitsPage = lazyPage(() => import('@/features/wardrobe/pages/OutfitsPage'), 'OutfitsPage');
 const SavedOutfitsPage = lazyPage(() => import('@/features/wardrobe/pages/SavedOutfitsPage'), 'SavedOutfitsPage');
+const TripsPage = lazyPage(() => import('@/features/wardrobe/pages/TripsPage'), 'TripsPage');
+const TripPage = lazyPage(() => import('@/features/wardrobe/pages/TripPage'), 'TripPage');
 const DevicesPage = lazyPage(() => import('@/features/devices/pages/DevicesPage'), 'DevicesPage');
 const DeviceDetailPage = lazyPage(() => import('@/features/devices/pages/DeviceDetailPage'), 'DeviceDetailPage');
 const NotificationsPage = lazyPage(() => import('@/features/notifications/pages/NotificationsPage'), 'NotificationsPage');
@@ -123,6 +125,8 @@ export const router = createBrowserRouter([
           { path: '/kitchen/recipes/:id/edit', element: <RecipeFormPage /> },
           { path: '/wardrobe', element: <WardrobePage /> },
           { path: '/wardrobe/outfits', element: <OutfitsPage /> },
+          { path: '/wardrobe/travel', element: <TripsPage /> },
+          { path: '/wardrobe/travel/:id', element: <TripPage /> },
           { path: '/wardrobe/saved', element: <SavedOutfitsPage /> },
           { path: '/devices', element: <DevicesPage /> },
           { path: '/devices/:id', element: <DeviceDetailPage /> },

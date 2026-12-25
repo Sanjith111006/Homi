@@ -43,7 +43,7 @@
 | FCM | Browser service worker | Web push (FCM-managed) | 10.2 |
 | HOMI backend | Cloudinary | HTTPS via Cloudinary SDK (outbound) | 10.3 |
 | Browser | Cloudinary CDN | HTTPS image delivery (read-only URLs) | 10.3 |
-| HOMI backend | Weather provider (optional, D4) | HTTPS (outbound) | 10.4 |
+| HOMI backend | Weather provider (optional, ADR 0032) | HTTPS (outbound) | 10.4 |
 | HOMI backend | Email provider (optional, D3) | SMTP over TLS (outbound) | 10.5 |
 | Anyone | HOMI backend | **No inbound webhooks in the MVP** | 11 |
 
@@ -539,13 +539,21 @@ Endpoints that can trigger intelligence rules (Section 9.3) return an `ActionRes
 
 ### 7.7 Wardrobe, devices, intelligence and notifications
 
-**`ClothingItem`**: `id`, `name` (≤ 60), `category`, `colour`, `occasions` (1–6 unique), `seasons` (1–4 unique), `photoUrl` (R/O), `thumbnailUrl` (R/O), `lastWornOn` (R/O), `createdAt` (R/O).
+**`ClothingItem`**: `id`, `name` (≤ 60), `category`, `colour`, `occasions` (1–6 unique), `seasons` (1–4 unique), `warmth` (`LIGHT`, `MEDIUM`, `WARM`), `rainReady`, `photoUrl` (R/O), `thumbnailUrl` (R/O), `lastWornOn` (R/O), `createdAt` (R/O), and what HOMI saw in the photo (R/O, ADR 0032): `garmentType`, `pattern`, `tagSource` (`MANUAL`, `AI`, `PHOTO`), `needsReview` (cleared by any edit).
 
 **`OutfitSuggestion`** (R/O): `items` (array of `ClothingItem`, 2–5), `occasion`, `score` (0–100), `reason` (e.g. "Neutral colours, not worn this week").
 
 **`Outfit`** (R/O): `id`, `items`, `occasion`, `saved`, `lastWornOn`, `createdAt`.
 
 **`OutfitSuggestionsResponse`** (R/O): `suggestions` (0–3), `missingCategories` (array of `clothing_category`, FR-WARD-07), `weather` (`{ condition, temperatureC, source }` or null).
+
+**`OutfitOptionsResponse`** (R/O, ADR 0032): `understood` (`{ occasion, date, priorities, colour }`), `city` and `weather` (or null), `options` (0–3 `OutfitOption`), `missingCategories`, `gaps` (`{ category, title, reason }`: what to add to the wardrobe), `warnings`.
+
+**`OutfitOption`** (R/O): `title`, `items`, `score` (0–100), `aspects` (`{ aspect, score }` for `WEATHER`, `COLOUR`, `OCCASION`, `FRESHNESS`, `REQUEST`), `pros`, `cons` (at least 1).
+
+**`DayWeather`** (R/O): `date`, `condition`, `minC`, `maxC`, `feelsLikeC`, `rainChance` (null for `TYPICAL`), `windKph`, `source` (`FORECAST`, or `TYPICAL`: the same date last year).
+
+**`Trip`** (R/O): `id`, `city`, `startsOn`, `endsOn`, `bag`, `days` (`{ date, occasion, weather, outfit }`), `clothes` (`{ key, item, wornDates, wornInTransit }`), `essentials` (`{ key, label, quantity, reason }`), `packedKeys`, `spaceUsed`, `capacity`, `tips`, `gaps`.
 
 **`Device`**: `id`, `name` (1–40), `type`, `room` (1–40), `isOn` (R/O except via state endpoint), `lastChangedAt`, `lastChangedBy`, `simulated` (always `true` in the MVP).
 
@@ -665,7 +673,7 @@ The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The toke
 | POST | `/recipes` | MEMBER | Create custom recipe (US-44, S21) | `Recipe` writable fields | `201 Recipe` | Ingredients must be system or own custom |
 | PATCH | `/recipes/{id}` | MEMBER* | Edit custom recipe | Writable fields + `version` | `200 Recipe` | *Owner or creator. `403 SYSTEM_RECIPE_READ_ONLY` |
 | DELETE | `/recipes/{id}` | MEMBER* | Delete custom recipe | Query `cancelPlannedMeals` (bool) | `204` | If planned meals exist and the flag is not `true`: `409 IN_USE` with the count, so the UI can confirm (PRD §13.3) |
-| PUT | `/recipes/{id}/photo` | MEMBER* | Upload or replace a custom recipe's photo (US-44, S21) | `multipart/form-data`, single part `file`, ≤ 5 MB, JPG/PNG/WEBP by content | `200 Recipe` | *Owner or creator. RL. `403 SYSTEM_RECIPE_READ_ONLY`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`. If the upstream upload fails: `200` with the recipe unchanged and `warnings: [IMAGE_UPLOAD_FAILED]`. Raises `version` |
+| PUT | `/recipes/{id}/photo` | MEMBER* | Upload or replace a custom recipe's photo (US-44, S21) | `multipart/form-data`, single part `file`, ≤ 5 MB, JPG/PNG/WEBP by content | `200 Recipe` plus `warnings` (empty on success) | *Owner or creator. RL. `403 SYSTEM_RECIPE_READ_ONLY`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`. If the upstream upload fails: `200` with the recipe unchanged and `warnings: [IMAGE_UPLOAD_FAILED]`. Raises `version` |
 | DELETE | `/recipes/{id}/photo` | MEMBER* | Remove the photo | — | `200 Recipe` | *Owner or creator. Raises `version` |
 | PUT | `/recipes/{id}/favourite` | MEMBER | Mark favourite (US-45) | — | `204` | Personal |
 | DELETE | `/recipes/{id}/favourite` | MEMBER | Unmark favourite | — | `204` | — |
@@ -694,6 +702,7 @@ All wardrobe endpoints are **SELF**: users only ever see and change their own it
 |---|---|---|---|---|---|---|
 | GET | `/wardrobe/items` | SELF | Wardrobe grid (S24) | `category`, `colour`, `occasion` (repeatable); `page`, `size` | `200 Page<ClothingItem>` | P. Newest first |
 | POST | `/wardrobe/items` | SELF | Add item (US-60) | `ClothingItem` writable fields | `201 ClothingItem` | Photo uploaded separately so a failed upload never loses the item |
+| POST | `/wardrobe/items/from-photo` | SELF | Add item from a photo; HOMI tags it (S25, ADR 0032) | `multipart/form-data`: `category`, `file` (as for the photo upload) | `201 ClothingItem` with `warnings` | RL. `413`, `415` as below. Photo store down: item saved, warning `IMAGE_UPLOAD_FAILED` |
 | PATCH | `/wardrobe/items/{id}` | SELF | Edit tags | Writable fields | `200 ClothingItem` | — |
 | DELETE | `/wardrobe/items/{id}` | SELF | Delete item | — | `204` | Removes outfits that become invalid; deletes the photo from Cloudinary after commit |
 | PUT | `/wardrobe/items/{id}/photo` | SELF | Upload or replace photo (FR-WARD-02) | `multipart/form-data`, single part `file`, ≤ 5 MB, JPG/PNG/WEBP by content | `200 ClothingItem` | RL. `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`. Upstream failure → `200` with the unchanged item plus `warnings: [IMAGE_UPLOAD_FAILED]` (PRD INT-02) |
@@ -703,6 +712,14 @@ All wardrobe endpoints are **SELF**: users only ever see and change their own it
 | GET | `/outfits/saved` | SELF | Saved outfits (S27) | `page`, `size` | `200 Page<Outfit>` | P |
 | POST | `/outfits/saved` | SELF | Save an outfit (US-63) | `clothingItemIds`, `occasion` | `201 Outfit` | Returns the existing outfit if the same set is already saved |
 | DELETE | `/outfits/saved/{id}` | SELF | Unsave | — | `204` | — |
+| POST | `/outfits/options` | SELF | Outfit options with pros and cons (S26, US-64, ADR 0032) | All optional: `text` (≤ 200), `occasion`, `date` (today to +14 days), `priorities`, `colour`, `shuffle` (0–20). Picked values win over the text | `200 OutfitOptionsResponse` | Changes nothing. `WEATHER_UNAVAILABLE` warning when the forecast fails |
+| GET, PUT, DELETE | `/wardrobe/weather-city` | SELF | The user's city for the forecast | PUT: `name`, `region`, `latitude`, `longitude` | `200 { city }` (null when not set), DELETE `204` | — |
+| POST | `/wardrobe/cities/search` | SELF | Find a city | `name` | `200 City[]` | `503` when weather is off or fails |
+| GET | `/wardrobe/trips` | SELF | Trips (S34) | — | `200 TripSummary[]` | — |
+| POST | `/wardrobe/trips` | SELF | Plan a trip | `city`, `startsOn`, `endsOn` (≤ 21 days), `bag` (`DAYPACK`, `BACKPACK`, `SUITCASE`), `purposes` (1–6 occasions) | `201 Trip` | — |
+| GET | `/wardrobe/trips/{id}` | SELF | Day plan and packing list (S35) | — | `200 Trip` | Worked out again on every read |
+| PATCH | `/wardrobe/trips/{id}` | SELF | Change bag, occasions or ticks | `bag`, `dayOccasions` (one per day), `packedKeys` (replaces all) | `200 Trip` | — |
+| DELETE | `/wardrobe/trips/{id}` | SELF | Delete a trip | — | `204` | — |
 
 ### 8.10 Smart Home (simulated; PRD D1)
 
@@ -885,18 +902,18 @@ R3 and R9 record `UPDATE` rather than `CREATE` because a `CREATE` change carries
 | Failure | Item or recipe saved without a photo; response `warnings: [IMAGE_UPLOAD_FAILED]` (PRD INT-02) |
 | Privacy | Delivery URLs are public but unguessable. **[API DECISION NEEDED: API2]** |
 
-### 10.4 Weather (optional, only if PRD D4 = A)
+### 10.4 Weather (ADR 0032)
 
 | Item | Detail |
 |---|---|
 | Purpose | Weather-aware outfit suggestions (US-64) |
-| Provider | Open-Meteo forecast API (no API key) |
-| Data sent | Latitude and longitude of a city the household chose. **Never** the user's GPS location |
-| Prerequisite | Requires household city and coordinates, which DATABASE.md does not yet include. If D4 = A, add `city_name`, `latitude`, `longitude` to `households` and a city field to `PATCH /household`. **[API DECISION NEEDED: API4]** |
+| Provider | Open-Meteo forecast, archive and geocoding APIs (no API key) |
+| Data sent | Latitude and longitude of a city the user chose, and the city name typed in the search. **Never** the user's GPS location |
+| City | Each user picks their own (`weather_cities`); a trip has its own city |
 | Caching | In memory per rounded coordinate, 30 minutes (ARCHITECTURE.md §11.2) |
-| Mapping | Provider weather codes and temperature → HOMI `season` value used by the outfit engine |
+| Mapping | Weather codes, felt temperature and rain → `DayWeather`, scored by `Stylist`. Beyond 14 days: the same dates of last year (`TYPICAL`) |
 | Timeout / retry | 3 s; no retry |
-| Failure | `weather: null` and warning `WEATHER_UNAVAILABLE`; manual season selector (INT-03) |
+| Failure | `weather: null` and warning `WEATHER_UNAVAILABLE`; outfits are chosen without it (INT-03) |
 
 ### 10.5 Email (password reset, ADR 0012)
 
@@ -984,6 +1001,7 @@ Implemented in-memory per instance (ARCHITECTURE.md §15.3). Limits are sliding 
 | Reset emails | Account | 3 per hour (silently not sent beyond this; response still `202`) | `/auth/password-reset/request` |
 | Join household | User | 10 per 15 minutes | `/households/join` (prevents invite-code guessing) |
 | Photo upload | User | 30 per hour | `PUT /wardrobe/items/{id}/photo`, `PUT /recipes/{id}/photo` (shared limit) |
+| Clothes from photos | User | 60 per hour | `POST /wardrobe/items/from-photo` |
 | General API | User | 300 per minute | All other authenticated endpoints |
 | Unauthenticated other | Client IP | 60 per minute | Any other public route under `/api/v1` |
 | AI parsing (future) | User | 20 per day | `/pantry/parse-text` |
@@ -1021,12 +1039,12 @@ Never exposed to the browser. Secrets are set in the host's secret store, never 
 | `TRUSTED_PROXY_HEADER` | | demo, prod | Header the host uses for the real client IP (rate limiting). It must be one the client cannot set: `CF-Connecting-IP` on Render, never `X-Forwarded-For` there |
 | `FIREBASE_CREDENTIALS_JSON` | ✓ | demo, prod | Firebase service account JSON |
 | `CLOUDINARY_URL` | ✓ | demo, prod | Cloudinary API key and secret |
-| `WEATHER_ENABLED` | | Optional | `true` only if D4 = A. Default `false` |
-| `WEATHER_BASE_URL` | | If weather enabled | Provider base URL |
+| `WEATHER_ENABLED` | | Optional | Default `true` (ADR 0032). `false`: outfits without weather |
+| `WEATHER_BASE_URL` | | Optional | Forecast base URL. Default Open-Meteo |
 | `MAIL_ENABLED` | | Optional | `true` to send password reset emails (ADR 0012). Default `false`: requests are accepted, nothing is sent |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM` | | If mail enabled | SMTP settings |
 | `MAIL_PASSWORD` | ✓ | If mail enabled | SMTP password |
-| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | Post-MVP | Natural-language pantry input |
+| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | Optional | Clothing photo tagging (ADR 0032). Default off: tags come from the photo's colours. `AI_MODEL` defaults to `claude-opus-5-6` |
 | `LOG_LEVEL` | | Optional | Default `INFO` |
 
 ### 13.2 Frontend (public, build time)
@@ -1060,7 +1078,7 @@ Rules:
 | No personal data in URLs | IDs only. Emails, tokens and FCM tokens go in bodies; the reset token goes in a URL fragment |
 | Scoped access | Section 4; other households' resources return `404` |
 | Private modules | Tasks, wardrobe, favourites and notifications are visible only to their owner, including to the Owner role |
-| External data sharing | FCM: notification text and route only. Cloudinary: the image and a random ID. Weather: city coordinates. Email: the user's email address and reset link. AI (future): the typed text only |
+| External data sharing | FCM: notification text and route only. Cloudinary: the image and a random ID. Weather: city coordinates. Email: the user's email address and reset link. AI, only while enabled (ADR 0032): a clothing photo without location or camera data, and its category |
 | Logs | Request logs contain method, path template, status, duration, request ID and user ID, but not bodies, query strings with personal data, or headers containing credentials. Emails are masked (ARCHITECTURE.md §14.3) |
 | Deletion | `DELETE /me` and `DELETE /household` remove data as defined in DATABASE.md §5.1, including Cloudinary images |
 | Browser storage | The frontend stores no personal data in `localStorage` or `sessionStorage` other than non-sensitive UI preferences. The access token stays in memory |
@@ -1110,7 +1128,7 @@ Rules:
 | **API1** | Can members see each other's email addresses? | A) No, names and avatar colours only · B) Owner can see members' emails · C) Everyone sees emails | **A**: not needed by any PRD feature; minimises personal data |
 | **API2** | Clothing photo privacy | A) Public but unguessable Cloudinary URLs (MVP) · B) Authenticated/signed delivery URLs that expire | **A** for the MVP; B before opening to real users |
 | **API3** | Custom-name shopping items on "Done shopping" | A) Removed from the list only, not added to pantry · B) Prompt to create a custom ingredient and add to pantry | **A**: keeps the flow fast; users can add to pantry manually |
-| **API4** | Weather needs a household city (only if PRD D4 = A) | A) Add city and coordinates to households (schema + API change) · B) Keep D4 = B (manual season), no change | **B** for the MVP |
+| **API4** | Weather needs a household city (only if PRD D4 = A) | A) Add city and coordinates to households (schema + API change) · B) Keep D4 = B (manual season), no change | Replaced by ADR 0032 (proposed): a city per user |
 | **API5** | Self-service account deletion (`DELETE /me`) | A) Include in MVP · B) Defer | **A**: small effort; good privacy practice |
 | **API6** | Refresh-token reuse grace window (Section 3.3) | A) 10-second grace for multi-tab races · B) No grace (strict) | **A**: avoids random logouts with several tabs open |
 

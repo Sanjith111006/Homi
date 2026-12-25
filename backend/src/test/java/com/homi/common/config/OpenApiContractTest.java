@@ -129,6 +129,26 @@ class OpenApiContractTest extends IntegrationTest {
         assertThat(responseSchema("/shopping/complete", "200")).endsWith("/ActionResultListPantryItem");
     }
 
+    @Test
+    void recipePhotoUploadHasATypedResponse_API_8_7() {
+        assertThat(spec.path("paths").path("/api/v1/recipes/{id}/photo").at("/put/responses/200/content/*~1*/schema/$ref")
+                .asText()).endsWith("/RecipePhotoResponse");
+        JsonNode response = schema("RecipePhotoResponse");
+        assertThat(texts(response.path("required"))).contains("id", "imageUrl", "version", "warnings");
+        assertThat(response.at("/properties/createdBy/nullable").asBoolean()).isTrue();
+    }
+
+    @Test
+    void everySuccessResponseWithABodyIsTyped_ARCH_5_1() {
+        List<String> untyped = new ArrayList<>();
+        forEachOperation((path, operation) -> operation.path("responses").fields().forEachRemaining(response -> {
+            if (response.getKey().equals("200") && response.getValue().path("content").isEmpty()) {
+                untyped.add(path);
+            }
+        }));
+        assertThat(untyped).isEmpty();
+    }
+
     private String responseSchema(String path, String status) {
         return spec.path("paths").path("/api/v1" + path).path("post").path("responses").path(status)
                 .path("content").path("*/*").path("schema").path("$ref").asText();

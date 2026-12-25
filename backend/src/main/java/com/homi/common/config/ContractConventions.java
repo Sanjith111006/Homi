@@ -103,6 +103,8 @@ class ContractConventions implements ModelConverter {
             return property;
         }
         Schema wrapper = new Schema<>().allOf(List.of(new Schema<>().$ref(property.get$ref())));
+        // The name is the property's key when this model is flattened into another one (@JsonUnwrapped)
+        wrapper.setName(property.getName());
         wrapper.setNullable(true);
         wrapper.setDescription(property.getDescription());
         return wrapper;

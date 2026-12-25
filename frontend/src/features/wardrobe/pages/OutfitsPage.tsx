@@ -1,140 +1,174 @@
 import { useState } from 'react';
-import { Bookmark, Shirt, Shuffle } from 'lucide-react';
-import type { Occasion, OutfitSuggestion, Season } from '@/api/contract';
-import { Button, ChipRow, EmptyState, ErrorState, FilterChip, LoadingState, SegmentedControl, SkeletonCards, useToast } from '@/design-system';
+import { Bookmark, Shirt, Shuffle, Sparkles } from 'lucide-react';
+import type { ClothingCategory, ClothingColour, Occasion, OutfitOption, OutfitOptionsRequest, StylePriority } from '@/api/contract';
+import { Button, ChipRow, EmptyState, ErrorState, FilterChip, LoadingState, SegmentedControl, SelectField, SkeletonCards, TextField, useToast } from '@/design-system';
 import { page } from '@/app/layout/page';
+import { useToday } from '@/app/hooks/useToday';
 import { useActionResult } from '@/lib/actions/useActionResult';
 import { useSuggestionToasts } from '@/lib/actions/useSuggestions';
 import { errorMessage } from '@/lib/errors/messages';
-import { CLOTHING_CATEGORY_LABELS, OCCASION_LABELS, SEASON_LABELS } from '@/lib/format/labels';
+import { addDays, formatRelativeDate } from '@/lib/format/dates';
+import { COLOUR_LABELS, OCCASION_LABELS, STYLE_PRIORITY_LABELS } from '@/lib/format/labels';
 import { useSessionState } from '@/lib/hooks/useSessionState';
-import { useOutfitSuggestions, useSaveOutfit, useWearOutfit } from '../api/queries';
-import { ClothingFormSheet } from '../components/ClothingFormSheet';
-import { OutfitCard } from '../components/OutfitCard';
+import { useOutfitOptions, useSaveOutfit, useWearOutfit } from '../api/queries';
+import { AddClothesSheet } from '../components/AddClothesSheet';
 import { OutfitCarousel } from '../components/OutfitCarousel';
+import { OutfitOptionCard } from '../components/OutfitOptionCard';
 import { WardrobeHeader } from '../components/WardrobeHeader';
+import { WeatherPanel } from '../components/WeatherPanel';
+import { WorthAdding } from '../components/WorthAdding';
 import styles from '../components/wardrobe.module.css';
 
-const OCCASIONS: Occasion[] = ['COLLEGE_OFFICE', 'CASUAL', 'PARTY', 'FORMAL', 'ETHNIC_FESTIVE', 'GYM'];
-const SEASONS: Season[] = ['SUMMER', 'MONSOON', 'WINTER'];
+const OCCASIONS = Object.keys(OCCASION_LABELS) as Occasion[];
+const PRIORITIES = Object.keys(STYLE_PRIORITY_LABELS) as StylePriority[];
+const DAYS_AHEAD = 14;
+const MAX_SHUFFLE = 20;
 
-/** S26 Outfit suggestions. Season is a manual selector (D4 recommendation B, no weather API). */
+/**
+ * S26 Outfit options (DESIGN §15.6, ADR 0032). The user types what they need; the controls below show what HOMI
+ * understood and change it. The forecast of their city is part of every choice.
+ */
 export function OutfitsPage() {
+  const today = useToday();
   const toast = useToast();
   const showResult = useActionResult();
   const showSuggestions = useSuggestionToasts();
-  const [occasion, setOccasion] = useSessionState<Occasion>('outfits.occasion', 'COLLEGE_OFFICE');
-  const [season, setSeason] = useSessionState<Season | null>('outfits.season', null);
-  const [shuffle, setShuffle] = useState(0);
-  const [adding, setAdding] = useState(false);
-  const suggestions = useOutfitSuggestions(occasion, season, shuffle);
+  const [text, setText] = useSessionState('outfits.text', '');
+  const [request, setRequest] = useSessionState<OutfitOptionsRequest>('outfits.request', {});
+  const [adding, setAdding] = useState<{ open: boolean; category: ClothingCategory | null }>({ open: false, category: null });
+  const query = useOutfitOptions(request);
   const wear = useWearOutfit();
   const save = useSaveOutfit();
-  const data = suggestions.data;
+  const data = query.data;
+  const understood = data?.understood;
 
-  const ids = (s: OutfitSuggestion) => s.items.map((i) => i.id);
+  /** Touching a control keeps everything understood so far, so the words no longer decide. */
+  const change = (patch: Partial<OutfitOptionsRequest>) => {
+    if (!understood) return;
+    setRequest({ occasion: understood.occasion, date: understood.date, priorities: understood.priorities, colour: understood.colour, ...patch });
+  };
+  const openAdd = (category: ClothingCategory | null) => setAdding({ open: true, category });
+  const ids = (o: OutfitOption) => o.items.map((i) => i.id);
+  const onError = (e: Error) => toast.show({ message: errorMessage(e), tone: 'error' });
+
+  const onWear = (option: OutfitOption, occasion: Occasion) =>
+    wear.mutate(
+      { clothingItemIds: ids(option), occasion },
+      {
+        onSuccess: (r) => {
+          // One toast at a time (DESIGN §7.19): R10's "Iron outfit" offer (J7 step 5) replaces the plain confirmation.
+          if (r.linkedChanges || r.warnings.length || !r.suggestions.length) showResult(r, 'Have a good day');
+          showSuggestions(r.suggestions);
+        },
+        onError,
+      },
+    );
 
   return (
     <div className={page.grid}>
       <WardrobeHeader documentTitle="Outfits" />
-      <div className={styles.controls}>
-        <SegmentedControl<Occasion>
-          label="Occasion"
-          value={occasion}
-          onChange={(o) => {
-            setOccasion(o);
-            setShuffle(0);
-          }}
-          options={OCCASIONS.map((o) => ({ value: o, label: OCCASION_LABELS[o] }))}
-        />
-        <ChipRow label="Season">
-          {SEASONS.map((s) => (
-            <FilterChip key={s} label={SEASON_LABELS[s]} selected={season === s} onToggle={() => setSeason(season === s ? null : s)} />
-          ))}
-        </ChipRow>
-      </div>
+      <form
+        className={styles.ask}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setRequest(text.trim() ? { text: text.trim() } : {});
+        }}
+      >
+        <TextField label="What are you dressing for?" placeholder="e.g. Office party tomorrow, something red and comfy" maxLength={200} value={text} onChange={(e) => setText(e.target.value)} />
+        <Button type="submit" variant="primary" icon={Sparkles} loading={query.isFetching && Boolean(request.text)}>
+          Get outfits
+        </Button>
+      </form>
 
-      {suggestions.isPending ? (
+      {query.isPending ? (
         <LoadingState>
           <div style={{ marginTop: 'var(--space-4)' }}>
-            <SkeletonCards count={3} imageRatio="4 / 1" />
+            <SkeletonCards count={3} imageRatio="1 / 1" />
           </div>
         </LoadingState>
-      ) : suggestions.error ? (
-        <ErrorState title="Couldn't get outfit ideas" reason={errorMessage(suggestions.error)} onRetry={() => void suggestions.refetch()} />
-      ) : !data || data.suggestions.length === 0 ? (
-        <EmptyState
-          icon={Shirt}
-          title={
-            data?.missingCategories.length
-              ? `Add at least one ${data.missingCategories.map((c) => CLOTHING_CATEGORY_LABELS[c].toLowerCase()).join(' and ')} for ${OCCASION_LABELS[occasion].toLowerCase()} to get outfit ideas.`
-              : `No new combinations for ${OCCASION_LABELS[occasion].toLowerCase()} right now.`
-          }
-          description={data?.missingCategories.length ? undefined : 'Clothes worn in the last 3 days are left out. Try another season or occasion.'}
-          action={
-            <Button variant="primary" onClick={() => setAdding(true)}>
-              Upload item
-            </Button>
-          }
-        />
+      ) : !data || !understood ? (
+        <ErrorState title="Couldn't get outfit ideas" reason={errorMessage(query.error)} onRetry={() => void query.refetch()} />
       ) : (
         <>
-          <OutfitCarousel key={`${occasion}-${season}-${shuffle}`} label="Outfit ideas" live>
-            {data.suggestions.map((s) => (
-              <OutfitCard
-                key={ids(s).join('-')}
-                items={s.items}
-                occasion={s.occasion}
-                meta={<p className="t-small t-secondary" style={{ margin: 'var(--space-1) 0 0' }}>{s.reason}</p>}
-                actions={
-                  <>
-                    <Button
-                      variant="primary"
-                      write
-                      loading={wear.isPending && wear.variables?.clothingItemIds.join() === ids(s).join()}
-                      onClick={() =>
-                        wear.mutate(
-                          { clothingItemIds: ids(s), occasion },
-                          {
-                            onSuccess: (r) => {
-                              // One toast at a time (DESIGN §7.19): R10's "Iron outfit" offer (J7 step 5) replaces the
-                              // plain confirmation, as on My Day.
-                              if (r.linkedChanges || r.warnings.length || !r.suggestions.length) showResult(r, 'Have a good day');
-                              showSuggestions(r.suggestions);
-                            },
-                            onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }),
-                          },
-                        )
-                      }
-                    >
-                      Wear today
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      icon={Bookmark}
-                      write
-                      onClick={() =>
-                        save.mutate(
-                          { clothingItemIds: ids(s), occasion },
-                          { onSuccess: () => toast.show({ message: 'Outfit saved', tone: 'success' }), onError: (e) => toast.show({ message: errorMessage(e), tone: 'error' }) },
-                        )
-                      }
-                    >
-                      Save
-                    </Button>
-                  </>
-                }
+          <div className={styles.controls}>
+            <SegmentedControl<Occasion> label="Occasion" value={understood.occasion} onChange={(occasion) => change({ occasion })} options={OCCASIONS.map((o) => ({ value: o, label: OCCASION_LABELS[o] }))} />
+            <ChipRow label="What matters">
+              {PRIORITIES.map((p) => (
+                <FilterChip
+                  key={p}
+                  label={STYLE_PRIORITY_LABELS[p]}
+                  selected={understood.priorities.includes(p)}
+                  onToggle={() => change({ priorities: understood.priorities.includes(p) ? understood.priorities.filter((x) => x !== p) : [...understood.priorities, p] })}
+                />
+              ))}
+            </ChipRow>
+            <div className={styles.selects}>
+              <SelectField
+                label="Day"
+                value={understood.date}
+                onChange={(e) => change({ date: e.target.value })}
+                options={Array.from({ length: DAYS_AHEAD + 1 }, (_, i) => addDays(today, i)).map((d) => ({ value: d, label: formatRelativeDate(d, today) }))}
               />
-            ))}
-          </OutfitCarousel>
-          <div style={{ marginTop: 'var(--space-4)' }}>
-            <Button variant="secondary" icon={Shuffle} loading={suggestions.isFetching} onClick={() => setShuffle((n) => (n + 1) % 21)}>
-              Shuffle
-            </Button>
+              <SelectField
+                label="Colour"
+                value={understood.colour ?? ''}
+                onChange={(e) => change({ colour: (e.target.value || null) as ClothingColour | null })}
+                options={[{ value: '', label: 'Any colour' }, ...(Object.keys(COLOUR_LABELS) as ClothingColour[]).map((c) => ({ value: c, label: COLOUR_LABELS[c] }))]}
+              />
+            </div>
           </div>
+          <WeatherPanel city={data.city} weather={data.weather} date={understood.date} />
+
+          {data.options.length ? (
+            <>
+              <h2 className="visually-hidden">Outfit options</h2>
+              <OutfitCarousel key={JSON.stringify(request)} label="Outfit ideas" live>
+                {data.options.map((o) => (
+                  <OutfitOptionCard
+                    key={ids(o).join('-')}
+                    option={o}
+                    actions={
+                      <>
+                        {understood.date === today ? (
+                          <Button variant="primary" write loading={wear.isPending && wear.variables?.clothingItemIds.join() === ids(o).join()} onClick={() => onWear(o, understood.occasion)}>
+                            Wear today
+                          </Button>
+                        ) : null}
+                        <Button
+                          variant="ghost"
+                          icon={Bookmark}
+                          write
+                          onClick={() => save.mutate({ clothingItemIds: ids(o), occasion: understood.occasion }, { onSuccess: () => toast.show({ message: 'Outfit saved', tone: 'success' }), onError })}
+                        >
+                          Save
+                        </Button>
+                      </>
+                    }
+                  />
+                ))}
+              </OutfitCarousel>
+              <div style={{ marginTop: 'var(--space-4)' }}>
+                <Button variant="secondary" icon={Shuffle} loading={query.isFetching} onClick={() => setRequest((r) => ({ ...r, shuffle: ((r.shuffle ?? 0) + 1) % (MAX_SHUFFLE + 1) }))}>
+                  Show other options
+                </Button>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              icon={Shirt}
+              title={`No complete outfit for ${OCCASION_LABELS[understood.occasion].toLowerCase()} yet.`}
+              description={data.gaps.length ? 'Add one of the pieces below and HOMI can put an outfit together.' : 'Add more clothes and HOMI can put an outfit together.'}
+              action={
+                <Button variant="primary" onClick={() => openAdd(data.missingCategories[0] ?? null)}>
+                  Upload item
+                </Button>
+              }
+            />
+          )}
+          <WorthAdding gaps={data.gaps} onAdd={openAdd} />
         </>
       )}
-      <ClothingFormSheet open={adding} onOpenChange={setAdding} />
+      <AddClothesSheet open={adding.open} category={adding.category} onOpenChange={(open) => setAdding((a) => ({ ...a, open }))} />
     </div>
   );
 }

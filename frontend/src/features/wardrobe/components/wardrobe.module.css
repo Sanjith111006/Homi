@@ -182,3 +182,200 @@
   gap: var(--space-3);
   margin-top: var(--space-4);
 }
+/* Add clothing: photos to upload, then what HOMI saw. */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.picks > li {
+  position: relative;
+}
+.pickRemove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--color-bg-surface);
+}
+.addedList,
+.gaps,
+.packing,
+.tips,
+.trips,
+.days {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.addedList > li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+.addedText,
+.weatherText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* Outfit request, weather and options. */
+.ask {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  max-width: 480px;
+}
+.weather,
+.gaps > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+.weather {
+  margin-top: var(--space-4);
+  border-color: transparent;
+  background: var(--color-info-soft);
+}
+.weather .weatherText,
+.gaps .weatherText {
+  flex-basis: 180px;
+}
+.optionCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.optionCard h3 {
+  margin: 0;
+}
+.optionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.aspects {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.aspects > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+.aspects dd {
+  margin: 0;
+}
+.prosCons {
+  display: grid;
+  gap: var(--space-3);
+}
+.prosCons p {
+  margin: 0 0 var(--space-1);
+}
+.prosCons ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prosCons li,
+.tips li,
+.dayWeather {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-small-size);
+}
+.prosCons li > svg,
+.tips li > svg,
+.dayWeather > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.optionCard > .outfitActions {
+  margin-top: auto;
+}
+/* Travel. */
+.trips {
+  margin-top: var(--space-4);
+}
+.trip {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+.trip > section {
+  min-width: 0;
+}
+.why summary {
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.packing {
+  gap: var(--space-1);
+}
+.packing > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.packing .weatherText {
+  gap: 0;
+}
+.packingSpacer {
+  flex: 0 0 24px;
+}
+.packingPhoto {
+  flex: 0 0 44px;
+}
+@media (min-width: 600px) {
+  .ask {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .trips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .trip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .trip > section:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+/* Options and trip days show each garment as large as the card allows. */
+.optionCard .outfitPhotos {
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+}
+.optionCard .photo {
+  max-width: 160px;
+}

@@ -65,6 +65,25 @@ public class ClothingItem extends AssignedIdEntity {
     @Column(name = "last_worn_on")
     private LocalDate lastWornOn;
 
+    @Column(name = "garment_type")
+    private String garmentType;
+
+    @Enumerated(EnumType.STRING)
+    private Pattern pattern;
+
+    @Enumerated(EnumType.STRING)
+    private Warmth warmth;
+
+    @Column(name = "rain_ready", nullable = false)
+    private boolean rainReady;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tag_source", nullable = false)
+    private TagSource tagSource = TagSource.MANUAL;
+
+    @Column(name = "needs_review", nullable = false)
+    private boolean needsReview;
+
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -85,6 +104,32 @@ public class ClothingItem extends AssignedIdEntity {
         changeColour(colour);
         changeOccasions(occasions);
         changeSeasons(seasons);
+    }
+
+    /** ADR 0032: an item whose tags were read from its photo; only the category is the user's. */
+    public static ClothingItem fromPhoto(UUID householdId, UUID userId, ClothingCategory category, GarmentTags tags) {
+        ClothingItem item = new ClothingItem(householdId, userId, category, tags.colour(), tags.occasions(),
+                tags.seasons());
+        item.garmentType = tags.garmentType().orElse(null);
+        item.pattern = tags.pattern();
+        item.warmth = tags.warmth();
+        item.rainReady = tags.rainReady();
+        item.tagSource = tags.source();
+        item.needsReview = tags.needsReview();
+        return item;
+    }
+
+    public void changeWarmth(Warmth newWarmth) {
+        this.warmth = Objects.requireNonNull(newWarmth);
+    }
+
+    public void changeRainReady(boolean isRainReady) {
+        this.rainReady = isRainReady;
+    }
+
+    /** The user saved the item's form, so its tags are no longer a guess. */
+    public void confirmTags() {
+        this.needsReview = false;
     }
 
     public void rename(String newName) {
@@ -171,6 +216,31 @@ public class ClothingItem extends AssignedIdEntity {
 
     public Optional<LocalDate> getLastWornOn() {
         return Optional.ofNullable(lastWornOn);
+    }
+
+    public Optional<String> getGarmentType() {
+        return Optional.ofNullable(garmentType);
+    }
+
+    public Optional<Pattern> getPattern() {
+        return Optional.ofNullable(pattern);
+    }
+
+    /** The stored warmth, or one derived from category and seasons for items added before it existed. */
+    public Warmth getWarmth() {
+        return warmth == null ? Garment.defaultWarmth(category, getSeasons()) : warmth;
+    }
+
+    public boolean isRainReady() {
+        return rainReady;
+    }
+
+    public TagSource getTagSource() {
+        return tagSource;
+    }
+
+    public boolean isNeedsReview() {
+        return needsReview;
     }
 
     public Instant getCreatedAt() {
