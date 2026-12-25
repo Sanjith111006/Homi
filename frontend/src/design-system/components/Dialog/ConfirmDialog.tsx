@@ -12,6 +12,8 @@ export interface ConfirmDialogProps {
   /** One sentence of consequence. */
   description: ReactNode;
   confirmLabel: string;
+  /** The button that changes nothing. Name it when "Cancel" would be unclear, as in "Cancel this meal?". */
+  dismissLabel?: string;
   onConfirm: () => void;
   tone?: 'primary' | 'danger';
   loading?: boolean;
@@ -23,7 +25,7 @@ export interface ConfirmDialogProps {
 }
 
 /** Confirmations only: permanent, destructive or multi-item changes (DESIGN §2.6, §7.18). */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, onConfirm, tone = 'danger', loading, confirmDisabled, write = true, children }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, dismissLabel = 'Cancel', onConfirm, tone = 'danger', loading, confirmDisabled, write = true, children }: ConfirmDialogProps) {
   const onCloseAutoFocus = useReturnFocus(open);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -35,7 +37,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
           {children}
           <div className={styles.actions}>
             <Dialog.Close asChild>
-              <Button variant="secondary">Cancel</Button>
+              <Button variant="secondary">{dismissLabel}</Button>
             </Dialog.Close>
             <Button variant={tone} write={write} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>
               {confirmLabel}

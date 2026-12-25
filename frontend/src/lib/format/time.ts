@@ -1,7 +1,7 @@
 import type { Instant, LocalDate, LocalTime } from '@/api/contract';
 import { daysBetween, formatRelativeDate, formatShortDate, timeToMinutes, todayISO, DEFAULT_TIMEZONE } from './dates';
 
-/** "8:00 PM" — 12-hour with AM/PM (DESIGN §14.4, DD4 recommendation A). */
+/** "8:00 PM" — 12-hour with AM/PM (DESIGN §14.4, DD4, ADR 0025). */
 export function formatTime(time: LocalTime | null | undefined): string {
   if (!time) return '';
   const [hStr, mStr] = time.split(':');

@@ -42,10 +42,11 @@ export function useActionResult() {
   );
 
   const undo = useCallback(
-    async (batchId: string, modules: string[]) => {
+    async (batchId: string) => {
       try {
         await api.post(`/action-batches/${batchId}/undo`, undefined, { idempotencyKey: newId() });
-        invalidateModules(modules);
+        // Undoing runs rules too: stock that drops to nothing goes back on the shopping list. So refresh every module.
+        invalidateModules(Object.keys(MODULE_ROOTS));
         toast.show({ message: 'Changes undone', tone: 'success' });
       } catch (error) {
         toast.show({ message: errorMessage(error), tone: 'error' });
@@ -60,7 +61,7 @@ export function useActionResult() {
       if (linked && linked.changes.length > 0) {
         const modules = Array.from(new Set(linked.changes.map((c) => c.module)));
         invalidateModules(modules);
-        const runUndo = () => void undo(linked.actionBatchId, modules);
+        const runUndo = () => void undo(linked.actionBatchId);
         const forget = options.undoable === false ? undefined : rememberUndo(options.itemIds ?? [], runUndo);
         toast.show({
           message: successMessage,

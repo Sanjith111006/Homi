@@ -1,6 +1,6 @@
-# ADR draft — AD4: The frontend is written in TypeScript
+# ADR 0029 — AD4: The frontend is written in TypeScript
 
-- **Status:** Draft, not decided. Decision owner: Person 1.
+- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (consulted: —).
 - **Decides:** ARCHITECTURE.md §17 AD4 (referenced in §2.2)
 
 ## Context
@@ -8,7 +8,7 @@
 Options: A) TypeScript · B) JavaScript. Recommendation: **A**, because typed API contracts prevent mismatches
 between Person 1 and Persons 2–4.
 
-## Proposed decision
+## Decision
 
 Option **A**, in strict mode: no `any`, no `@ts-ignore` (AGENTS.md). CI runs `tsc -b`.
 

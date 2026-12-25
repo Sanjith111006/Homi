@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActionResult, PantryItem, Quantity, ShoppingItem } from '@/api/contract';
+import type { ActionResult, PantryItem, Quantity, RestockLine, ShoppingItem } from '@/api/contract';
 import { api } from '@/lib/apiClient';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
 
@@ -57,15 +57,9 @@ export function useDeleteShoppingItem() {
   });
 }
 
-export interface RestockLine {
-  shoppingItemId: string;
-  quantity: Quantity;
-  expiryDate?: string | null;
-}
-
 /**
- * Done shopping (J3). Refreshes the list and the pantry itself: the response usually has no linked changes
- * (API.md §8.8), so the linked-change toast does not invalidate anything here.
+ * Done shopping (J3). Refreshes the list and the pantry itself: there are no linked changes when nothing went into the
+ * pantry. A hand-typed item can create an ingredient, so the ingredient search is refreshed too.
  */
 export function useCompleteShopping() {
   const qc = useQueryClient();
@@ -73,7 +67,7 @@ export function useCompleteShopping() {
     mutationFn: ({ items, key }: { items: RestockLine[]; key: string }) =>
       api.post<ActionResult<PantryItem[]>>('/shopping/complete', { items }, { idempotencyKey: key }),
     onSuccess: () =>
-      [QUERY_ROOTS.shopping, QUERY_ROOTS.pantry, QUERY_ROOTS.recipes, QUERY_ROOTS.whatsNext, QUERY_ROOTS.briefing].forEach(
+      [QUERY_ROOTS.shopping, QUERY_ROOTS.pantry, QUERY_ROOTS.ingredients, QUERY_ROOTS.recipes, QUERY_ROOTS.whatsNext, QUERY_ROOTS.briefing].forEach(
         (root) => void qc.invalidateQueries({ queryKey: [root] }),
       ),
   });

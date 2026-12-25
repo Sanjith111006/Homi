@@ -66,10 +66,14 @@ export class ShoppingPage extends Screen {
     await expect(this.item(name)).toBeChecked();
   }
 
-  /** Done shopping → the restock sheet; sets each pantry item's amount, then adds them to the pantry. */
-  async doneShopping(amounts: Record<string, string>): Promise<void> {
+  /**
+   * Done shopping → the restock sheet; sets each item's amount, then adds them to the pantry. Hand-typed items named
+   * in `handTyped` are switched on first; the others are only cleared from the list (ADR 0020).
+   */
+  async doneShopping(amounts: Record<string, string>, handTyped: string[] = []): Promise<void> {
     await this.visibleButton(/^Done shopping/).click();
     await expect(this.dialog.getByRole('heading', { name: 'Add to pantry' })).toBeVisible();
+    for (const name of handTyped) await this.dialog.getByRole('switch', { name: `Add to pantry (${name})` }).click();
     for (const [name, amount] of Object.entries(amounts)) await this.dialog.getByLabel(`Quantity of ${name}`).fill(amount);
     await this.dialog.getByRole('button', { name: 'Add to pantry' }).click();
     await expect(this.dialog).toBeHidden();

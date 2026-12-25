@@ -1,6 +1,6 @@
-# ADR draft — D6: Platform is a responsive web app plus an installable PWA
+# ADR 0021 — D6: Platform is a responsive web app plus an installable PWA
 
-- **Status:** Draft, not decided. Decision owner: Person 1. Consulted: Person 2 (push).
+- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (still to consult: Person 2).
 - **Decides:** PRD.md §14 D6
 
 ## Context
@@ -8,7 +8,7 @@
 PRD D6 options: A) responsive web app only · B) web app + installable PWA · C) native mobile.
 Recommendation: **B**, because a PWA adds little effort and improves push notifications on Android.
 
-## Proposed decision
+## Decision
 
 Option **B**. One React app serves phone, tablet and desktop. It is installable through a web app manifest. A
 minimal service worker receives push messages only, with no offline caching (ARCHITECTURE.md §5.5).

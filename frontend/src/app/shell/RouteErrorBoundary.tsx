@@ -19,7 +19,8 @@ export class RouteErrorBoundary extends Component<{ children: ReactNode }, State
 
   render() {
     if (this.state.error) {
-      const chunkFailed = /Loading chunk|dynamically imported module/i.test(this.state.error.message);
+      // After a deploy the old page's files are gone. Chrome and Firefox, then Safari, then Vite's own CSS message.
+      const chunkFailed = /dynamically imported module|importing a module script failed|unable to preload css/i.test(this.state.error.message);
       return (
         <div style={{ paddingTop: 72 }}>
           <ErrorState

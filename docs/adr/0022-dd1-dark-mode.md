@@ -1,13 +1,13 @@
-# ADR draft — DD1: No dark mode in the MVP; tokens stay theme-ready
+# ADR 0022 — DD1: No dark mode in the MVP; tokens stay theme-ready
 
-- **Status:** Draft, not decided. Decision owner: Person 1.
+- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (consulted: —).
 - **Decides:** DESIGN.md §16 DD1 (referenced in §3.6)
 
 ## Context
 
 Options: A) not in MVP, tokens ready · B) build for MVP. Recommendation: **A**.
 
-## Proposed decision
+## Decision
 
 Option **A**. Ship the light theme only. Every colour in components comes from a CSS variable in
 `design-system/tokens.css`, so a dark theme later means one extra token block (`[data-theme="dark"]`).

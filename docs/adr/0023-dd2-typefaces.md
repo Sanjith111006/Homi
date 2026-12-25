@@ -1,6 +1,6 @@
-# ADR draft — DD2: Fraunces for display, DM Sans for everything else
+# ADR 0023 — DD2: Fraunces for display, DM Sans for everything else
 
-- **Status:** Draft, not decided. Decision owner: Person 1.
+- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (consulted: —).
 - **Decides:** DESIGN.md §16 DD2 (referenced in §4.1)
 
 ## Context
@@ -8,7 +8,7 @@
 Options: A) Fraunces + DM Sans · B) DM Sans only · C) system fonts only (fastest load). Recommendation: **A**, or B
 if the team finds the serif too decorative. Both fonts are free (Open Font License).
 
-## Proposed decision
+## Decision
 
 Option **A**. Fraunces only for display and page titles, DM Sans for body and UI text.
 

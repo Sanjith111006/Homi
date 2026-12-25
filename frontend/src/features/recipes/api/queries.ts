@@ -95,15 +95,12 @@ export function useUpdateRecipe() {
   });
 }
 
+/** Can also cancel the recipe's planned meals, with their cooking tasks and shopping items. */
 export function useDeleteRecipe() {
-  const qc = useQueryClient();
+  const invalidate = useInvalidateMeals();
   return useMutation({
     mutationFn: ({ id, cancelPlannedMeals }: { id: string; cancelPlannedMeals?: boolean }) => api.delete<void>(`/recipes/${id}`, { cancelPlannedMeals }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: recipeKeys.all });
-      void qc.invalidateQueries({ queryKey: mealPlanKeys.all });
-      void qc.invalidateQueries({ queryKey: [QUERY_ROOTS.tasks] });
-    },
+    onSuccess: invalidate,
   });
 }
 
