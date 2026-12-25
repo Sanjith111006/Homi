@@ -607,7 +607,7 @@ The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The toke
 | GET | `/household/pantry-staples` | MEMBER | Staples list (FR-COOK-04) | — | `200` array of `IngredientRef` | — |
 | PUT | `/household/pantry-staples` | OWNER | Replace staples | `ingredientIds` (0–50, unique, visible ingredients) | `200` array of `IngredientRef` | — |
 | GET | `/household/rules` | OWNER | Automation rule toggles (US-75) | — | `200` array of `RuleSetting` | — |
-| PUT | `/household/rules` | OWNER | Replace rule toggles | `rules`: array of `{ ruleId, enabled }` (all 11) | `200` array of `RuleSetting` | — |
+| PUT | `/household/rules` | OWNER | Save rule toggles | `rules`: array of `{ ruleId, enabled }`, each rule at most once | `200` array of `RuleSetting` (all 11) | A rule that is left out keeps its current value, so the client may send only what changed. `400` if a rule is sent twice |
 
 ### 8.4 Tasks (My Day)
 
