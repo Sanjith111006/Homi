@@ -1,6 +1,6 @@
 # ADR 0021 — D6: Platform is a responsive web app plus an installable PWA
 
-- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (still to consult: Person 2).
+- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (consulted: Person 2).
 - **Decides:** PRD.md §14 D6
 
 ## Context
