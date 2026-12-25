@@ -17,6 +17,7 @@ import com.homi.wardrobe.domain.Occasion;
 import com.homi.wardrobe.domain.Outfit;
 import com.homi.wardrobe.domain.OutfitEngine;
 import com.homi.wardrobe.domain.Season;
+import com.homi.wardrobe.domain.Warmth;
 import com.homi.wardrobe.persistence.ClothingItemRepository;
 import com.homi.wardrobe.persistence.OutfitRepository;
 import java.util.List;
@@ -48,20 +49,22 @@ public class WardrobeService {
     private final OutfitRepository outfits;
     private final ImageStorage images;
     private final WardrobeMapper mapper;
+    private final GarmentAnalysis analysis;
     private final TransactionTemplate transaction;
 
     WardrobeService(ClothingItemRepository items, OutfitRepository outfits, ImageStorage images,
-                    WardrobeMapper mapper, PlatformTransactionManager transactionManager) {
+                    WardrobeMapper mapper, GarmentAnalysis analysis, PlatformTransactionManager transactionManager) {
         this.items = items;
         this.outfits = outfits;
         this.images = images;
         this.mapper = mapper;
+        this.analysis = analysis;
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
     /** Writable fields of {@code ClothingItem}; null fields are left unchanged on update. */
     public record ItemFields(Optional<String> name, ClothingCategory category, ClothingColour colour,
-                             Set<Occasion> occasions, Set<Season> seasons) {
+                             Set<Occasion> occasions, Set<Season> seasons, Warmth warmth, Boolean rainReady) {
     }
 
     /** Filters of {@code GET /wardrobe/items}; an empty set means "any". */
@@ -95,7 +98,31 @@ public class WardrobeService {
         ClothingItem item = new ClothingItem(householdId, userId, fields.category(), fields.colour(),
                 fields.occasions(), seasons);
         item.rename(cleanName(fields.name()));
+        applyWeatherTags(item, fields);
         return mapper.view(items.save(item));
+    }
+
+    /**
+     * ADR 0032: adds an item from its photo and category alone; every other tag is read from the
+     * photo. The analysis and the upload run outside any transaction, and neither can lose the item:
+     * an unreadable photo gives safe tags marked for review, and a failed upload is reported like
+     * {@link #uploadPhoto}.
+     */
+    public PhotoResult createFromPhoto(UUID householdId, UUID userId, ClothingCategory category, byte[] bytes) {
+        requireField(category, "category");
+        Format format = checkedFormat(bytes);
+        ClothingItem item = items.save(ClothingItem.fromPhoto(householdId, userId, category,
+                analysis.analyse(category, bytes, format)));
+        return uploadPhoto(householdId, userId, item.getId(), bytes);
+    }
+
+    private static void applyWeatherTags(ClothingItem item, ItemFields fields) {
+        if (fields.warmth() != null) {
+            item.changeWarmth(fields.warmth());
+        }
+        if (fields.rainReady() != null) {
+            item.changeRainReady(fields.rainReady());
+        }
     }
 
     @Transactional
@@ -118,6 +145,8 @@ public class WardrobeService {
             requireField(fields.seasons().isEmpty() ? null : fields.seasons(), "seasons");
             item.changeSeasons(fields.seasons());
         }
+        applyWeatherTags(item, fields);
+        item.confirmTags();
         return mapper.view(item);
     }
 
@@ -155,11 +184,7 @@ public class WardrobeService {
      * fails upstream the item is returned unchanged with {@code uploadFailed} (PRD INT-02).
      */
     public PhotoResult uploadPhoto(UUID householdId, UUID userId, UUID itemId, byte[] bytes) {
-        if (bytes.length > ImageFormats.MAX_BYTES) {
-            throw new HomiException(ErrorCode.FILE_TOO_LARGE, ErrorCode.FILE_TOO_LARGE.defaultDetail());
-        }
-        Format format = ImageFormats.detect(bytes).orElseThrow(() ->
-                new HomiException(ErrorCode.UNSUPPORTED_FILE_TYPE, ErrorCode.UNSUPPORTED_FILE_TYPE.defaultDetail()));
+        Format format = checkedFormat(bytes);
         ClothingItemView current = transaction.execute(status -> get(householdId, userId, itemId));
 
         StoredImage stored;
@@ -189,6 +214,14 @@ public class WardrobeService {
         item.getPhotoPublicId().ifPresent(this::deletePhotoAfterCommit);
         item.removePhoto();
         return mapper.view(item);
+    }
+
+    private static Format checkedFormat(byte[] bytes) {
+        if (bytes.length > ImageFormats.MAX_BYTES) {
+            throw new HomiException(ErrorCode.FILE_TOO_LARGE, ErrorCode.FILE_TOO_LARGE.defaultDetail());
+        }
+        return ImageFormats.detect(bytes).orElseThrow(() ->
+                new HomiException(ErrorCode.UNSUPPORTED_FILE_TYPE, ErrorCode.UNSUPPORTED_FILE_TYPE.defaultDetail()));
     }
 
     private ClothingItem find(UUID householdId, UUID userId, UUID itemId) {

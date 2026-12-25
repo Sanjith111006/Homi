@@ -391,7 +391,7 @@ class KitchenApiIntegrationTest extends IntegrationTest {
         String first = read(uploadPhoto(recipeId, ravi, PNG).andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(recipeId))
                 .andExpect(jsonPath("$.imageUrl").value(startsWith("/dev-images/")))
-                .andExpect(jsonPath("$.warnings").doesNotExist())).get("imageUrl").asText();
+                .andExpect(jsonPath("$.warnings").value(hasSize(0)))).get("imageUrl").asText();
         mvc.perform(get(first)).andExpect(status().isOk());
 
         // The household owner may edit a member's recipe too.

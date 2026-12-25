@@ -4,7 +4,7 @@ import { Check, ChevronRight } from 'lucide-react';
 import { buttonClassName } from '@/design-system';
 import { ChoreFormSheet, useChores } from '@/features/homecare';
 import { PantryItemSheet, usePantryItems } from '@/features/pantry';
-import { ClothingFormSheet, useClothes } from '@/features/wardrobe';
+import { AddClothesSheet, useClothes } from '@/features/wardrobe';
 import { useDocumentTitle } from '@/lib/hooks/useDocumentTitle';
 import styles from '../components/onboarding.module.css';
 
@@ -64,7 +64,7 @@ export function QuickStartPage() {
       </div>
       <PantryItemSheet open={sheet === 'pantry'} onOpenChange={(o) => setSheet(o ? 'pantry' : null)} />
       <ChoreFormSheet open={sheet === 'chore'} onOpenChange={(o) => setSheet(o ? 'chore' : null)} />
-      <ClothingFormSheet open={sheet === 'clothing'} onOpenChange={(o) => setSheet(o ? 'clothing' : null)} />
+      <AddClothesSheet open={sheet === 'clothing'} onOpenChange={(o) => setSheet(o ? 'clothing' : null)} />
     </main>
   );
 }

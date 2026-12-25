@@ -132,7 +132,6 @@ HOMI is one application in which household modules share data and react to each 
 | Alexa custom skill ("Alexa, ask HOMI what I need to do today") | **On hold by product decision.** The backend will expose the APIs it needs so it can be added later without rework. |
 | Google Home integration | Depends on the voice decision |
 | Household Learning (detecting routine patterns) | Needs weeks of usage data to be useful |
-| Automatic clothing recognition from photos | Needs a vision API; manual tagging is enough for the MVP |
 | Chore rotation between members | Nice to have; manual assignment covers the need |
 | Receipt scanning | Not needed for the core flow |
 
@@ -346,7 +345,7 @@ Every story is considered done only when its acceptance criteria (AC) pass.
 | US-61 | As a user, I want outfit suggestions for an occasion. | P0 | Up to 3 combinations following FR-WARD-04. |
 | US-62 | As a user, I want HOMI to avoid suggesting clothes I wore recently. | P1 | Items worn in the last 3 days are excluded. **[ASSUMPTION]** about the 3-day window. |
 | US-63 | As a user, I want to save outfits I like. | P1 | Saved outfits list. |
-| US-64 | As a user, I want outfit suggestions that suit the weather. | P1 | **[DECISION NEEDED: D4]** |
+| US-64 | As a user, I want outfit suggestions that suit the weather. | P1 | Live forecast for the user's city (ADR 0032). |
 | US-65 | As a user, I want a reminder to iron tomorrow's outfit. | P2 | Optional task created from J7 step 5. |
 
 ### 8.8 Intelligence, Dashboard and Notifications
@@ -477,6 +476,9 @@ Requirement IDs (FR-XXX-NN) must be referenced in tasks, commits and tests.
 - **FR-WARD-05** Up to 3 suggestions are shown, with **Shuffle** to see more.
 - **FR-WARD-06** **Wear today** logs the outfit and updates each item's last-worn date.
 - **FR-WARD-07** If the wardrobe doesn't have enough items for a valid outfit, the screen shows which categories are missing.
+- **FR-WARD-08** (ADR 0032) To add clothes, the user gives photos and the category. HOMI works out the other tags, marks guesses for review, and lets the user correct them.
+- **FR-WARD-09** (ADR 0032) The user can describe what they need in their own words. HOMI offers up to 3 options with a score per attribute, pros and cons, and says what is worth adding to the wardrobe. If fewer than 3 outfits follow FR-WARD-04, it may use recently worn clothes or one piece from a related occasion, and says so.
+- **FR-WARD-10** (ADR 0032) For a trip, HOMI plans an outfit for each day from the destination's weather and a packing list that shows how full the bag is.
 
 ### 9.8 HOMI Intelligence Engine (M7)
 
@@ -611,8 +613,8 @@ The primary tabs are **Home**, **My Day**, **Kitchen**, **HomeCare** and **More*
 | S22 | Shopping List | `/kitchen/shopping` | Buy groceries | Grouped items with source labels, add input, tick boxes, Done shopping, Copy as text | Members |
 | S23 | Restock confirmation | Modal | Add bought items to pantry | Item rows with quantity and expiry inputs | Members |
 | S24 | Wardrobe | `/wardrobe` | Clothing grid | Filters, upload button, item cards | Members (own only) |
-| S25 | Clothing item form | Modal | Upload and tag | Photo upload, category, colour, occasions, seasons | Members |
-| S26 | Outfit suggestions | `/wardrobe/outfits` | Get dressed | Occasion selector, weather/season selector, 3 outfit cards, Shuffle, Wear today, Save | Members |
+| S25 | Add or edit clothing | Modal | Upload photos | Add: photos and category. Edit: every tag | Members |
+| S26 | Outfit options | `/wardrobe/outfits` | Get dressed | Request box, occasion, wishes, day, colour, forecast, 3 options with pros and cons, what to add, Wear today, Save | Members |
 | S27 | Saved outfits | `/wardrobe/saved` | Reuse outfits | List of saved outfits | Members |
 | S28 | Smart Home | `/devices` | Virtual devices | Devices grouped by room, toggles, "Simulated" label, add device | Members (D1) |
 | S29 | Device detail | `/devices/:id` | Schedules and log | Schedules list, state log | Members |
@@ -620,6 +622,8 @@ The primary tabs are **Home**, **My Day**, **Kitchen**, **HomeCare** and **More*
 | S31 | Household | `/household` | Manage household | Name, members list with roles, invite code (copy and regenerate), remove member, leave or delete household | Owner sees all; Member sees list and Leave |
 | S32 | Settings | `/settings` | Personal preferences | Profile, password change, dietary preference, cuisines, briefing time, notification toggles, pantry staples (Owner), automation rule toggles (Owner) | Members |
 | S33 | 404 / Not found | `*` | Handle bad routes | Message, back home link | All |
+| S34 | Travel | `/wardrobe/travel` | Trips | List of trips, Plan a trip | Members (own only) |
+| S35 | Trip | `/wardrobe/travel/:id` | Pack for a trip | Outfit per day, bag space, packing list | Members (own only) |
 
 ---
 
@@ -689,7 +693,7 @@ These are logical data entities, not a final schema. The development team design
 |---|---|---|---|
 | **Firebase Cloud Messaging (FCM)** | Web push notifications | ✅ Yes (P1) | Free tier. In-app notifications work even without it. |
 | **Cloudinary** (or similar image storage) | Store and resize clothing photos | ✅ Yes | Free tier is enough. **[DECISION NEEDED: D5]** |
-| **Weather API** (e.g. Open-Meteo, no API key) | Weather-aware outfit suggestions | Optional | **[DECISION NEEDED: D4]** |
+| **Weather API** (e.g. Open-Meteo, no API key) | Weather-aware outfits and trips | Optional | ADR 0032 |
 | **Email service** (e.g. SMTP or a transactional email provider) | Password reset | Optional | Decided: included (D3, ADR 0012) |
 | **AI / LLM API** | Natural-language pantry input | ❌ Later | **[DECISION NEEDED: D7]**. Must never be required for a core flow. |
 | **Amazon Alexa Skills Kit** | Voice access to HOMI | ❌ On hold | The backend should expose clean endpoints for today's tasks, What's Next? and pantry status so a skill can be added later. |
@@ -773,7 +777,7 @@ Every empty state has a friendly line and one primary action.
 | **D1** | Include **Smart Home (simulated)** in the MVP? | A) MVP as P1 · B) Move to Later | **A**: cheap to build and good for the demo, but it is the first item to cut if behind schedule | Blocks M9 and the S28–S29 screens |
 | **D2** | Add a **Child** role? | A) No · B) Yes, restricted to own tasks and chores | **A** | Affects the permission model |
 | **D3** | **Password reset** by email in the MVP? | A) Yes, via an email service · B) No; the Owner can't reset either, users re-register | **A** if an email provider is quick to set up; otherwise B, and state it as a known limitation | Blocks US-06 and the forgot-password link |
-| **D4** | **Weather-aware outfits** | A) Live weather API by user-set city · B) Manual weather/season selector only | **B** for the MVP, A as a stretch goal | Affects US-64 and the integrations |
+| **D4** | **Weather-aware outfits** | A) Live weather API by user-set city · B) Manual weather/season selector only | **A**, ADR 0032 (proposed) | Affects US-64 and the integrations |
 | **D5** | **Image storage** provider | A) Cloudinary free tier · B) Local server storage · C) Other object storage | **A** | Blocks wardrobe uploads |
 | **D6** | **Platform** | A) Responsive web app only · B) Web app + installable PWA · C) Native mobile | **B**: PWA adds little effort and improves push notifications on Android. **Decided: B (ADR 0021)** | — |
 | **D7** | **Natural-language pantry input** timing and AI provider | A) Later (post-MVP) · B) MVP stretch goal | **A** | Affects scope and cost |

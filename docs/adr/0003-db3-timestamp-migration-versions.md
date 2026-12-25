@@ -1,6 +1,6 @@
 # ADR 0003 — DB3: Global timestamp migration versions
 
-- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. To be confirmed at the next weekly sync (consulted: team). Supersedes ARCHITECTURE.md AD6.
+- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. Confirmed by the team, 25 December 2026 (consulted: team). Supersedes ARCHITECTURE.md AD6.
 - **Decides:** DATABASE.md §14 DB3
 
 ## Context

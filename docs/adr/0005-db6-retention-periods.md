@@ -1,6 +1,6 @@
 # ADR 0005 — DB6: Retention for meal plans, device log and outfit wears
 
-- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. To be confirmed at the next weekly sync (consulted: Person 4).
+- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. Confirmed by the team, 25 December 2026 (consulted: Person 4).
 - **Decides:** DATABASE.md §14 DB6
 
 ## Decision

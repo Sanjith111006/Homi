@@ -1,6 +1,6 @@
 # ADR 0001 — DB1: Dietary preference and cuisines live on the household
 
-- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. To be confirmed at the next weekly sync (consulted: Person 2).
+- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. Confirmed by the team, 25 December 2026 (consulted: Person 2).
 - **Decides:** DATABASE.md §14 DB1
 
 ## Context

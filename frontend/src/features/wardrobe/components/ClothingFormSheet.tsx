@@ -1,43 +1,62 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClothingCategory, ClothingColour, ClothingItem, Occasion, Season } from '@/api/contract';
-import { Button, ChipGroup, FilterChip, Sheet, TextField, useToast } from '@/design-system';
+import type { ClothingCategory, ClothingColour, ClothingItem, Occasion, Season, Warmth } from '@/api/contract';
+import { Banner, Button, ChipGroup, FilterChip, SegmentedControl, Sheet, TextField, Toggle, useToast } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
 import { FormErrorSummary } from '@/components/forms/FormErrorSummary';
 import { PhotoField } from '@/components/forms/PhotoField';
 import { photoUploadMessage, usePhotoDraft } from '@/components/forms/usePhotoDraft';
 import { errorMessage } from '@/lib/errors/messages';
-import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS, SEASON_LABELS } from '@/lib/format/labels';
-import { useCreateClothing, useDeleteClothing, useRemovePhoto, useUpdateClothing, useUploadPhoto } from '../api/queries';
+import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS, SEASON_LABELS, WARMTH_LABELS } from '@/lib/format/labels';
+import { useDeleteClothing, useRemovePhoto, useUpdateClothing, useUploadPhoto } from '../api/queries';
 import { SWATCH_HEX } from './colours';
 import styles from './wardrobe.module.css';
 
 interface Draft {
   name: string;
-  category: ClothingCategory | null;
-  colour: ClothingColour | null;
+  category: ClothingCategory;
+  colour: ClothingColour;
   occasions: Occasion[];
   seasons: Season[];
+  warmth: Warmth;
+  rainReady: boolean;
 }
 
-/** S25 Clothing item form (DESIGN §15.6): photo first, then tags. */
-export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean; onOpenChange: (o: boolean) => void; item?: ClothingItem | null }) {
+const draftOf = (item: ClothingItem): Draft => ({
+  name: item.name ?? '',
+  category: item.category,
+  colour: item.colour,
+  occasions: item.occasions,
+  seasons: item.seasons,
+  warmth: item.warmth,
+  rainReady: item.rainReady,
+});
+
+interface ClothingFormSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  item: ClothingItem;
+  /** The item as saved, or null when it was deleted. */
+  onChanged?: (item: ClothingItem | null) => void;
+}
+
+/** S25 Edit clothing (DESIGN §15.6): the tags HOMI worked out, to correct. New clothes start in AddClothesSheet. */
+export function ClothingFormSheet({ open, onOpenChange, item, onChanged }: ClothingFormSheetProps) {
   const toast = useToast();
-  const create = useCreateClothing();
   const update = useUpdateClothing();
   const del = useDeleteClothing();
   const upload = useUploadPhoto();
   const removePhoto = useRemovePhoto();
-  const [draft, setDraft] = useState<Draft>({ name: '', category: null, colour: null, occasions: [], seasons: [] });
-  const photo = usePhotoDraft(item?.photoUrl ?? null);
+  const [draft, setDraft] = useState<Draft>(() => draftOf(item));
+  const photo = usePhotoDraft(item.photoUrl);
   const resetPhoto = photo.reset;
-  const [errors, setErrors] = useState<Partial<Record<'category' | 'colour' | 'occasions' | 'seasons', string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<'occasions' | 'seasons', string>>>({});
   const [dirty, setDirty] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    setDraft(item ? { name: item.name ?? '', category: item.category, colour: item.colour, occasions: item.occasions, seasons: item.seasons } : { name: '', category: null, colour: null, occasions: [], seasons: [] });
+    setDraft(draftOf(item));
     resetPhoto();
     setErrors({});
     setDirty(false);
@@ -53,13 +72,10 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
 
   const save = async () => {
     const next: typeof errors = {};
-    if (!draft.category) next.category = 'Pick a category';
-    if (!draft.colour) next.colour = 'Pick a colour';
     if (!draft.occasions.length) next.occasions = 'Pick at least one occasion';
     if (!draft.seasons.length) next.seasons = 'Pick at least one season';
     setErrors(next);
-    const { category, colour } = draft;
-    if (Object.keys(next).length || !category || !colour) {
+    if (Object.keys(next).length) {
       // Scroll to and focus the first group that needs an answer (DESIGN §9.3).
       requestAnimationFrame(() => {
         const first = formRef.current?.querySelector('fieldset:has([role="alert"])');
@@ -68,35 +84,37 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
       });
       return;
     }
-    const body = { name: draft.name.trim() || null, category, colour, occasions: draft.occasions, seasons: draft.seasons };
     try {
-      const saved = item ? await update.mutateAsync({ id: item.id, ...body }) : await create.mutateAsync(body);
+      let saved = await update.mutateAsync({ id: item.id, ...draft, name: draft.name.trim() || null });
+      onChanged?.(saved);
       if (photo.file) {
         try {
           const res = await upload.mutateAsync({ id: saved.id, file: photo.file });
           if (res.warnings?.some((w) => w.code === 'IMAGE_UPLOAD_FAILED')) throw new Error('upload');
+          saved = res;
         } catch (e) {
           toast.show({ message: `Item saved. ${photoUploadMessage(e, 'item')}`, tone: 'info', duration: 6000 });
           onOpenChange(false);
           return;
         }
-      } else if (item && photo.removed && item.photoUrl) {
-        await removePhoto.mutateAsync(item.id);
+      } else if (photo.removed && item.photoUrl) {
+        saved = await removePhoto.mutateAsync(item.id);
       }
-      toast.show({ message: item ? 'Item updated' : 'Added to your wardrobe', tone: 'success' });
+      onChanged?.(saved);
+      toast.show({ message: 'Item updated', tone: 'success' });
       onOpenChange(false);
     } catch (e) {
       toast.show({ message: errorMessage(e), tone: 'error' });
     }
   };
 
-  const saving = create.isPending || update.isPending || upload.isPending || removePhoto.isPending;
+  const saving = update.isPending || upload.isPending || removePhoto.isPending;
 
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={item ? 'Edit item' : 'Add clothing'}
+      title="Edit item"
       dirty={dirty}
       onSubmit={(e) => {
         e.preventDefault();
@@ -104,15 +122,16 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
       }}
       footer={
         <Button type="submit" variant="primary" fullWidth loading={saving}>
-          {item ? 'Save changes' : 'Add item'}
+          {item.needsReview && !dirty ? 'Tags are right' : 'Save changes'}
         </Button>
       }
     >
       <div className={styles.form} ref={formRef}>
         <FormErrorSummary count={Object.keys(errors).length} />
+        {item.needsReview ? <Banner>HOMI guessed these tags from the photo. Change anything that&apos;s wrong.</Banner> : null}
         <PhotoField photo={photo} alt="Selected clothing photo" fit="contain" onChange={() => setDirty(true)} />
 
-        <FieldGroup legend="Category" error={errors.category}>
+        <FieldGroup legend="Category">
           <ChipGroup label="Category">
             {(Object.keys(CLOTHING_CATEGORY_LABELS) as ClothingCategory[]).map((c) => (
               <FilterChip key={c} label={CLOTHING_CATEGORY_LABELS[c]} selected={draft.category === c} onToggle={() => set({ category: c })} />
@@ -120,7 +139,7 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
           </ChipGroup>
         </FieldGroup>
 
-        <FieldGroup legend="Colour" error={errors.colour}>
+        <FieldGroup legend="Colour">
           <div role="radiogroup" aria-label="Colour" className={styles.swatches}>
             {(Object.keys(COLOUR_LABELS) as ClothingColour[]).map((c) => (
               <button key={c} type="button" role="radio" aria-checked={draft.colour === c} className={styles.swatch} onClick={() => set({ colour: c })}>
@@ -147,10 +166,12 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
           </ChipGroup>
         </FieldGroup>
 
+        <SegmentedControl<Warmth> label="Warmth" value={draft.warmth} onChange={(warmth) => set({ warmth })} options={(Object.keys(WARMTH_LABELS) as Warmth[]).map((w) => ({ value: w, label: WARMTH_LABELS[w] }))} />
+        <Toggle label="Good in the rain" write={false} checked={draft.rainReady} onChange={(rainReady) => set({ rainReady })} />
+
         <TextField label="Name" optional placeholder="e.g. Blue kurta" maxLength={60} value={draft.name} onChange={(e) => set({ name: e.target.value })} />
 
-        {item ? (
-          confirmDelete ? (
+        {confirmDelete ? (
             <div className={styles.confirm} role="alert" style={{ padding: 'var(--space-4)', borderRadius: 'var(--radius-md)', background: 'var(--color-danger-soft)' }}>
               <p className="t-body" style={{ margin: 0 }}>
                 Delete this item? Saved outfits that use it are removed too.
@@ -167,6 +188,7 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
                   onClick={() =>
                     del.mutate(item.id, {
                       onSuccess: () => {
+                        onChanged?.(null);
                         toast.show({ message: 'Item deleted', tone: 'success' });
                         onOpenChange(false);
                       },
@@ -184,8 +206,7 @@ export function ClothingFormSheet({ open, onOpenChange, item }: { open: boolean;
                 Delete item
               </Button>
             </div>
-          )
-        ) : null}
+          )}
       </div>
     </Sheet>
   );

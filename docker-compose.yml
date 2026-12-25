@@ -37,6 +37,10 @@ services:
         VITE_FIREBASE_VAPID_KEY: ${VITE_FIREBASE_VAPID_KEY:-}
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      WEATHER_ENABLED: ${WEATHER_ENABLED:-true}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
       DB_URL: jdbc:postgresql://db:5432/homi
       DB_USERNAME: homi_app
       DB_PASSWORD: ${DB_PASSWORD}

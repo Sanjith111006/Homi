@@ -24,6 +24,7 @@ import com.homi.wardrobe.domain.ClothingColour;
 import com.homi.wardrobe.domain.ClothingItem;
 import com.homi.wardrobe.domain.Occasion;
 import com.homi.wardrobe.domain.Season;
+import com.homi.wardrobe.domain.Warmth;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nullable;
@@ -98,7 +99,16 @@ class WardrobeController {
     ClothingItemView create(HouseholdContext context, @Valid @RequestBody CreateItemRequest request) {
         return wardrobe.create(context.requireHouseholdId(), context.userId(),
                 new ItemFields(Optional.ofNullable(request.name()), request.category(), request.colour(),
-                        request.occasions(), request.seasons()));
+                        request.occasions(), request.seasons(), request.warmth(), request.rainReady()));
+    }
+
+    /** ADR 0032: the photo and the part of the outfit are enough; the other tags are read from the photo. */
+    @PostMapping(value = "/wardrobe/items/from-photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    PhotoResponse createFromPhoto(HouseholdContext context, @RequestParam ClothingCategory category,
+                                  @RequestPart("file") MultipartFile file) {
+        return photoResponse(wardrobe.createFromPhoto(context.requireHouseholdId(), context.userId(), category,
+                bytesOf(file)));
     }
 
     @PatchMapping("/wardrobe/items/{id}")
@@ -109,7 +119,8 @@ class WardrobeController {
             throw ValidationException.ofField("name", "TOO_LONG", "Use at most 60 characters.");
         }
         return wardrobe.update(context.requireHouseholdId(), context.userId(), id,
-                new ItemFields(request.name, request.category, request.colour, request.occasions, request.seasons));
+                new ItemFields(request.name, request.category, request.colour, request.occasions, request.seasons,
+                        request.warmth, request.rainReady));
     }
 
     @DeleteMapping("/wardrobe/items/{id}")
@@ -121,13 +132,18 @@ class WardrobeController {
     @PutMapping(value = "/wardrobe/items/{id}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     PhotoResponse uploadPhoto(HouseholdContext context, @PathVariable UUID id,
                               @RequestPart("file") MultipartFile file) {
-        byte[] bytes;
+        return photoResponse(wardrobe.uploadPhoto(context.requireHouseholdId(), context.userId(), id, bytesOf(file)));
+    }
+
+    private static byte[] bytesOf(MultipartFile file) {
         try {
-            bytes = file.getBytes();
+            return file.getBytes();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        PhotoResult result = wardrobe.uploadPhoto(context.requireHouseholdId(), context.userId(), id, bytes);
+    }
+
+    private static PhotoResponse photoResponse(PhotoResult result) {
         List<ActionResult.Warning> warnings = result.uploadFailed()
                 ? List.of(new ActionResult.Warning(IMAGE_UPLOAD_FAILED,
                         "We couldn't upload the photo. Your item is saved; try the photo again later."))
@@ -141,8 +157,8 @@ class WardrobeController {
     }
 
     /**
-     * FR-WARD-04/05. Weather (D4) is not enabled, so {@code useWeather} is accepted and ignored and
-     * {@code weather} is always null.
+     * FR-WARD-04/05: quick ideas by occasion and season. {@code useWeather} is accepted and ignored
+     * and {@code weather} is always null here; {@code POST /outfits/options} follows the weather (ADR 0032).
      */
     @GetMapping("/outfits/suggestions")
     SuggestionsResponse suggestions(HouseholdContext context, @RequestParam Occasion occasion,
@@ -197,7 +213,7 @@ class WardrobeController {
 
     record CreateItemRequest(@Nullable @Size(max = 60) String name, @NotNull ClothingCategory category,
                              @NotNull ClothingColour colour, @NotEmpty @Size(max = 6) Set<Occasion> occasions,
-                             @Size(max = 4) Set<Season> seasons) {
+                             @Size(max = 4) Set<Season> seasons, Warmth warmth, Boolean rainReady) {
     }
 
     /**
@@ -223,6 +239,12 @@ class WardrobeController {
         @JsonProperty
         @Size(min = 1, max = 4)
         Set<Season> seasons;
+
+        @JsonProperty
+        Warmth warmth;
+
+        @JsonProperty
+        Boolean rainReady;
     }
 
     record OutfitRequest(@NotNull @Size(min = 2, max = 5) List<UUID> clothingItemIds, @NotNull Occasion occasion) {
@@ -234,7 +256,7 @@ class WardrobeController {
                          @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ActionResult.Warning> warnings) {
     }
 
-    /** API.md §7.7 {@code OutfitSuggestionsResponse}; {@code weather} stays null until D4 is decided. */
+    /** API.md §7.7 {@code OutfitSuggestionsResponse}; {@code weather} is always null here. */
     @Schema(name = "OutfitSuggestionsResponse")
     record SuggestionsResponse(List<OutfitSuggestionView> suggestions,
                                @ArraySchema(schema = @Schema(implementation = ClothingCategory.class))
@@ -242,7 +264,7 @@ class WardrobeController {
                                @Nullable OutfitWeather weather) {
     }
 
-    /** API.md §7.7 {@code weather}: the conditions used for the suggestions (D4, not enabled yet). */
+    /** API.md §7.7 {@code weather}: reserved; see {@code DayWeather} for the weather in use. */
     @Schema(name = "OutfitWeather")
     record OutfitWeather(String condition, int temperatureC, String source) {
     }

@@ -179,7 +179,28 @@ export interface ClothingWrite {
   colour: ClothingColour;
   occasions: Occasion[];
   seasons: Season[];
+  warmth?: Warmth;
+  rainReady?: boolean;
 }
+/** Answer of POST /wardrobe/items/from-photo: the saved item with the tags HOMI worked out (ADR 0032). */
+export type ClothingFromPhoto = S['ClothingItemPhotoResponse'];
+export type Warmth = ClothingItem['warmth'];
+export type ClothingPattern = NonNullable<ClothingItem['pattern']>;
+export type City = S['City'];
+export type WeatherCity = S['WeatherCity'];
+export type DayWeather = S['DayWeather'];
+export type OutfitOption = S['OutfitOption'];
+export type OutfitOptionsRequest = S['OutfitOptionsRequest'];
+export type OutfitOptionsResponse = S['OutfitOptionsResponse'];
+export type StyleAspect = S['OutfitAspect']['aspect'];
+export type StylePriority = S['UnderstoodRequest']['priorities'][number];
+export type WardrobeGap = S['WardrobeGap'];
+export type Trip = S['Trip'];
+export type TripDay = S['TripDay'];
+export type TripSummary = S['TripSummary'];
+export type TripWrite = S['CreateTripRequest'];
+export type TripUpdate = S['UpdateTripRequest'];
+export type BagSize = Trip['bag'];
 export type OutfitSuggestion = S['OutfitSuggestion'];
 export type Outfit = S['Outfit'];
 export type OutfitSuggestionsResponse = S['OutfitSuggestionsResponse'];

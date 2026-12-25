@@ -24,7 +24,6 @@ import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.domain.MealPlanStatus;
 import com.homi.recipes.application.MealType;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.homi.common.web.ActionResult;
 
@@ -86,10 +85,9 @@ final class RecipeResponses {
         }
     }
 
-    /** API.md §8.7: the {@code Recipe}, plus {@code warnings} when the photo store failed. */
+    /** API.md §8.7: the {@code Recipe}, plus {@code warnings}: empty unless the photo store failed. */
     @Schema(name = "RecipePhotoResponse")
-    record RecipePhotoResponse(@JsonUnwrapped RecipeResponse recipe,
-            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ActionResult.Warning> warnings) {
+    record RecipePhotoResponse(@JsonUnwrapped RecipeResponse recipe, List<ActionResult.Warning> warnings) {
     }
 
     /**

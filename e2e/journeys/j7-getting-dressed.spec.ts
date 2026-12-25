@@ -16,8 +16,12 @@ test('J7 Getting dressed: pick an occasion, wear a suggested outfit', async ({ p
   ]) await api.addClothing({ ...item, occasions: ['COLLEGE_OFFICE', 'CASUAL'] });
 
   const outfits = await new OutfitsPage(page).open();
+  await outfits.ask('party tomorrow');
+  await expect(page.getByRole('radio', { name: 'Party' })).toBeChecked();
   await outfits.occasion('College or office');
-  await expect(outfits.ideas.first()).toBeVisible();
+  await page.getByLabel('Day').selectOption({ label: 'Today' });
+  await expect(outfits.ideas.first().getByRole('list', { name: 'Pros' })).toBeVisible();
+  await expect(outfits.ideas.first().getByRole('list', { name: 'Cons' })).toBeVisible();
   expect(await outfits.ideas.count()).toBeLessThanOrEqual(3);
   await expectAccessible(page, 'S26 Outfit suggestions');
 
@@ -37,9 +41,9 @@ test('J7 Getting dressed: pick an occasion, wear a suggested outfit', async ({ p
   for (const name of worn) await expect(page.getByRole('button', { name: new RegExp(`${name}.*Worn today`, 'i') })).toBeVisible();
 });
 
-// J7 step 1: add a clothing item with a photo through the form. Locally the backend stores photos on disk and
-// serves them under /dev-images/ (Cloudinary in the deployed app).
-test('J7 Getting dressed: add clothing with a photo', async ({ page }) => {
+// J7 step 1 (ADR 0032): a photo and the category are enough; HOMI tags the rest. Locally the backend has no vision key,
+// so the tags come from the pixels, and photos are stored on disk under /dev-images/ (Cloudinary in the deployed app).
+test('J7 Getting dressed: add clothing with only a photo and a category', async ({ page }) => {
   await ownerWithHousehold(page.request);
   await page.goto('/wardrobe');
   await page.getByRole('button', { name: 'Add clothing' }).filter({ visible: true }).first().click();
@@ -47,22 +51,26 @@ test('J7 Getting dressed: add clothing with a photo', async ({ page }) => {
   await expect(sheet.getByRole('heading', { name: 'Add clothing' })).toBeVisible();
 
   const chooser = page.waitForEvent('filechooser');
-  await sheet.getByRole('button', { name: /^(Choose a file|Choose from gallery)$/ }).click();
+  await sheet.getByRole('button', { name: 'Choose photos' }).click();
   await (await chooser).setFiles(path.resolve('../frontend/public/icons/icon-512.png'));
-  await expect(sheet.getByRole('img', { name: 'Selected clothing photo' })).toBeVisible();
-
+  await expect(sheet.getByRole('img', { name: 'Photo 1' })).toBeVisible();
   await sheet.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Top' }).click();
-  await sheet.getByRole('radiogroup', { name: 'Colour' }).getByRole('radio', { name: 'Blue', exact: true }).click();
-  await sheet.getByRole('group', { name: 'Occasions' }).getByRole('button', { name: 'Casual' }).click();
-  await sheet.getByRole('group', { name: 'Seasons' }).getByRole('button', { name: 'All seasons' }).click();
-  await sheet.getByLabel('Name').fill('Blue kurta');
-  await expectAccessible(page, 'S25 Clothing item form');
+  await expectAccessible(page, 'S25 Add clothing');
   await sheet.getByRole('button', { name: 'Add item' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Added to your wardrobe' })).toBeVisible();
+  await expect(sheet.getByText('Best guess')).toBeVisible();
+
+  // The guess can be corrected; saving it means the tags are right.
+  await sheet.getByRole('button', { name: /^Edit / }).click();
+  await sheet.getByLabel('Name').fill('Blue kurta');
+  await sheet.getByRole('button', { name: 'Save changes' }).click();
+  await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(sheet).toBeHidden();
 
   // The tile shows the uploaded photo, loaded from the server (not the category icon).
   const tile = page.getByRole('button', { name: /Blue kurta/ });
   await expect(tile).toBeVisible();
+  await expect(tile.getByText('Check tags')).toBeHidden();
   const photo = tile.locator('img');
   await expect(photo).toHaveAttribute('src', /\/(dev-images|res\.cloudinary\.com)\//);
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);

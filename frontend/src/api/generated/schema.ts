@@ -219,9 +219,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -251,13 +251,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_4"];
+        get: operations["get_5"];
         put?: never;
         post?: never;
-        delete: operations["delete_7"];
+        delete: operations["delete_8"];
         options?: never;
         head?: never;
-        patch: operations["update_7"];
+        patch: operations["update_8"];
         trace?: never;
     };
     "/api/v1/device-schedules/{id}": {
@@ -283,9 +283,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -302,10 +302,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
-        patch: operations["update_6"];
+        patch: operations["update_7"];
         trace?: never;
     };
     "/api/v1/devices/{id}/log": {
@@ -363,13 +363,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
-        delete: operations["delete_5"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
-        patch: operations["update_5"];
+        patch: operations["update_6"];
         trace?: never;
     };
     "/api/v1/household/invite-code/regenerate": {
@@ -477,7 +477,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -619,7 +619,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -670,6 +670,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/outfits/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["options"];
         delete?: never;
         options?: never;
         head?: never;
@@ -779,7 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post: operations["addStock"];
         delete?: never;
@@ -795,13 +811,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
-        patch: operations["update_4"];
+        patch: operations["update_5"];
         trace?: never;
     };
     "/api/v1/pantry-items/{id}/adjust": {
@@ -875,9 +891,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -891,13 +907,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
-        patch: operations["update_3"];
+        patch: operations["update_4"];
         trace?: never;
     };
     "/api/v1/recipes/{id}/cook": {
@@ -955,7 +971,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post: operations["add"];
         delete?: never;
@@ -974,10 +990,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
-        patch: operations["update_2"];
+        patch: operations["update_3"];
         trace?: never;
     };
     "/api/v1/shopping/complete": {
@@ -1035,9 +1051,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1067,13 +1083,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_1"];
         put?: never;
         post?: never;
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
-        patch: operations["update_1"];
+        patch: operations["update_2"];
         trace?: never;
     };
     "/api/v1/tasks/{id}/complete": {
@@ -1140,6 +1156,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wardrobe/cities/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["searchCities"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wardrobe/items": {
         parameters: {
             query?: never;
@@ -1147,9 +1179,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
-        post: operations["create"];
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wardrobe/items/from-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createFromPhoto"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1166,10 +1214,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete: operations["delete"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
-        patch: operations["update"];
+        patch: operations["update_1"];
         trace?: never;
     };
     "/api/v1/wardrobe/items/{id}/photo": {
@@ -1183,6 +1231,54 @@ export interface paths {
         put: operations["uploadPhoto"];
         post?: never;
         delete: operations["removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wardrobe/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wardrobe/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch: operations["update"];
+        trace?: never;
+    };
+    "/api/v1/wardrobe/weather-city": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["weatherCity"];
+        put: operations["chooseWeatherCity"];
+        post?: never;
+        delete: operations["clearWeatherCity"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1346,6 +1442,25 @@ export interface components {
             status: "PENDING" | "DONE" | "MISSED";
             title: string;
         };
+        City: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            name: string;
+            region: string | null;
+        };
+        CityRequest: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            name: string;
+            region?: string | null;
+        };
+        CitySearchRequest: {
+            name: string;
+        };
         ClothingItem: {
             /** @enum {string} */
             category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
@@ -1353,15 +1468,24 @@ export interface components {
             colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
             /** Format: date-time */
             createdAt: string;
+            garmentType: string | null;
             /** Format: uuid */
             id: string;
             /** Format: date */
             lastWornOn: string | null;
             name: string | null;
+            needsReview: boolean;
             occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            /** @enum {string|null} */
+            pattern: "SOLID" | "STRIPED" | "CHECKED" | "PRINTED" | "EMBELLISHED" | null;
             photoUrl: string | null;
+            rainReady: boolean;
             seasons: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+            /** @enum {string} */
+            tagSource: "MANUAL" | "AI" | "PHOTO";
             thumbnailUrl: string | null;
+            /** @enum {string} */
+            warmth: "LIGHT" | "MEDIUM" | "WARM";
         };
         ClothingItemPhotoResponse: {
             /** @enum {string} */
@@ -1370,15 +1494,24 @@ export interface components {
             colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
             /** Format: date-time */
             createdAt: string;
+            garmentType: string | null;
             /** Format: uuid */
             id: string;
             /** Format: date */
             lastWornOn: string | null;
             name: string | null;
+            needsReview: boolean;
             occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            /** @enum {string|null} */
+            pattern: "SOLID" | "STRIPED" | "CHECKED" | "PRINTED" | "EMBELLISHED" | null;
             photoUrl: string | null;
+            rainReady: boolean;
             seasons: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+            /** @enum {string} */
+            tagSource: "MANUAL" | "AI" | "PHOTO";
             thumbnailUrl: string | null;
+            /** @enum {string} */
+            warmth: "LIGHT" | "MEDIUM" | "WARM";
             warnings?: components["schemas"]["Warning"][];
         };
         CompleteRequest: {
@@ -1445,7 +1578,10 @@ export interface components {
             colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
             name?: string | null;
             occasions: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            rainReady?: boolean;
             seasons?: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+            /** @enum {string} */
+            warmth?: "LIGHT" | "MEDIUM" | "WARM";
         };
         CreateRecipeRequest: {
             /** @enum {string} */
@@ -1476,6 +1612,34 @@ export interface components {
             reminderOffsetMinutes?: number | null;
             steps?: components["schemas"]["StepRequest"][];
             title: string;
+        };
+        CreateTripRequest: {
+            /** @enum {string} */
+            bag: "DAYPACK" | "BACKPACK" | "SUITCASE";
+            city: components["schemas"]["CityRequest"];
+            /** Format: date */
+            endsOn: string;
+            purposes: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            /** Format: date */
+            startsOn: string;
+        };
+        DayWeather: {
+            /** @enum {string} */
+            condition: "CLEAR" | "CLOUDY" | "FOG" | "RAIN" | "SNOW" | "STORM";
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            feelsLikeC: number;
+            /** Format: int32 */
+            maxC: number;
+            /** Format: int32 */
+            minC: number;
+            /** Format: int32 */
+            rainChance: number | null;
+            /** @enum {string} */
+            source: "FORECAST" | "TYPICAL";
+            /** Format: int32 */
+            windKph: number;
         };
         DeductionDto: {
             /** Format: uuid */
@@ -1734,6 +1898,42 @@ export interface components {
             occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
             saved: boolean;
         };
+        OutfitAspect: {
+            /** @enum {string} */
+            aspect: "WEATHER" | "COLOUR" | "OCCASION" | "FRESHNESS" | "REQUEST";
+            /** Format: int32 */
+            score: number;
+        };
+        OutfitOption: {
+            aspects: components["schemas"]["OutfitAspect"][];
+            cons: string[];
+            items: components["schemas"]["ClothingItem"][];
+            pros: string[];
+            /** Format: int32 */
+            score: number;
+            title: string;
+        };
+        OutfitOptionsRequest: {
+            /** @enum {string|null} */
+            colour?: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE" | null;
+            /** Format: date */
+            date?: string | null;
+            /** @enum {string|null} */
+            occasion?: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM" | null;
+            priorities?: ("COMFORT" | "WARMTH" | "KEEP_COOL" | "RAIN_PROOF" | "SMART" | "STAND_OUT")[] | null;
+            /** Format: int32 */
+            shuffle?: number | null;
+            text?: string | null;
+        };
+        OutfitOptionsResponse: {
+            city: components["schemas"]["City"] | null;
+            gaps: components["schemas"]["WardrobeGap"][];
+            missingCategories: ("TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY")[];
+            options: components["schemas"]["OutfitOption"][];
+            understood: components["schemas"]["UnderstoodRequest"];
+            warnings: components["schemas"]["Warning"][];
+            weather: components["schemas"]["DayWeather"] | null;
+        };
         OutfitRequest: {
             clothingItemIds: string[];
             /** @enum {string} */
@@ -1757,6 +1957,19 @@ export interface components {
             source: string;
             /** Format: int32 */
             temperatureC: number;
+        };
+        PackedClothing: {
+            item: components["schemas"]["ClothingItem"];
+            key: string;
+            wornDates: string[];
+            wornInTransit: boolean;
+        };
+        PackingEssential: {
+            key: string;
+            label: string;
+            /** Format: int32 */
+            quantity: number;
+            reason: string;
         };
         PageResponseChoreOccurrence: {
             items: components["schemas"]["ChoreOccurrence"][];
@@ -1995,6 +2208,42 @@ export interface components {
             /** @enum {string} */
             unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
         };
+        RecipePhotoResponse: {
+            availability: components["schemas"]["IngredientAvailability"][];
+            /** Format: int32 */
+            availableCount: number;
+            canEdit: boolean;
+            createdBy: components["schemas"]["UserRef"] | null;
+            /** @enum {string} */
+            cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            description: string | null;
+            /** @enum {string} */
+            diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: uuid */
+            id: string;
+            imageUrl: string | null;
+            ingredients: components["schemas"]["RecipeIngredient"][];
+            isCustom: boolean;
+            isFavourite: boolean;
+            /** Format: int32 */
+            matchScore: number;
+            mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            missingEssential: string[];
+            name: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            servings: number;
+            steps: string[];
+            usesExpiringItems: boolean;
+            /** Format: int32 */
+            version: number;
+            warnings: components["schemas"]["Warning"][];
+        };
         Recurrence: {
             /** Format: int32 */
             intervalDays?: number | null;
@@ -2154,6 +2403,55 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        Trip: {
+            /** @enum {string} */
+            bag: "DAYPACK" | "BACKPACK" | "SUITCASE";
+            /** Format: int32 */
+            capacity: number;
+            city: components["schemas"]["City"];
+            clothes: components["schemas"]["PackedClothing"][];
+            days: components["schemas"]["TripDay"][];
+            /** Format: date */
+            endsOn: string;
+            essentials: components["schemas"]["PackingEssential"][];
+            gaps: components["schemas"]["WardrobeGap"][];
+            /** Format: uuid */
+            id: string;
+            packedKeys: string[];
+            /** Format: int32 */
+            spaceUsed: number;
+            /** Format: date */
+            startsOn: string;
+            tips: string[];
+        };
+        TripDay: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
+            outfit: components["schemas"]["OutfitOption"] | null;
+            weather: components["schemas"]["DayWeather"] | null;
+        };
+        TripSummary: {
+            /** @enum {string} */
+            bag: "DAYPACK" | "BACKPACK" | "SUITCASE";
+            city: components["schemas"]["City"];
+            /** Format: date */
+            endsOn: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            startsOn: string;
+        };
+        UnderstoodRequest: {
+            /** @enum {string|null} */
+            colour: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE" | null;
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            occasion: "COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM";
+            priorities: ("COMFORT" | "WARMTH" | "KEEP_COOL" | "RAIN_PROOF" | "SMART" | "STAND_OUT")[];
+        };
         UnreadCount: {
             /** Format: int64 */
             count: number;
@@ -2182,7 +2480,10 @@ export interface components {
             colour?: "BLACK" | "WHITE" | "GREY" | "NAVY" | "BLUE" | "LIGHT_BLUE" | "GREEN" | "OLIVE" | "RED" | "MAROON" | "PINK" | "YELLOW" | "ORANGE" | "BROWN" | "BEIGE";
             name?: string | null;
             occasions?: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[];
+            rainReady?: boolean;
             seasons?: ("SUMMER" | "MONSOON" | "WINTER" | "ALL")[];
+            /** @enum {string} */
+            warmth?: "LIGHT" | "MEDIUM" | "WARM";
         };
         UpdateDeviceRequest: {
             name?: string;
@@ -2249,6 +2550,12 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
+        UpdateTripRequest: {
+            /** @enum {string|null} */
+            bag?: "DAYPACK" | "BACKPACK" | "SUITCASE" | null;
+            dayOccasions?: ("COLLEGE_OFFICE" | "CASUAL" | "PARTY" | "FORMAL" | "ETHNIC_FESTIVE" | "GYM")[] | null;
+            packedKeys?: string[] | null;
+        };
         UserRef: {
             /** Format: int32 */
             colourIndex: number | null;
@@ -2257,9 +2564,18 @@ export interface components {
             id: string | null;
             name: string | null;
         };
+        WardrobeGap: {
+            /** @enum {string} */
+            category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
+            reason: string;
+            title: string;
+        };
         Warning: {
             code: string;
             message: string;
+        };
+        WeatherCity: {
+            city: components["schemas"]["City"] | null;
         };
         WhatsNextItem: {
             /** @enum {string} */
@@ -2700,7 +3016,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: {
                 active?: boolean;
@@ -2731,7 +3047,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2797,7 +3113,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2828,7 +3144,7 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2857,7 +3173,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2956,7 +3272,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2985,7 +3301,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -3018,7 +3334,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3047,7 +3363,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3217,7 +3533,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3246,7 +3562,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3277,7 +3593,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3552,7 +3868,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3968,7 +4284,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: {
                 unreadOnly?: boolean;
@@ -4074,6 +4390,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutfitOptionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OutfitOptionsResponse"];
+                };
             };
             /** @description Error (Problem Details, API.md §5.2) */
             default: {
@@ -4309,7 +4658,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 status?: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
@@ -4380,7 +4729,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4411,7 +4760,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4440,7 +4789,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4617,7 +4966,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 mealType?: "BREAKFAST" | "LUNCH" | "SNACK" | "DINNER";
@@ -4658,7 +5007,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4691,7 +5040,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: {
                 servings?: number;
@@ -4724,7 +5073,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: {
                 cancelPlannedMeals?: boolean;
@@ -4755,7 +5104,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -4906,7 +5255,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "*/*": components["schemas"]["RecipePhotoResponse"];
+                };
             };
             /** @description Error (Problem Details, API.md §5.2) */
             default: {
@@ -4950,7 +5301,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5012,7 +5363,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5041,7 +5392,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -5167,7 +5518,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query: {
                 date: string;
@@ -5199,7 +5550,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5265,7 +5616,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5296,7 +5647,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: {
                 scope?: "THIS" | "SERIES";
@@ -5327,7 +5678,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5490,7 +5841,40 @@ export interface operations {
             };
         };
     };
-    list: {
+    searchCities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CitySearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["City"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list_1: {
         parameters: {
             query?: {
                 category?: ("TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY")[];
@@ -5525,7 +5909,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5558,7 +5942,45 @@ export interface operations {
             };
         };
     };
-    delete: {
+    createFromPhoto: {
+        parameters: {
+            query: {
+                category: "TOP" | "BOTTOM" | "DRESS" | "OUTERWEAR" | "FOOTWEAR" | "ACCESSORY";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ClothingItemPhotoResponse"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5587,7 +6009,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5679,6 +6101,252 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ClothingItem"];
                 };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TripSummary"][];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTripRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Trip"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Trip"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTripRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Trip"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    weatherCity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeatherCity"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    chooseWeatherCity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WeatherCity"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    clearWeatherCity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error (Problem Details, API.md §5.2) */
             default: {

@@ -1,5 +1,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActionResult, ClothingItem, ClothingWrite, Occasion, Outfit, OutfitSuggestionsResponse, Season } from '@/api/contract';
+import type {
+  ActionResult,
+  City,
+  ClothingCategory,
+  ClothingFromPhoto,
+  ClothingItem,
+  ClothingWrite,
+  Occasion,
+  Outfit,
+  OutfitOptionsRequest,
+  OutfitOptionsResponse,
+  OutfitSuggestionsResponse,
+  Season,
+  Trip,
+  TripSummary,
+  TripUpdate,
+  TripWrite,
+  WeatherCity,
+} from '@/api/contract';
 import { api } from '@/lib/apiClient';
 import { usePagedList } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
@@ -17,7 +35,14 @@ export const wardrobeKeys = {
 export const outfitKeys = {
   all: [QUERY_ROOTS.outfits] as const,
   suggestions: (occasion: Occasion, season: Season | null, shuffle: number) => [QUERY_ROOTS.outfits, 'suggestions', occasion, season, shuffle] as const,
+  options: (request: OutfitOptionsRequest) => [QUERY_ROOTS.outfits, 'options', request] as const,
   saved: () => [QUERY_ROOTS.outfits, 'saved'] as const,
+};
+export const travelKeys = {
+  city: () => [QUERY_ROOTS.wardrobe, 'weather-city'] as const,
+  citySearch: (name: string) => ['wardrobe-cities', name] as const,
+  trips: () => [QUERY_ROOTS.wardrobe, 'trips'] as const,
+  trip: (id: string) => [QUERY_ROOTS.wardrobe, 'trips', id] as const,
 };
 
 export function useClothes(filters: WardrobeFilters = {}) {
@@ -33,9 +58,18 @@ function useInvalidateWardrobe() {
   };
 }
 
-export function useCreateClothing() {
+/** The user gives a photo and what it is; the server works out the rest (ADR 0032). */
+export function useAddFromPhoto() {
   const invalidate = useInvalidateWardrobe();
-  return useMutation({ mutationFn: (body: ClothingWrite) => api.post<ClothingItem>('/wardrobe/items', body), onSuccess: invalidate });
+  return useMutation({
+    mutationFn: ({ category, file }: { category: ClothingCategory; file: File }) => {
+      const form = new FormData();
+      form.append('category', category);
+      form.append('file', file);
+      return api.post<ClothingFromPhoto>('/wardrobe/items/from-photo', form);
+    },
+    onSuccess: invalidate,
+  });
 }
 
 export function useUpdateClothing() {
@@ -94,4 +128,95 @@ export function useSaveOutfit() {
 export function useUnsaveOutfit() {
   const invalidate = useInvalidateWardrobe();
   return useMutation({ mutationFn: (id: string) => api.delete<void>(`/outfits/saved/${id}`), onSuccess: invalidate });
+}
+
+/** Several outfits with pros and cons for a typed or picked request. A POST that only reads. */
+export function useOutfitOptions(request: OutfitOptionsRequest) {
+  return useQuery({
+    queryKey: outfitKeys.options(request),
+    queryFn: () => api.post<OutfitOptionsResponse>('/outfits/options', request),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Where the user is, for the forecast. */
+export function useWeatherCity() {
+  return useQuery({ queryKey: travelKeys.city(), queryFn: () => api.get<WeatherCity>('/wardrobe/weather-city') });
+}
+
+export function useCitySearch(name: string) {
+  return useQuery({
+    queryKey: travelKeys.citySearch(name),
+    queryFn: () => api.post<City[]>('/wardrobe/cities/search', { name }),
+    enabled: name.length >= 2,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+export function useSetWeatherCity() {
+  const invalidate = useInvalidateWardrobe();
+  return useMutation({ mutationFn: (city: City) => api.put<WeatherCity>('/wardrobe/weather-city', city), onSuccess: invalidate });
+}
+
+export function useTrips() {
+  return useQuery({ queryKey: travelKeys.trips(), queryFn: () => api.get<TripSummary[]>('/wardrobe/trips') });
+}
+
+export function useTrip(id: string) {
+  return useQuery({ queryKey: travelKeys.trip(id), queryFn: () => api.get<Trip>(`/wardrobe/trips/${id}`) });
+}
+
+export function useCreateTrip() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TripWrite) => api.post<Trip>('/wardrobe/trips', body),
+    onSuccess: (trip) => {
+      qc.setQueryData(travelKeys.trip(trip.id), trip);
+      void qc.invalidateQueries({ queryKey: travelKeys.trips(), exact: true });
+    },
+  });
+}
+
+/** Changing the bag or a day's occasion plans the trip again. */
+export function useUpdateTrip(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TripUpdate) => api.patch<Trip>(`/wardrobe/trips/${id}`, body),
+    scope: { id: `trip-${id}` },
+    onSuccess: (trip) => {
+      qc.setQueryData(travelKeys.trip(id), trip);
+      void qc.invalidateQueries({ queryKey: travelKeys.trips(), exact: true });
+    },
+  });
+}
+
+/**
+ * Ticks an item off the packing list. The tick shows at once. Requests of one trip run one after another and each sends
+ * the whole list as it is when it starts, so quick taps cannot overwrite each other.
+ */
+export function usePackItem(id: string) {
+  const qc = useQueryClient();
+  const key = travelKeys.trip(id);
+  return useMutation({
+    mutationFn: () => api.patch<Trip>(`/wardrobe/trips/${id}`, { packedKeys: qc.getQueryData<Trip>(key)?.packedKeys ?? [] }),
+    scope: { id: `trip-${id}` },
+    onMutate: async (change: { itemKey: string; packed: boolean }) => {
+      await qc.cancelQueries({ queryKey: key });
+      qc.setQueryData<Trip>(key, (trip) => {
+        if (!trip) return trip;
+        const others = trip.packedKeys.filter((k) => k !== change.itemKey);
+        return { ...trip, packedKeys: change.packed ? [...others, change.itemKey] : others };
+      });
+    },
+    onError: () => void qc.invalidateQueries({ queryKey: key }),
+  });
+}
+
+export function useDeleteTrip() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`/wardrobe/trips/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: travelKeys.trips(), exact: true }),
+  });
 }

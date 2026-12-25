@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Shirt } from 'lucide-react';
 import type { ClothingCategory, ClothingColour, ClothingItem, Occasion } from '@/api/contract';
-import { Button, ChipRow, EmptyState, ErrorState, Fab, FilterChip, FilteredEmpty, LoadMore, LoadingState, SkeletonCards } from '@/design-system';
+import { Badge, Button, ChipRow, EmptyState, ErrorState, Fab, FilterChip, FilteredEmpty, LoadMore, LoadingState, SkeletonCards } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { errorMessage } from '@/lib/errors/messages';
@@ -10,8 +10,10 @@ import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS } from '@/lib/
 import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useSessionState } from '@/lib/hooks/useSessionState';
 import { useClothes } from '../api/queries';
+import { AddClothesSheet } from '../components/AddClothesSheet';
 import { ClothingFormSheet } from '../components/ClothingFormSheet';
 import { ClothingPhoto } from '../components/ClothingPhoto';
+import { itemName } from '../components/itemName';
 import { WardrobeHeader } from '../components/WardrobeHeader';
 import styles from '../components/wardrobe.module.css';
 
@@ -32,7 +34,8 @@ function wornLabel(item: ClothingItem, today: string) {
 export function WardrobePage() {
   const today = useToday();
   const [filters, setFilters] = useSessionState<Filters>('wardrobe.filters', NONE);
-  const [sheet, setSheet] = useState<{ open: boolean; item: ClothingItem | null }>({ open: false, item: null });
+  const [adding, setAdding] = useState(false);
+  const [edit, setEdit] = useState<{ open: boolean; item: ClothingItem | null }>({ open: false, item: null });
   const all = useClothes({});
   const any = filters.categories.length + filters.colours.length + filters.occasions.length > 0;
   const filtered = useClothes({ category: filters.categories, colour: filters.colours, occasion: filters.occasions });
@@ -41,7 +44,7 @@ export function WardrobePage() {
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const coloursPresent = Array.from(new Set((all.data?.items ?? []).map((i) => i.colour)));
   const empty = all.isSuccess && all.data.totalItems === 0;
-  const openNew = () => setSheet({ open: true, item: null });
+  const openNew = () => setAdding(true);
 
   return (
     <div className={page.grid}>
@@ -80,7 +83,7 @@ export function WardrobePage() {
         <EmptyState
           icon={Shirt}
           title="Your wardrobe is empty. Add your first clothing item."
-          description="Tag what you own and HOMI suggests outfits for the day."
+          description="Upload photos of what you own. HOMI sorts them and suggests outfits for the day."
           action={
             <Button variant="primary" icon={Plus} onClick={openNew}>
               Upload item
@@ -95,12 +98,13 @@ export function WardrobePage() {
           {items.map((i) => (
             <li key={i.id} className={styles.tile}>
               {/* Named by its visible text, with "Edit" in front for screen readers (WCAG 2.5.3 label in name). */}
-              <button type="button" className={styles.tileButton} onClick={() => setSheet({ open: true, item: i })}>
+              <button type="button" className={styles.tileButton} onClick={() => setEdit({ open: true, item: i })}>
                 <span className="visually-hidden">Edit</span>{' '}
                 <ClothingPhoto item={i} />
                 <span className={styles.tileText}>
-                  <span className="t-small t-strong">{i.name ?? `${COLOUR_LABELS[i.colour]} ${CLOTHING_CATEGORY_LABELS[i.category].toLowerCase()}`}</span>
+                  <span className="t-small t-strong">{itemName(i)}</span>
                   <span className="t-caption t-secondary">{wornLabel(i, today)}</span>
+                  {i.needsReview ? <span><Badge tone="attention">Check tags</Badge></span> : null}
                 </span>
               </button>
             </li>
@@ -110,7 +114,8 @@ export function WardrobePage() {
         </>
       )}
       <Fab label="Add clothing" onClick={openNew} />
-      <ClothingFormSheet open={sheet.open} item={sheet.item} onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} />
+      <AddClothesSheet open={adding} onOpenChange={setAdding} />
+      {edit.item ? <ClothingFormSheet open={edit.open} item={edit.item} onOpenChange={(open) => setEdit((s) => ({ ...s, open }))} /> : null}
     </div>
   );
 }

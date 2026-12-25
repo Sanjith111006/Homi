@@ -6,3 +6,8 @@ homi:
   # Jobs are run directly by tests with the fixed clock, never by the background scheduler.
   scheduling:
     enabled: false
+  # Tests never call outside services; weather tests plug in their own provider.
+  weather:
+    enabled: false
+  ai:
+    enabled: false
