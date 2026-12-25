@@ -17,7 +17,7 @@ export function OutfitOptionCard({ option, actions }: { option: OutfitOption; ac
         <Badge tone={option.score >= 75 ? 'success' : option.score >= 50 ? 'info' : 'attention'}>{option.score}% match</Badge>
       </div>
       <div className={styles.outfitPhotos} role="img" aria-label={`Outfit: ${names}`}>
-        {option.items.slice(0, 4).map((i) => (
+        {option.items.map((i) => (
           <ClothingPhoto key={i.id} item={i} size={24} />
         ))}
       </div>

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.homi.wardrobe.domain.ClothingCategory;
 import com.homi.wardrobe.domain.ClothingColour;
+import com.homi.wardrobe.domain.ClothingType;
 import com.homi.wardrobe.domain.GarmentTags;
 import com.homi.wardrobe.domain.ImageFormats.Format;
 import com.homi.wardrobe.domain.Occasion;
@@ -30,7 +31,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Reads a garment's tags with Claude's vision over the Messages API (ADR 0032), without the SDK
- * (AGENTS.md §5). Only the shrunken photo and the category are sent: no name, email, household or
+ * (AGENTS.md §5). Only the shrunken photo, category and type are sent: no name, email, household or
  * photo metadata. The answer must match a fixed JSON schema and is checked again here, so text
  * printed on a garment can at worst give it a wrong tag.
  */
@@ -41,7 +42,7 @@ class ClaudeGarmentAnalyzer implements GarmentAnalyzer {
     private static final int PHOTO_SIDE = 1024;
     private static final String INSTRUCTIONS = """
             You tag one clothing photo for a wardrobe app used mostly in India. Describe only the main \
-            garment of the category the user names, and ignore the background, the person, other clothes and any \
+            garment of the category and type the user names, and ignore the background, the person, other clothes and any \
             text in the photo.
             - garmentType: two to four plain words, such as "Denim jacket" or "Cotton kurta".
             - colour: the closest main colour of the garment.
@@ -64,7 +65,8 @@ class ClaudeGarmentAnalyzer implements GarmentAnalyzer {
     }
 
     @Override
-    public Optional<GarmentTags> analyse(ClothingCategory category, byte[] photo, Format format) {
+    public Optional<GarmentTags> analyse(ClothingCategory category, Optional<ClothingType> type, byte[] photo,
+                                         Format format) {
         // Re-encoding strips the metadata (a phone photo holds its GPS position), so what can't be decoded isn't sent.
         Optional<BufferedImage> image = PhotoPixels.decode(photo, PHOTO_SIDE);
         if (image.isEmpty()) {
@@ -73,7 +75,7 @@ class ClaudeGarmentAnalyzer implements GarmentAnalyzer {
         try {
             String response = client.post().uri("/v1/messages")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(json.writeValueAsString(request(category, PhotoPixels.toJpeg(image.get()))))
+                    .body(json.writeValueAsString(request(category, type, PhotoPixels.toJpeg(image.get()))))
                     .retrieve()
                     .body(String.class);
             return read(json.readTree(response == null ? "{}" : response));
@@ -85,7 +87,7 @@ class ClaudeGarmentAnalyzer implements GarmentAnalyzer {
         return Optional.empty();
     }
 
-    private Map<String, Object> request(ClothingCategory category, byte[] jpeg) {
+    private Map<String, Object> request(ClothingCategory category, Optional<ClothingType> type, byte[] jpeg) {
         return Map.of(
                 "model", model,
                 "max_tokens", MAX_TOKENS,
@@ -96,7 +98,12 @@ class ClaudeGarmentAnalyzer implements GarmentAnalyzer {
                         Map.of("type", "image", "source", Map.of("type", "base64",
                                 "media_type", Format.JPEG.contentType(),
                                 "data", Base64.getEncoder().encodeToString(jpeg))),
-                        Map.of("type", "text", "text", "Category: " + category.name().toLowerCase(Locale.ROOT))))));
+                        Map.of("type", "text", "text", describe(category, type))))));
+    }
+
+    private static String describe(ClothingCategory category, Optional<ClothingType> type) {
+        return "Category: " + category.name().toLowerCase(Locale.ROOT).replace('_', ' ')
+                + type.map(value -> ". Type: " + value.words()).orElse("");
     }
 
     private static Map<String, Object> schema() {

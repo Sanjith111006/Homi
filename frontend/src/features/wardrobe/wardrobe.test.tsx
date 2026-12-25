@@ -77,6 +77,10 @@ describe('adding clothes (S25, ADR 0032)', () => {
 
     await userEvent.upload(sheet.getByTestId('clothes-photos'), [photo('a.png'), photo('b.png')]);
     await userEvent.click(within(sheet.getByRole('group', { name: 'Category' })).getByRole('button', { name: 'Top' }));
+    await userEvent.click(sheet.getByRole('button', { name: 'Add 2 items' }));
+    expect(sheet.getByText('Pick what kind it is')).toBeInTheDocument();
+    expect(calls()).toBe(0);
+    await userEvent.click(within(sheet.getByRole('group', { name: 'Tops' })).getByRole('button', { name: 'Shirt or other top' }));
     await expectNoAxeViolations();
     await userEvent.click(sheet.getByRole('button', { name: 'Add 2 items' }));
 
@@ -93,9 +97,35 @@ describe('adding clothes (S25, ADR 0032)', () => {
     const sheet = within(await screen.findByRole('dialog'));
     await userEvent.upload(sheet.getByTestId('clothes-photos'), [photo('a.png'), photo('b.png')]);
     await userEvent.click(within(sheet.getByRole('group', { name: 'Category' })).getByRole('button', { name: 'Top' }));
+    await userEvent.click(sheet.getByRole('button', { name: 'Kurta' }));
     await userEvent.click(sheet.getByRole('button', { name: 'Add 2 items' }));
     await userEvent.click(await sheet.findByRole('button', { name: 'Add item' }));
     expect(await sheet.findByRole('heading', { name: '2 items added' })).toBeInTheDocument();
+  });
+
+  it('offers jewellery and other accessories, and no kind for a kurta set', async () => {
+    open('/wardrobe');
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Add clothing' }))[0]);
+    const sheet = within(await screen.findByRole('dialog'));
+    await userEvent.click(sheet.getByRole('button', { name: 'Accessory' }));
+    const jewellery = within(sheet.getByRole('group', { name: 'Jewellery' }));
+    ['Earrings', 'Bracelet', 'Ring', 'Necklace', 'Other jewellery'].forEach((name) => expect(jewellery.getByRole('button', { name })).toBeInTheDocument());
+    const others = within(sheet.getByRole('group', { name: 'Other accessories' }));
+    ['Bag', 'Scarf', 'Cap', 'Gloves'].forEach((name) => expect(others.getByRole('button', { name })).toBeInTheDocument());
+    await userEvent.click(sheet.getByRole('button', { name: 'Kurta or kurti set' }));
+    expect(sheet.queryByRole('group', { name: 'Jewellery' })).not.toBeInTheDocument();
+    expect(sheet.queryByText(/What kind of/)).not.toBeInTheDocument();
+  });
+
+  it('filters by kind within a category', async () => {
+    open('/wardrobe');
+    const filters = within(await screen.findByRole('group', { name: 'Filter clothes' }));
+    await userEvent.click(filters.getByRole('button', { name: 'Top' }));
+    await userEvent.click(within(screen.getByRole('group', { name: 'Filter by kind' })).getByRole('button', { name: 'Kurta' }));
+    await waitFor(() => expect(within(screen.getByRole('list', { name: 'Clothes' })).getAllByRole('listitem')).toHaveLength(1));
+    expect(screen.getByRole('button', { name: /Olive kurta/ })).toBeInTheDocument();
+    await userEvent.click(filters.getByRole('button', { name: 'Top' }));
+    expect(screen.queryByRole('group', { name: 'Filter by kind' })).not.toBeInTheDocument();
   });
 
   it('marks guessed tags until the user confirms them', async () => {

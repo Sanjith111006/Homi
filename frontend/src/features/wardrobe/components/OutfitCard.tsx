@@ -13,7 +13,7 @@ export function OutfitCard({ items, occasion, meta, actions, as = 'li' }: { item
     <Card as={as}>
       <div className={styles.outfitCard}>
         <div className={styles.outfitPhotos} role="img" aria-label={`Outfit: ${names}`}>
-          {items.slice(0, 4).map((i) => (
+          {items.map((i) => (
             <ClothingPhoto key={i.id} item={i} size={24} />
           ))}
         </div>

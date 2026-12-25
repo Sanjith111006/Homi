@@ -464,11 +464,11 @@ Requirement IDs (FR-XXX-NN) must be referenced in tasks, commits and tests.
 
 ### 9.7 My Wardrobe (M6)
 
-- **FR-WARD-01** A clothing item has: photo (optional), name (optional), category (Top, Bottom, Dress/One-piece, Outerwear, Footwear, Accessory), primary colour (from a fixed palette of about 15 colours), occasions (College/Office, Casual, Party, Formal, Ethnic/Festive, Gym), seasons (Summer, Monsoon, Winter, All), last worn date.
+- **FR-WARD-01** A clothing item has: photo (optional), name (optional), category (Top, Bottom, Dress/One-piece, Kurta or kurti set, Outerwear, Shoes, Accessory), type for tops, outerwear and accessories (e.g. Crop top, Blazer, Earrings; ADR 0032), primary colour (from a fixed palette of about 15 colours), occasions (College/Office, Casual, Party, Formal, Ethnic/Festive, Gym), seasons (Summer, Monsoon, Winter, All), last worn date.
 - **FR-WARD-02** Photos: JPG, PNG or WEBP up to 5 MB, resized on upload.
-- **FR-WARD-03** The wardrobe is a grid with filters by category, colour and occasion.
+- **FR-WARD-03** The wardrobe is a grid with filters by category, type, colour and occasion.
 - **FR-WARD-04** **Outfit rules:**
-  - A valid outfit is either **(Top + Bottom + Footwear)** or **(Dress/One-piece + Footwear)**, plus Outerwear or an Accessory if available and suitable.
+  - A valid outfit is either **(Top + Bottom + Footwear)** or **(Dress/One-piece or Kurta set + Footwear)**, plus Outerwear and up to 3 different kinds of Accessory if available and suitable.
   - Every item must match the selected occasion.
   - Items must match the selected season or weather, if given.
   - Items worn in the last 3 days are excluded.
@@ -477,7 +477,7 @@ Requirement IDs (FR-XXX-NN) must be referenced in tasks, commits and tests.
 - **FR-WARD-05** Up to 3 suggestions are shown, with **Shuffle** to see more.
 - **FR-WARD-06** **Wear today** logs the outfit and updates each item's last-worn date.
 - **FR-WARD-07** If the wardrobe doesn't have enough items for a valid outfit, the screen shows which categories are missing.
-- **FR-WARD-08** (ADR 0032) To add clothes, the user gives photos and the category. HOMI works out the other tags, marks guesses for review, and lets the user correct them.
+- **FR-WARD-08** (ADR 0032) To add clothes, the user gives photos, the category and, where there is one, the type. HOMI works out the other tags, marks guesses for review, and lets the user correct them.
 - **FR-WARD-09** (ADR 0032) The user can describe what they need in their own words. HOMI offers up to 3 options with a score per attribute, pros and cons, and says what is worth adding to the wardrobe. If fewer than 3 outfits follow FR-WARD-04, it may use recently worn clothes or one piece from a related occasion, and says so.
 - **FR-WARD-10** (ADR 0032) For a trip, HOMI plans an outfit for each day from the destination's weather and a packing list that shows how full the bag is.
 
@@ -615,7 +615,7 @@ The primary tabs are **Home**, **My Day**, **Kitchen**, **HomeCare** and **More*
 | S22 | Shopping List | `/kitchen/shopping` | Buy groceries | Grouped items with source labels, add input, tick boxes, Done shopping, Copy as text | Members |
 | S23 | Restock confirmation | Modal | Add bought items to pantry | Item rows with quantity and expiry inputs | Members |
 | S24 | Wardrobe | `/wardrobe` | Clothing grid | Filters, upload button, item cards | Members (own only) |
-| S25 | Add or edit clothing | Modal | Upload photos | Add: photos and category. Edit: every tag | Members |
+| S25 | Add or edit clothing | Modal | Upload photos | Add: photos, category and type. Edit: every tag | Members |
 | S26 | Outfit options | `/wardrobe/outfits` | Get dressed | Request box, occasion, wishes, day, colour, forecast, 3 options with pros and cons, what to add, Wear today, Save | Members |
 | S27 | Saved outfits | `/wardrobe/saved` | Reuse outfits | List of saved outfits | Members |
 | S28 | Smart Home | `/devices` | Virtual devices | Devices grouped by room, toggles, "Simulated" label, add device | Members (D1) |

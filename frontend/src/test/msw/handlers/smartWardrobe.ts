@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import type {
   City,
   ClothingCategory,
+  ClothingType,
   ClothingItem,
   DayWeather,
   Occasion,
@@ -32,7 +33,7 @@ const CITIES: City[] = [
   { name: 'Bengaluru', region: 'Karnataka, India', latitude: 12.97, longitude: 77.59 },
 ];
 const BAG_SPACE = { DAYPACK: 10, BACKPACK: 22, SUITCASE: 45 } as const;
-const SPACE: Record<ClothingCategory, number> = { TOP: 2, BOTTOM: 3, DRESS: 3, OUTERWEAR: 5, FOOTWEAR: 4, ACCESSORY: 1 };
+const SPACE: Record<ClothingCategory, number> = { TOP: 2, BOTTOM: 3, DRESS: 3, KURTA_SET: 3, OUTERWEAR: 5, FOOTWEAR: 4, ACCESSORY: 1 };
 
 function weatherFor(city: City, date: string): DayWeather {
   const isCold = city.latitude > 30;
@@ -143,13 +144,15 @@ function spread(days: number, purposes: Occasion[]): Occasion[] {
 export const smartWardrobeHandlers = [
   http.post(`${BASE}/wardrobe/items/from-photo`, guard(async ({ request }) => {
     const user = requireUser(request);
-    const category = (await request.clone().formData()).get('category') as ClothingCategory;
+    const form = await request.clone().formData();
+    const category = form.get('category') as ClothingCategory;
     const photoUrl = await uploadedPhoto(request);
     const rec: ClothingRec = {
       id: uid('cloth'),
       userId: user.id,
       name: null,
       category,
+      clothingType: form.get('clothingType') as ClothingType | null,
       garmentType: null,
       colour: 'NAVY',
       pattern: 'SOLID',

@@ -46,6 +46,7 @@ export const CLOTHING_CATEGORY_ICONS: Record<ClothingCategory, LucideIcon> = {
   TOP: Shirt,
   BOTTOM: Layers,
   DRESS: Shirt,
+  KURTA_SET: Shirt,
   OUTERWEAR: Layers,
   FOOTWEAR: Footprints,
   ACCESSORY: Glasses,

@@ -68,9 +68,9 @@ class OutfitEngineTest {
 
     @Test
     void filtersByOccasionAndSeason() {
-        Piece gymTop = new Piece(UUID.randomUUID(), ClothingCategory.TOP, ClothingColour.WHITE, Set.of(Occasion.GYM),
+        Piece gymTop = new Piece(UUID.randomUUID(), ClothingCategory.TOP, Optional.empty(), ClothingColour.WHITE, Set.of(Occasion.GYM),
                 Set.of(Season.ALL), Optional.empty());
-        Piece winterBottom = new Piece(UUID.randomUUID(), ClothingCategory.BOTTOM, ClothingColour.NAVY, Set.of(OFFICE),
+        Piece winterBottom = new Piece(UUID.randomUUID(), ClothingCategory.BOTTOM, Optional.empty(), ClothingColour.NAVY, Set.of(OFFICE),
                 Set.of(Season.WINTER), Optional.empty());
         Piece top = piece(ClothingCategory.TOP, ClothingColour.WHITE);
         Piece shoes = piece(ClothingCategory.FOOTWEAR, ClothingColour.BLACK);
@@ -138,16 +138,49 @@ class OutfitEngineTest {
         assertThat(OutfitEngine.isValidOutfit(List.of(top, bottom, shoes), Occasion.PARTY)).isFalse();
     }
 
+    @Test
+    void aKurtaSetIsWornLikeADress() {
+        Piece set = piece(ClothingCategory.KURTA_SET, ClothingColour.MAROON);
+        Piece shoes = piece(ClothingCategory.FOOTWEAR, ClothingColour.BROWN);
+        Piece dress = piece(ClothingCategory.DRESS, ClothingColour.BLUE);
+
+        assertThat(OutfitEngine.isValidOutfit(List.of(set, shoes), OFFICE)).isTrue();
+        assertThat(OutfitEngine.isValidOutfit(List.of(set, dress, shoes), OFFICE)).isFalse();
+        assertThat(OutfitEngine.suggest(List.of(set, shoes), OFFICE, null, TODAY, 0).combinations()).hasSize(1);
+        assertThat(OutfitEngine.suggest(List.of(set), OFFICE, null, TODAY, 0).missingCategories())
+                .containsExactly(ClothingCategory.FOOTWEAR);
+    }
+
+    @Test
+    void upToThreeDifferentKindsOfAccessoryGoTogether() {
+        List<Piece> base = List.of(piece(ClothingCategory.DRESS, ClothingColour.BLUE),
+                piece(ClothingCategory.FOOTWEAR, ClothingColour.BLACK));
+
+        assertThat(isValidWith(base, ClothingType.EARRINGS, ClothingType.NECKLACE, ClothingType.BAG)).isTrue();
+        assertThat(isValidWith(base, ClothingType.BAG, ClothingType.BAG)).isFalse();
+        assertThat(isValidWith(base, ClothingType.EARRINGS, ClothingType.NECKLACE, ClothingType.BAG,
+                ClothingType.SCARF)).isFalse();
+    }
+
+    private static boolean isValidWith(List<Piece> base, ClothingType... accessories) {
+        List<Piece> pieces = new java.util.ArrayList<>(base);
+        for (ClothingType type : accessories) {
+            pieces.add(new Piece(UUID.randomUUID(), type.category(), Optional.of(type), ClothingColour.BLACK,
+                    Set.of(OFFICE), Set.of(Season.ALL), Optional.empty()));
+        }
+        return OutfitEngine.isValidOutfit(pieces, OFFICE);
+    }
+
     private static Set<UUID> ids(Combination combination) {
         return Set.copyOf(combination.pieces().stream().map(Piece::id).toList());
     }
 
     private static Piece piece(ClothingCategory category, ClothingColour colour) {
-        return new Piece(UUID.randomUUID(), category, colour, Set.of(OFFICE), Set.of(Season.ALL), Optional.empty());
+        return new Piece(UUID.randomUUID(), category, Optional.empty(), colour, Set.of(OFFICE), Set.of(Season.ALL), Optional.empty());
     }
 
     private static Piece piece(ClothingCategory category, ClothingColour colour, LocalDate lastWornOn) {
-        return new Piece(UUID.randomUUID(), category, colour, Set.of(OFFICE), Set.of(Season.ALL),
+        return new Piece(UUID.randomUUID(), category, Optional.empty(), colour, Set.of(OFFICE), Set.of(Season.ALL),
                 Optional.of(lastWornOn));
     }
 }

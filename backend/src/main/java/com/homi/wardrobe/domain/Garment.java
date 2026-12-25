@@ -20,6 +20,14 @@ public record Garment(Piece piece, String label, Optional<Pattern> pattern, Warm
         return piece.category();
     }
 
+    public Optional<ClothingType> type() {
+        return piece.type();
+    }
+
+    boolean isJewellery() {
+        return type().filter(ClothingType::isJewellery).isPresent();
+    }
+
     public ClothingColour colour() {
         return piece.colour();
     }

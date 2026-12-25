@@ -1,10 +1,12 @@
 package com.homi.wardrobe.application;
 
 import com.homi.wardrobe.domain.ClothingCategory;
+import com.homi.wardrobe.domain.ClothingType;
 import com.homi.wardrobe.domain.GarmentTags;
 import com.homi.wardrobe.domain.ImageFormats.Format;
 import com.homi.wardrobe.domain.PhotoTagger;
 import java.awt.image.BufferedImage;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,14 +24,14 @@ class GarmentAnalysis {
         this.vision = vision;
     }
 
-    GarmentTags analyse(ClothingCategory category, byte[] photo, Format format) {
-        return vision.analyse(category, photo, format).orElseGet(() -> fromPixels(category, photo));
+    GarmentTags analyse(ClothingCategory category, Optional<ClothingType> type, byte[] photo, Format format) {
+        return vision.analyse(category, type, photo, format).orElseGet(() -> fromPixels(category, type, photo));
     }
 
-    private static GarmentTags fromPixels(ClothingCategory category, byte[] photo) {
+    private static GarmentTags fromPixels(ClothingCategory category, Optional<ClothingType> type, byte[] photo) {
         return PhotoPixels.decode(photo, SAMPLE_SIDE)
-                .map(image -> PhotoTagger.tag(category, rgb(image), image.getWidth(), image.getHeight()))
-                .orElseGet(() -> PhotoTagger.unknown(category));
+                .map(image -> PhotoTagger.tag(category, type, rgb(image), image.getWidth(), image.getHeight()))
+                .orElseGet(() -> PhotoTagger.unknown(category, type));
     }
 
     private static int[] rgb(BufferedImage image) {

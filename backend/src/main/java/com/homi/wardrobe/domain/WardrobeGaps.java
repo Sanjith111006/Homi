@@ -41,7 +41,16 @@ public final class WardrobeGaps {
                 .filter(garment -> garment.piece().occasions().contains(request.occasion())).toList();
         List<Gap> gaps = new ArrayList<>();
         String occasion = occasionWords(request.occasion());
+        boolean needsSet = request.occasion() == Occasion.ETHNIC_FESTIVE
+                && missingCategories.containsAll(List.of(ClothingCategory.TOP, ClothingCategory.BOTTOM));
+        if (needsSet) {
+            gaps.add(new Gap(ClothingCategory.KURTA_SET, "a kurta or kurti set", "You have no top or bottom for "
+                    + occasion + ". A set covers both."));
+        }
         for (ClothingCategory category : missingCategories) {
+            if (needsSet && category != ClothingCategory.FOOTWEAR) {
+                continue;
+            }
             gaps.add(new Gap(category, idea(request.occasion(), category), "You have no "
                     + Stylist.words(category) + " for " + occasion + ", so no outfit can be made without one."));
         }
@@ -78,7 +87,7 @@ public final class WardrobeGaps {
         }
         if ((weather.band() == Band.HOT || weather.band() == Band.WARM) && none(usable, garment ->
                 garment.warmth() == Warmth.LIGHT && (garment.category() == ClothingCategory.TOP
-                        || garment.category() == ClothingCategory.DRESS))) {
+                        || garment.category().isOnePiece()))) {
             gaps.add(new Gap(ClothingCategory.TOP, "a light cotton or linen top",
                     "It feels like " + weather.feelsLikeC() + "°C and you have no light top for this occasion."));
         }

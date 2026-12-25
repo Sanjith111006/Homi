@@ -45,6 +45,10 @@ public class ClothingItem extends AssignedIdEntity {
     private ClothingCategory category;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "clothing_type")
+    private ClothingType clothingType;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ClothingColour colour;
 
@@ -106,10 +110,12 @@ public class ClothingItem extends AssignedIdEntity {
         changeSeasons(seasons);
     }
 
-    /** ADR 0032: an item whose tags were read from its photo; only the category is the user's. */
-    public static ClothingItem fromPhoto(UUID householdId, UUID userId, ClothingCategory category, GarmentTags tags) {
+    /** ADR 0032: an item whose tags were read from its photo; only the category and type are the user's. */
+    public static ClothingItem fromPhoto(UUID householdId, UUID userId, ClothingCategory category,
+                                         Optional<ClothingType> type, GarmentTags tags) {
         ClothingItem item = new ClothingItem(householdId, userId, category, tags.colour(), tags.occasions(),
                 tags.seasons());
+        type.ifPresent(item::changeType);
         item.garmentType = tags.garmentType().orElse(null);
         item.pattern = tags.pattern();
         item.warmth = tags.warmth();
@@ -138,6 +144,17 @@ public class ClothingItem extends AssignedIdEntity {
 
     public void changeCategory(ClothingCategory newCategory) {
         this.category = Objects.requireNonNull(newCategory);
+        if (clothingType != null && clothingType.category() != newCategory) {
+            this.clothingType = null;
+        }
+    }
+
+    /** @throws IllegalArgumentException when the type belongs to another category */
+    public void changeType(ClothingType newType) {
+        if (newType.category() != category) {
+            throw new IllegalArgumentException(newType + " is not a kind of " + category);
+        }
+        this.clothingType = newType;
     }
 
     public void changeColour(ClothingColour newColour) {
@@ -188,6 +205,11 @@ public class ClothingItem extends AssignedIdEntity {
 
     public ClothingCategory getCategory() {
         return category;
+    }
+
+    /** Empty for categories without types and for items added before types existed. */
+    public Optional<ClothingType> getClothingType() {
+        return Optional.ofNullable(clothingType);
     }
 
     public ClothingColour getColour() {

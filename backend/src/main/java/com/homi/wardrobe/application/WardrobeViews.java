@@ -2,6 +2,7 @@ package com.homi.wardrobe.application;
 
 import com.homi.wardrobe.domain.ClothingCategory;
 import com.homi.wardrobe.domain.ClothingColour;
+import com.homi.wardrobe.domain.ClothingType;
 import com.homi.wardrobe.domain.Occasion;
 import com.homi.wardrobe.domain.Pattern;
 import com.homi.wardrobe.domain.Season;
@@ -31,6 +32,7 @@ public final class WardrobeViews {
             UUID id,
             @Nullable String name,
             @Schema(implementation = ClothingCategory.class) String category,
+            @Nullable @Schema(implementation = ClothingType.class) String clothingType,
             @Schema(implementation = ClothingColour.class) String colour,
             @ArraySchema(schema = @Schema(implementation = Occasion.class)) List<String> occasions,
             @ArraySchema(schema = @Schema(implementation = Season.class)) List<String> seasons,

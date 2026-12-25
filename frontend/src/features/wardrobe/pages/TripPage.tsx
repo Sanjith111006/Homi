@@ -114,7 +114,7 @@ function DayCard({ day, disabled, onOccasion }: { day: TripDay; disabled: boolea
       {day.outfit ? (
         <>
           <div className={styles.outfitPhotos} role="img" aria-label={`Outfit: ${names}`}>
-            {day.outfit.items.slice(0, 4).map((i) => (
+            {day.outfit.items.map((i) => (
               <ClothingPhoto key={i.id} item={i} size={24} />
             ))}
           </div>

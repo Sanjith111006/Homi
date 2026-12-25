@@ -152,7 +152,7 @@ public final class Stylist {
                 .filter(garment -> garment.piece().occasions().contains(occasion))
                 .map(Garment::category).collect(Collectors.toSet());
         List<ClothingCategory> missing = new ArrayList<>();
-        if (!present.contains(ClothingCategory.DRESS)) {
+        if (present.stream().noneMatch(ClothingCategory::isOnePiece)) {
             for (ClothingCategory needed : List.of(ClothingCategory.TOP, ClothingCategory.BOTTOM)) {
                 if (!present.contains(needed)) {
                     missing.add(needed);
@@ -173,14 +173,16 @@ public final class Stylist {
                     bases.add(List.of(top, bottom, shoes));
                 }
             }
-            for (Garment dress : byCategory.getOrDefault(ClothingCategory.DRESS, List.of())) {
-                bases.add(List.of(dress, shoes));
-            }
+            byCategory.forEach((category, garments) -> {
+                if (category.isOnePiece()) {
+                    garments.forEach(onePiece -> bases.add(List.of(onePiece, shoes)));
+                }
+            });
         }
         return bases;
     }
 
-    /** Tries the base alone and with each suitable layer, then adds an accessory. */
+    /** Tries the base alone and with each suitable layer, then adds the accessories. */
     private static Look bestVersion(List<Garment> base, Map<ClothingCategory, List<Garment>> byCategory,
                                     StyleRequest request, Optional<DayWeather> weather, LocalDate day) {
         List<List<Garment>> versions = new ArrayList<>();
@@ -189,14 +191,50 @@ public final class Stylist {
                 .sorted(Comparator.comparingInt((Garment layer) -> layerFit(layer, weather)).reversed())
                 .limit(MAX_LAYERS)
                 .forEach(layer -> versions.add(with(base, layer)));
-        Optional<Garment> accessory = matching(base, byCategory.getOrDefault(ClothingCategory.ACCESSORY, List.of()))
-                .max(Comparator.comparing((Garment extra) -> weather.map(DayWeather::isWet).orElse(false)
-                        && extra.rainReady()));
+        List<Garment> accessories = accessories(base, byCategory.getOrDefault(ClothingCategory.ACCESSORY, List.of()),
+                request.occasion(), weather);
         return versions.stream()
-                .map(pieces -> accessory.map(extra -> with(pieces, extra)).orElse(pieces))
+                .map(pieces -> with(pieces, accessories))
                 .map(pieces -> judge(pieces, request, weather, day))
                 .max(Comparator.comparingInt(Look::score))
                 .orElseThrow();
+    }
+
+    /** The most useful accessory of each kind, up to {@link OutfitEngine#MAX_ACCESSORIES}. */
+    private static List<Garment> accessories(List<Garment> base, List<Garment> owned, Occasion occasion,
+                                             Optional<DayWeather> weather) {
+        Map<ClothingType, Garment> bestOfKind = new EnumMap<>(ClothingType.class);
+        matching(base, owned)
+                .filter(extra -> usefulness(extra, occasion, weather) > 0)
+                .sorted(byUsefulness(occasion, weather))
+                .forEach(extra -> bestOfKind.putIfAbsent(extra.piece().accessoryKind(), extra));
+        return bestOfKind.values().stream().sorted(byUsefulness(occasion, weather))
+                .limit(OutfitEngine.MAX_ACCESSORIES).toList();
+    }
+
+    private static Comparator<Garment> byUsefulness(Occasion occasion, Optional<DayWeather> weather) {
+        return Comparator.comparingInt((Garment extra) -> usefulness(extra, occasion, weather)).reversed();
+    }
+
+    /** 0 means it is better left at home, such as gloves on a warm day. */
+    private static int usefulness(Garment extra, Occasion occasion, Optional<DayWeather> weather) {
+        if (extra.rainReady() && weather.map(DayWeather::isWet).orElse(false)) {
+            return 5;
+        }
+        Optional<Band> band = weather.map(DayWeather::band);
+        boolean cold = band.filter(value -> value == Band.COLD).isPresent();
+        boolean warm = band.filter(value -> value == Band.WARM || value == Band.HOT).isPresent();
+        return switch (extra.piece().accessoryKind()) {
+            case GLOVES -> cold ? 4 : 0;
+            case SCARF -> cold ? 4 : warm ? 0 : 1;
+            case CAP -> warm ? 3 : 1;
+            case BAG -> 2;
+            default -> extra.isJewellery() && isDressy(occasion) ? 3 : 1;
+        };
+    }
+
+    private static boolean isDressy(Occasion occasion) {
+        return occasion == Occasion.PARTY || occasion == Occasion.ETHNIC_FESTIVE;
     }
 
     private static int layerFit(Garment layer, Optional<DayWeather> weather) {
@@ -208,13 +246,18 @@ public final class Stylist {
     }
 
     private static java.util.stream.Stream<Garment> matching(List<Garment> base, List<Garment> extras) {
-        return extras.stream().filter(extra -> base.stream().allMatch(piece ->
+        // Gold and silver go with every colour.
+        return extras.stream().filter(extra -> extra.isJewellery() || base.stream().allMatch(piece ->
                 ColourCompatibility.score(piece.colour(), extra.colour()) >= ColourCompatibility.OK));
     }
 
     private static List<Garment> with(List<Garment> pieces, Garment extra) {
+        return with(pieces, List.of(extra));
+    }
+
+    private static List<Garment> with(List<Garment> pieces, List<Garment> extras) {
         List<Garment> all = new ArrayList<>(pieces);
-        all.add(extra);
+        all.addAll(extras);
         return List.copyOf(all);
     }
 
@@ -277,8 +320,7 @@ public final class Stylist {
     /** Layering on one scale: 0 is a light summer outfit, about 3 a warm outfit under a warm coat. */
     static double warmthOf(List<Garment> pieces) {
         double body = pieces.stream()
-                .filter(garment -> Set.of(ClothingCategory.TOP, ClothingCategory.BOTTOM, ClothingCategory.DRESS)
-                        .contains(garment.category()))
+                .filter(garment -> !isExtra(garment) && garment.category() != ClothingCategory.FOOTWEAR)
                 .mapToInt(garment -> garment.warmth().ordinal()).average().orElse(0);
         double layer = pieces.stream().filter(garment -> garment.category() == ClothingCategory.OUTERWEAR)
                 .mapToDouble(garment -> 0.5 + 0.5 * garment.warmth().ordinal()).sum();
@@ -330,8 +372,10 @@ public final class Stylist {
             reasons.con("The print is less formal than plain pieces");
             specific -= 20;
         }
-        boolean dressy = occasion == Occasion.PARTY || occasion == Occasion.ETHNIC_FESTIVE;
-        if (dressy && pieces.stream().allMatch(garment -> ColourCompatibility.isNeutral(garment.colour()))
+        Optional<Garment> jewellery = pieces.stream().filter(Garment::isJewellery).findFirst();
+        if (isDressy(occasion) && jewellery.isPresent()) {
+            reasons.pro("Your " + lower(jewellery.get().label()) + " dresses it up");
+        } else if (isDressy(occasion) && pieces.stream().allMatch(garment -> ColourCompatibility.isNeutral(garment.colour()))
                 && pieces.stream().noneMatch(Garment::isPatterned)) {
             reasons.con("Quite plain for a festive or party look");
             specific -= 10;

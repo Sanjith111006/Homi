@@ -111,7 +111,8 @@ These value lists are reused by several tables. Every check constraint that uses
 | `ingredient_category` | `VEGETABLES`, `FRUITS`, `DAIRY`, `GRAINS_PULSES`, `SPICES`, `MEAT_SEAFOOD`, `BAKERY`, `SNACKS`, `BEVERAGES`, `CONDIMENTS`, `FROZEN`, `OTHER` |
 | `unit` | `G`, `KG`, `ML`, `L`, `PCS`, `PACKET`, `DOZEN`, `TBSP`, `TSP` (FR-PAN-03) |
 | `storage_location` | `FRIDGE`, `FREEZER`, `SHELF` |
-| `clothing_category` | `TOP`, `BOTTOM`, `DRESS`, `OUTERWEAR`, `FOOTWEAR`, `ACCESSORY` |
+| `clothing_category` | `TOP`, `BOTTOM`, `DRESS`, `KURTA_SET`, `OUTERWEAR`, `FOOTWEAR`, `ACCESSORY` |
+| `clothing_type` (ADR 0032) | Top: `CASUAL_TEE`, `CROP_TOP`, `FITTED_TOP`, `SHORT_KURTI`, `LONG_KURTI`, `KURTA`, `OTHER_TOP`. Outerwear: `JACKET`, `BLAZER`, `PULLOVER`, `SWEATER_HOODIE`, `COAT`. Accessory: `EARRINGS`, `BRACELET`, `RING`, `NECKLACE`, `OTHER_JEWELLERY`, `BAG`, `SCARF`, `CAP`, `GLOVES`, `OTHER_ACCESSORY` |
 | `clothing_colour` | `BLACK`, `WHITE`, `GREY`, `NAVY`, `BLUE`, `LIGHT_BLUE`, `GREEN`, `OLIVE`, `RED`, `MAROON`, `PINK`, `YELLOW`, `ORANGE`, `BROWN`, `BEIGE` (15, per FR-WARD-01) |
 | `occasion` | `COLLEGE_OFFICE`, `CASUAL`, `PARTY`, `FORMAL`, `ETHNIC_FESTIVE`, `GYM` |
 | `season` | `SUMMER`, `MONSOON`, `WINTER`, `ALL` |
@@ -636,6 +637,7 @@ All wardrobe data is **private to the owning user** (PRD §6.3).
 | `user_id` | uuid | ✓ | — | FK → `users.id`, **Delete: cascade** |
 | `name` | text | | null | ≤ 60 chars |
 | `category` | text | ✓ | — | `clothing_category` enum |
+| `clothing_type` | text | | null | `clothing_type` enum; CHECK that it belongs to `category`. Null for the other categories and for items added before types |
 | `colour` | text | ✓ | — | `clothing_colour` enum |
 | `occasions` | text[] | ✓ | — | Non-empty subset of `occasion` |
 | `seasons` | text[] | ✓ | `{ALL}` | Non-empty subset of `season` |
@@ -644,7 +646,7 @@ All wardrobe data is **private to the owning user** (PRD §6.3).
 | `last_worn_on` | date | | null | Updated by "Wear today" (FR-WARD-06) |
 | `garment_type` | text | | null | What the photo shows, e.g. "Denim jacket" (ADR 0032) |
 | `pattern` | text | | null | `SOLID`, `STRIPED`, `CHECKED`, `PRINTED`, `EMBELLISHED` |
-| `warmth` | text | ✓ | see migration | `LIGHT`, `MEDIUM`, `WARM` |
+| `warmth` | text | | null | `LIGHT`, `MEDIUM`, `WARM`. Null on items added before ADR 0032 |
 | `rain_ready` | boolean | ✓ | false | Good in the rain |
 | `tag_source` | text | ✓ | `MANUAL` | `MANUAL`, `AI`, `PHOTO` |
 | `needs_review` | boolean | ✓ | false | Tags were guessed and not confirmed yet |

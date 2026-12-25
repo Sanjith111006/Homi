@@ -55,6 +55,7 @@ test('J7 Getting dressed: add clothing with only a photo and a category', async 
   await (await chooser).setFiles(path.resolve('../frontend/public/icons/icon-512.png'));
   await expect(sheet.getByRole('img', { name: 'Photo 1' })).toBeVisible();
   await sheet.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Top' }).click();
+  await sheet.getByRole('button', { name: 'Kurta', exact: true }).click();
   await expectAccessible(page, 'S25 Add clothing');
   await sheet.getByRole('button', { name: 'Add item' }).click();
   await expect(sheet.getByRole('heading', { name: 'Added to your wardrobe' })).toBeVisible();

@@ -5,6 +5,7 @@ import type {
   ClothingCategory,
   ClothingFromPhoto,
   ClothingItem,
+  ClothingType,
   ClothingWrite,
   Occasion,
   Outfit,
@@ -24,6 +25,7 @@ import { QUERY_ROOTS } from '@/lib/queryRoots';
 
 export interface WardrobeFilters {
   category?: string[];
+  clothingType?: string[];
   colour?: string[];
   occasion?: string[];
 }
@@ -62,9 +64,10 @@ function useInvalidateWardrobe() {
 export function useAddFromPhoto() {
   const invalidate = useInvalidateWardrobe();
   return useMutation({
-    mutationFn: ({ category, file }: { category: ClothingCategory; file: File }) => {
+    mutationFn: ({ category, clothingType, file }: { category: ClothingCategory; clothingType: ClothingType | null; file: File }) => {
       const form = new FormData();
       form.append('category', category);
+      if (clothingType) form.append('clothingType', clothingType);
       form.append('file', file);
       return api.post<ClothingFromPhoto>('/wardrobe/items/from-photo', form);
     },
