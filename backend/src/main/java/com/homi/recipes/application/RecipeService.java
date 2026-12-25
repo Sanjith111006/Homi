@@ -42,6 +42,8 @@ import com.homi.recipes.persistence.FavouriteRecipeRepository;
 import com.homi.recipes.persistence.MealPlanRepository;
 import com.homi.recipes.persistence.RecipeRepository;
 import com.homi.tasks.application.TaskCommandService;
+import com.homi.wardrobe.application.ImageStorage.StoredImage;
+import com.homi.wardrobe.application.PhotoStorage;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -68,18 +70,20 @@ public class RecipeService implements RecipeQueryService {
     private final RecipeMatching matching;
     private final PantryQueryService pantry;
     private final TaskCommandService tasks;
+    private final PhotoStorage photos;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     RecipeService(RecipeRepository recipes, MealPlanRepository mealPlans, FavouriteRecipeRepository favourites,
             RecipeMatching matching, PantryQueryService pantry, TaskCommandService tasks,
-            ApplicationEventPublisher events, Clock clock) {
+            PhotoStorage photos, ApplicationEventPublisher events, Clock clock) {
         this.recipes = recipes;
         this.mealPlans = mealPlans;
         this.favourites = favourites;
         this.matching = matching;
         this.pantry = pantry;
         this.tasks = tasks;
+        this.photos = photos;
         this.events = events;
         this.clock = clock;
     }
@@ -196,7 +200,39 @@ public class RecipeService implements RecipeQueryService {
             cancelPlan(plan, actionBatchId);
             plan.detachFromDeletedRecipe();
         });
+        deleteStoredPhoto(recipe);
         recipes.delete(recipe);
+    }
+
+    /** Fails unless the caller may edit the recipe; checked before a photo is uploaded. */
+    @Transactional(readOnly = true)
+    public void requireEditable(UUID householdId, UUID userId, boolean callerIsOwner, UUID recipeId) {
+        editableRecipe(householdId, userId, callerIsOwner, recipeId);
+    }
+
+    /** Saves an uploaded photo on the recipe; the one it replaces is deleted after commit. */
+    public RecipeDetail attachPhoto(UUID householdId, UUID userId, boolean callerIsOwner, UUID recipeId,
+            StoredImage image, LocalDate today) {
+        Recipe recipe = editableRecipe(householdId, userId, callerIsOwner, recipeId);
+        deleteStoredPhoto(recipe);
+        recipe.attachImage(image.publicId(), image.url());
+        recipes.flush();
+        return detail(householdId, userId, callerIsOwner, recipeId, null, today);
+    }
+
+    public RecipeDetail removePhoto(UUID householdId, UUID userId, boolean callerIsOwner, UUID recipeId,
+            LocalDate today) {
+        Recipe recipe = editableRecipe(householdId, userId, callerIsOwner, recipeId);
+        deleteStoredPhoto(recipe);
+        recipe.removeImage();
+        recipes.flush();
+        return detail(householdId, userId, callerIsOwner, recipeId, null, today);
+    }
+
+    private void deleteStoredPhoto(Recipe recipe) {
+        if (recipe.getImagePublicId() != null) {
+            photos.deleteAfterCommit(recipe.getImagePublicId());
+        }
     }
 
     public void addFavourite(UUID householdId, UUID userId, UUID recipeId) {

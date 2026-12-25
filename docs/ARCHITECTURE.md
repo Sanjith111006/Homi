@@ -146,7 +146,7 @@ flowchart LR
 
 **Why one instance is enough:** the target is 500 users and 50 concurrent users (NFR-SCALE-01). A single modest container comfortably handles this. One instance also means scheduled jobs run exactly once without distributed locking.
 
-**Why serve the frontend from Spring Boot:** same origin for UI and API means no CORS configuration, simpler cookie security, one deployment and one URL. **[ARCH DECISION NEEDED: AD1]**
+**Why serve the frontend from Spring Boot:** same origin for UI and API means no CORS configuration, simpler cookie security, one deployment and one URL. (AD1, decided in ADR 0031)
 
 ### 3.3 Local development topology
 

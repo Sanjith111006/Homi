@@ -16,7 +16,9 @@ import com.homi.pantry.application.PantryViews.PantryItemView;
 import com.homi.pantry.domain.BatchStatus;
 import com.homi.pantry.domain.PantryItemStatus;
 import com.homi.pantry.domain.StorageLocation;
-import com.homi.pantry.application.Unit;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
 
 /** Response bodies of API.md §7.5. */
 public final class PantryResponses {
@@ -25,9 +27,10 @@ public final class PantryResponses {
     }
 
     /** API.md §7.5 {@code PantryItem}. Public: the Done shopping response returns these too. */
+    @Schema(name = "PantryItem")
     public record PantryItemResponse(UUID id, IngredientRef ingredient, Unit unit, BigDecimal totalQuantity,
-            BigDecimal lowStockThreshold, StorageLocation storageLocation, List<PantryItemStatus> status,
-            LocalDate nearestExpiryDate, List<BatchResponse> batches, UserRef updatedBy, Instant updatedAt) {
+            BigDecimal lowStockThreshold, @Nullable StorageLocation storageLocation, List<PantryItemStatus> status,
+            @Nullable LocalDate nearestExpiryDate, List<BatchResponse> batches, @Nullable UserRef updatedBy, Instant updatedAt) {
 
         public static PantryItemResponse from(PantryItemView view, KitchenMembers members) {
             return new PantryItemResponse(view.id(), view.ingredient(), view.unit(), view.total(),
@@ -44,15 +47,17 @@ public final class PantryResponses {
         }
     }
 
-    public record BatchResponse(UUID id, BigDecimal quantity, LocalDate expiryDate, BatchStatus status) {
+    @Schema(name = "PantryBatch")
+    public record BatchResponse(UUID id, BigDecimal quantity, @Nullable LocalDate expiryDate, BatchStatus status) {
 
         public static BatchResponse from(BatchView view) {
             return new BatchResponse(view.id(), view.quantity(), view.expiryDate(), view.status());
         }
     }
 
-    public record LogEntryResponse(UUID id, BigDecimal changeAmount, Unit unit, PantryChangeReason reason, UserRef user,
-            Instant createdAt) {
+    @Schema(name = "PantryLogEntry")
+    public record LogEntryResponse(UUID id, BigDecimal changeAmount, Unit unit, PantryChangeReason reason,
+            @Nullable UserRef user, Instant createdAt) {
 
         public static LogEntryResponse from(LogEntryView view, KitchenMembers members) {
             return new LogEntryResponse(view.id(), view.changeAmount(), view.unit(), view.reason(),

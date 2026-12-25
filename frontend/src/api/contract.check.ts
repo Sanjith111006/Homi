@@ -38,19 +38,19 @@ type Accepts<A, B> = [A] extends [B] ? true : { frontendSends: A; apiAccepts: B 
 
 type FieldChecks = {
   IngredientRef: SameFields<IngredientRef, S['IngredientRef']>;
-  Ingredient: SameFields<Ingredient, S['IngredientView']>;
-  PantryBatch: SameFields<PantryBatch, S['BatchResponse']>;
-  PantryItem: SameFields<PantryItem, S['PantryItemResponse']>;
-  PantryLogEntry: SameFields<PantryLogEntry, S['LogEntryResponse']>;
-  RecipeCard: SameFields<RecipeCard, S['RecipeCardResponse']>;
-  Recipe: SameFields<Recipe, S['RecipeResponse']>;
-  RecipeIngredient: SameFields<RecipeIngredient, S['RecipeIngredientResponse']>;
-  IngredientAvailability: SameFields<IngredientAvailability, S['AvailabilityResponse']>;
-  MealPlan: SameFields<MealPlan, S['MealPlanResponse']>;
-  DeductionLine: SameFields<DeductionLine, S['DeductionLineResponse']>;
-  DeductionPreview: SameFields<DeductionPreview, S['DeductionPreviewResponse']>;
-  ShoppingItem: SameFields<ShoppingItem, S['ShoppingItemResponse']>;
-  ShoppingSource: SameFields<ShoppingItem['sources'][number], S['SourceResponse']>;
+  Ingredient: SameFields<Ingredient, S['Ingredient']>;
+  PantryBatch: SameFields<PantryBatch, S['PantryBatch']>;
+  PantryItem: SameFields<PantryItem, S['PantryItem']>;
+  PantryLogEntry: SameFields<PantryLogEntry, S['PantryLogEntry']>;
+  RecipeCard: SameFields<RecipeCard, S['RecipeCard']>;
+  Recipe: SameFields<Recipe, S['Recipe']>;
+  RecipeIngredient: SameFields<RecipeIngredient, S['RecipeIngredient']>;
+  IngredientAvailability: SameFields<IngredientAvailability, S['IngredientAvailability']>;
+  MealPlan: SameFields<MealPlan, S['MealPlan']>;
+  DeductionLine: SameFields<DeductionLine, S['DeductionLine']>;
+  DeductionPreview: SameFields<DeductionPreview, S['DeductionPreview']>;
+  ShoppingItem: SameFields<ShoppingItem, S['ShoppingItem']>;
+  ShoppingSource: SameFields<ShoppingItem['sources'][number], S['ShoppingItemSource']>;
 };
 
 type RequestChecks = {

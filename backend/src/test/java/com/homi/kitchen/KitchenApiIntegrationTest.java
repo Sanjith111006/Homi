@@ -4,8 +4,10 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -19,11 +21,14 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.homi.support.IntegrationTest;
+import com.homi.support.TestApi;
 import com.homi.support.TestApi.Household;
 import com.homi.support.TestApi.Session;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -33,6 +38,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * Today is 10 December 2026 in the default Asia/Kolkata timezone.
  */
 class KitchenApiIntegrationTest extends IntegrationTest {
+
+    /** The PNG signature is all the type check reads. */
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0};
 
     private Household household;
     private Session owner;
@@ -370,6 +378,120 @@ class KitchenApiIntegrationTest extends IntegrationTest {
 
         undo(done, ravi).andExpect(status().isOk());
         pantryItem(itemId).andExpect(jsonPath("$.totalQuantity").value(3));
+    }
+
+    /** US-44, API.md §8.7: checked by content, replaced and removed photos are deleted from the store. */
+    @Test
+    void customRecipePhotosCanBeAddedReplacedAndRemoved() throws Exception {
+        String recipeId = createRecipe("Zz photo bowl");
+
+        uploadPhoto(recipeId, ravi, "GIF89a....".getBytes()).andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("UNSUPPORTED_FILE_TYPE"));
+
+        String first = read(uploadPhoto(recipeId, ravi, PNG).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(recipeId))
+                .andExpect(jsonPath("$.imageUrl").value(startsWith("/dev-images/")))
+                .andExpect(jsonPath("$.warnings").doesNotExist())).get("imageUrl").asText();
+        mvc.perform(get(first)).andExpect(status().isOk());
+
+        // The household owner may edit a member's recipe too.
+        String second = read(uploadPhoto(recipeId, owner, PNG).andExpect(status().isOk())).get("imageUrl").asText();
+        mvc.perform(get(first)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/recipes/" + recipeId).with(ravi.auth()))
+                .andExpect(jsonPath("$.imageUrl").value(second));
+
+        mvc.perform(delete("/api/v1/recipes/" + recipeId + "/photo").with(ravi.auth()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").value(nullValue()));
+        mvc.perform(get(second)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void onlyTheCreatorOrOwnerCanChangeAPhotoAndNeverOnASystemRecipe() throws Exception {
+        String recipeId = createRecipe("Zz private photo bowl");
+        Session kiran = api.memberOf(household, "Kiran");
+        uploadPhoto(recipeId, kiran, PNG).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN_ACTION"));
+
+        String systemId = null;
+        for (JsonNode card : read(mvc.perform(get("/api/v1/recipes").param("showAll", "true").with(owner.auth())))
+                .get("items")) {
+            if (!card.get("isCustom").asBoolean()) {
+                systemId = card.get("id").asText();
+            }
+        }
+        uploadPhoto(systemId, owner, PNG).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("SYSTEM_RECIPE_READ_ONLY"));
+    }
+
+    /** DR-03, DR-04: custom ingredients in use in the pantry and recipes never block the delete. */
+    @Test
+    void aSoleOwnerCanDeleteTheAccountWithAStockedKitchen() throws Exception {
+        Session solo = api.ownerWithHousehold("Mira", "Solo").owner();
+        String own = read(mvc.perform(api.asJson(post("/api/v1/ingredients"), solo,
+                Map.of("name", "Zz own spice", "canonicalUnit", "G"))).andExpect(status().isCreated())).get("id").asText();
+        mvc.perform(api.asJson(post("/api/v1/pantry-items"), solo,
+                Map.of("ingredientId", own, "quantity", qty("100", "G")))).andExpect(status().isCreated());
+        mvc.perform(api.asJson(delete("/api/v1/me"), solo, Map.of("password", TestApi.PASSWORD)))
+                .andExpect(status().isNoContent());
+    }
+
+    /** API.md §10.3, DR-04: no photo outlives its recipe or household. */
+    @Test
+    void deletingTheRecipeOrTheHouseholdDeletesThePhotos() throws Exception {
+        addStock(Map.of("ingredientId", grain, "quantity", qty("500", "G"))).andExpect(status().isCreated());
+        String deleted = createRecipe("Zz deleted bowl");
+        String kept = createRecipe("Zz kept bowl");
+        String deletedUrl = read(uploadPhoto(deleted, ravi, PNG)).get("imageUrl").asText();
+        String keptUrl = read(uploadPhoto(kept, ravi, PNG)).get("imageUrl").asText();
+
+        mvc.perform(delete("/api/v1/recipes/" + deleted).with(ravi.auth())).andExpect(status().isNoContent());
+        mvc.perform(get(deletedUrl)).andExpect(status().isNotFound());
+
+        // The recipe belongs to the household, so its photo stays when the creator is removed.
+        mvc.perform(delete("/api/v1/household/members/" + ravi.userId()).with(owner.auth()))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(keptUrl)).andExpect(status().isOk());
+
+        mvc.perform(api.asJson(delete("/api/v1/household"), owner, Map.of("confirmName", "Rao family")))
+                .andExpect(status().isNoContent());
+        mvc.perform(get(keptUrl)).andExpect(status().isNotFound());
+    }
+
+    /** API.md §2.3: null clears the description, an absent field keeps it. */
+    @Test
+    void editingARecipeCanClearItsDescription() throws Exception {
+        String recipeId = createRecipe("Zz described bowl");
+        JsonNode described = read(mvc.perform(api.asJson(patch("/api/v1/recipes/" + recipeId), ravi,
+                        Map.of("version", 0, "description", "Quick")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.description").value("Quick")));
+        JsonNode renamed = read(mvc.perform(api.asJson(patch("/api/v1/recipes/" + recipeId), ravi,
+                        Map.of("version", described.get("version").asInt(), "name", "Zz renamed bowl")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.description").value("Quick")));
+
+        Map<String, Object> clear = new HashMap<>();
+        clear.put("version", renamed.get("version").asInt());
+        clear.put("description", null);
+        mvc.perform(api.asJson(patch("/api/v1/recipes/" + recipeId), ravi, clear))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Zz renamed bowl"))
+                .andExpect(jsonPath("$.description").value(nullValue()));
+    }
+
+    /** API.md §12.1: 30 photo uploads per hour and user. */
+    @Test
+    void photoUploadsAreLimitedPerUser() throws Exception {
+        String recipeId = createRecipe("Zz busy bowl");
+        for (int i = 0; i < 30; i++) {
+            uploadPhoto(recipeId, ravi, new byte[] {1}).andExpect(status().isUnsupportedMediaType());
+        }
+        uploadPhoto(recipeId, ravi, PNG).andExpect(status().isTooManyRequests());
+        uploadPhoto(recipeId, owner, PNG).andExpect(status().isOk());
+    }
+
+    private ResultActions uploadPhoto(String recipeId, Session session, byte[] bytes) throws Exception {
+        return mvc.perform(multipart(HttpMethod.PUT, "/api/v1/recipes/" + recipeId + "/photo")
+                .file(new MockMultipartFile("file", "photo.png", "image/png", bytes)).with(session.auth()));
     }
 
     private String createRecipe(String name) throws Exception {

@@ -457,7 +457,7 @@ One row per ingredient a household stocks. Holds the settings shared by all batc
 |---|---|:-:|---|---|
 | `id` | uuid | ✓ | — | PK. Also UQ `(id, household_id)` as a composite FK target |
 | `household_id` | uuid | ✓ | — | FK → `households.id`, **Delete: cascade** |
-| `ingredient_id` | uuid | ✓ | — | FK → `ingredients.id`, **Delete: restrict** (a catalogue entry in use cannot be deleted) |
+| `ingredient_id` | uuid | ✓ | — | FK → `ingredients.id`, **Delete: blocked while in use**, checked at commit (deferred), so deleting the whole household still works |
 | `unit` | text | ✓ | — | `unit` enum. All batches and the threshold use this unit. Defaults to the ingredient's canonical unit |
 | `low_stock_threshold` | numeric(12,3) | ✓ | 0 | ≥ 0 (FR-PAN-01, US-31) |
 | `storage_location` | text | | null | `storage_location` enum |
@@ -540,7 +540,7 @@ Checks:
 | Column | Type | NN | Default | Constraints / notes |
 |---|---|:-:|---|---|
 | `recipe_id` | uuid | ✓ | — | PK part. FK → `recipes.id`, **Delete: cascade** |
-| `ingredient_id` | uuid | ✓ | — | PK part. FK → `ingredients.id`, **Delete: restrict** |
+| `ingredient_id` | uuid | ✓ | — | PK part. FK → `ingredients.id`, **Delete: blocked while in use**, checked at commit (deferred) |
 | `quantity` | numeric(12,3) | ✓ | — | > 0, for the recipe's base `servings` |
 | `unit` | text | ✓ | — | `unit` enum |
 | `is_essential` | boolean | ✓ | false | FR-COOK-01 |
@@ -826,7 +826,7 @@ Supports the `Idempotency-Key` header (ARCHITECTURE.md §10.3).
 | **Pantry item** | Batches and log cascade | — |
 | **Recipe** | Recipe ingredients and favourites cascade; `meal_plans.recipe_id` set null (history kept via `recipe_name`) | — |
 | **Meal plan** | `tasks.meal_plan_id` set null; recipe-sourced `shopping_item_sources` cascade | — |
-| **Ingredient** | **Restricted** if used by a pantry item or recipe | Protects user data; system ingredients are not deleted |
+| **Ingredient** | **Blocked** if used by a pantry item or recipe, checked at commit | Protects user data; system ingredients are not deleted |
 | **Clothing item** | Removed from outfits (cascade on `outfit_items`) | — |
 | **Device** | Schedules and log cascade | — |
 | **Action batch** | Changes cascade; references from `pantry_log` and `rule_executions` set null | — |
@@ -928,7 +928,7 @@ Rules followed:
 | 19 | `ix_pantry_batches__household_id_expiry_date` | pantry_batches | `(household_id, expiry_date) WHERE expiry_date IS NOT NULL` | Items expiring within 2 days or expired | Dashboard, briefing, expiry job, recipe ranking |
 | 20 | `ix_pantry_log__pantry_item_id_created_at` | pantry_log | `(pantry_item_id, created_at DESC)` | Item history | Pantry item log |
 | 21 | `ix_recipes__household_id` | recipes | `(household_id) WHERE household_id IS NOT NULL` | Custom recipes of a household (merged with all system recipes) | S16 ranking |
-| 22 | `ix_recipe_ingredients__ingredient_id` | recipe_ingredients | `(ingredient_id)` | "Recipes that use this expiring item" (R6); FK restrict checks | Expiry alert, S14 "Find recipes" |
+| 22 | `ix_recipe_ingredients__ingredient_id` | recipe_ingredients | `(ingredient_id)` | "Recipes that use this expiring item" (R6); FK checks | Expiry alert, S14 "Find recipes" |
 | 23 | `ix_meal_plans__household_id_planned_date` | meal_plans | `(household_id, planned_date)` | Meal plan next 7 days | S20, briefing |
 | 24 | `ix_shopping_items__household_id` | shopping_items | `(household_id)` | Shopping list (open and in-basket items) | S22 |
 | 25 | Partial UQ open ingredient | shopping_items | `(household_id, ingredient_id) WHERE bought = false …` | Find existing open entry to merge (R1, R2, manual add) | Rules, S22 |
@@ -1164,16 +1164,16 @@ Implemented by the daily cleanup job (ARCHITECTURE.md §4.5), in batches of at m
 
 | Measure | Target | Reason |
 |---|---|---|
-| **RPO** (maximum data loss) | 24 hours; 5 minutes if the provider offers point-in-time recovery | Daily backups are the free-tier norm (NFR-REL-03) |
+| **RPO** (maximum data loss) | 24 hours | The daily logical dump; Neon's history covers mistakes noticed within 6 hours (NFR-REL-03) |
 | **RTO** (time to restore service) | 4 hours | Student project with no on-call rota |
 
 ### 13.2 Backup approach
 
 | Backup | Frequency | Retention | Owner |
 |---|---|---|---|
-| Provider automated backup | Daily (point-in-time recovery if available) | At least 7 days | Hosting provider |
-| Manual snapshot | Before every production deployment that contains a migration | Until the next successful release | Deployment owner (Person 3) |
-| Logical dump (`pg_dump`, custom format) | Weekly during the evaluation period, and before the final demo | 4 weeks, stored in private, access-controlled storage (not the code repository) | Person 3 |
+| Provider history (Neon free plan) | Continuous point-in-time restore | 6 hours, at most 1 GB of changes. No scheduled backups on this plan (ADR 0019) | Neon |
+| Manual snapshot | Before every production deployment that contains a migration | Until the next successful release (the free plan holds one) | Deployment owner (Person 3) |
+| Logical dump (`pg_dump`, custom format), the backup of record | Daily during the evaluation period (needed for the 24-hour RPO), and before the final demo | 4 weeks, stored in private, access-controlled storage (not the code repository) | Person 3 |
 | Cloudinary images | Not backed up separately in the MVP | — | Losing images loses only clothing photos and custom recipe images; items remain usable (DESIGN §6.3 fallbacks) |
 
 The logical dump and restore are scripted, so they work the same on any host. Both scripts run the PostgreSQL 16 client tools inside the `postgres:16-alpine` image (only Docker is needed), and both read the standard libpq variables `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` and `PGSSLMODE` (use `require` for hosted databases). These are operator settings for the scripts, not application environment variables.
@@ -1191,7 +1191,7 @@ A restored database keeps Flyway's history table, so the application starts on i
 |---|---|
 | **Bad migration in production** | 1) Redeploy the previous application image (migrations are backward-compatible, so it runs on the new schema). 2) Fix forward with a new migration. 3) Restore the pre-deployment snapshot only if data was damaged |
 | **Accidental data deletion by a bug** | Restore the latest backup into a **separate** database, copy the affected household's rows back, verify, then delete the temporary database. Never overwrite production with a full restore unless the whole database is lost |
-| **Database lost or corrupted** | Restore the latest provider backup into a new instance, update `DB_URL`, restart the application, run the smoke test (ARCHITECTURE.md §16.5) |
+| **Database lost or corrupted** | Restore the latest logical dump into a new instance, update `DB_URL`, restart the application, run the smoke test (ARCHITECTURE.md §16.5) |
 | **Leaked database credential** | Rotate the password, redeploy with the new secret, revoke all refresh tokens (forces everyone to log in again), review access logs |
 
 ### 13.4 Verification
@@ -1203,7 +1203,8 @@ A restored database keeps Flyway's history table, so the application starts on i
   4. Start the application with `DB_URL` pointing at `homi_drill` and both `DB_USERNAME` and `DB_MIGRATION_USERNAME` set to the restoring user. Flyway must report the schema as up to date, and the smoke test must pass.
   5. Record the date, dump name, total time and result in the team's evaluation notes, then drop `homi_drill` and delete any local copy of the dump.
 - **Slow-query check:** after loading demo data, review the slowest queries (the provider's query insights or `pg_stat_statements` if available) and adjust indexes per Section 7.3.
-- **Backup alerting:** check the provider's backup status weekly during the evaluation period.
+  - *Done locally, 25 December 2026:* `pg_stat_statements` over every end-to-end journey on demo-size data (182 statements, 7,621 calls). No index changes. The slowest read, the recipe ranking load, takes 4–7 ms on an idle machine; calls over 100 ms were load on the test machine, as even `BEGIN` reached 281 ms. Seven of the 25 `ix_` indexes were not scanned because their tables are still tiny; each serves a query listed in Section 7.1, so they stay. Repeat on the hosted database.
+- **Backup check:** during the evaluation period, check weekly that the daily dumps exist and that the newest one lists its tables.
 
 ---
 

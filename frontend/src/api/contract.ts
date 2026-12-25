@@ -5,10 +5,9 @@
  * - Modules whose backend follows the contract conventions (common, accounts, household, tasks, homecare,
  *   notifications, wardrobe, devices, intelligence: backend `ContractConventions`) are re-exported from the
  *   generated schema below.
- * - The kitchen modules (pantry, recipes, shopping) are still generated with every field optional and some names
- *   differ from API.md (`PantryItemResponse` for `PantryItem`). Until they are annotated, those types stay written
- *   from API.md here, and `contract.check.ts` fails the type check if a field is added, removed or renamed on
- *   either side.
+ * - The kitchen types (pantry, recipes, shopping) are still written from API.md here. The backend now generates them
+ *   with the API.md names and the right nullable fields, so they can be re-exported too. Until then
+ *   `contract.check.ts` fails the type check if a field is added, removed or renamed on either side.
  */
 import type { components } from './generated/schema';
 
@@ -282,7 +281,7 @@ export interface ShoppingItem {
 }
 
 /** One bought item in `POST /shopping/complete`. `addToPantry` and `category` are for hand-typed items (ADR 0020). */
-export type RestockLine = S['CompletedItemDto'];
+export type RestockLine = S['CompletedItemRequest'];
 
 // ---- §7.7 Wardrobe, devices, intelligence, notifications ----
 export type ClothingItem = S['ClothingItem'];

@@ -11,6 +11,9 @@ import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.domain.Ingredient;
 import com.homi.pantry.persistence.IngredientRepository;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +32,9 @@ public class IngredientService {
     }
 
     /** {@code Ingredient} (API.md §7.5). */
+    @Schema(name = "Ingredient")
     public record IngredientView(UUID id, String name, List<String> aliases, IngredientCategory category,
-            Unit canonicalUnit, BigDecimal defaultThreshold, boolean isCustom) {
+            Unit canonicalUnit, @Nullable BigDecimal defaultThreshold, boolean isCustom) {
 
         static IngredientView of(Ingredient ingredient) {
             return new IngredientView(ingredient.getId(), ingredient.getName(), ingredient.getAliases() == null ? List.of() : List.copyOf(ingredient.getAliases()),

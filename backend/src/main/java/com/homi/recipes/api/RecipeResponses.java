@@ -24,6 +24,13 @@ import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.domain.MealPlanStatus;
 import com.homi.recipes.application.MealType;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.homi.common.web.ActionResult;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
+
 import java.util.function.Function;
 
 /** Response bodies of API.md §7.6. */
@@ -39,19 +46,7 @@ final class RecipeResponses {
         }
     }
 
-    record RecipeCardResponse(UUID id, String name, Cuisine cuisine, Diet diet, List<MealType> mealTypes,
-            int prepMinutes, Difficulty difficulty, String imageUrl, boolean isCustom, boolean isFavourite,
-            int matchScore, List<String> missingEssential, boolean usesExpiringItems, int availableCount,
-            int requiredCount) {
-
-        static RecipeCardResponse from(RecipeCard card) {
-            return new RecipeCardResponse(card.id(), card.name(), card.cuisine(), card.diet(), card.mealTypes(),
-                    card.prepMinutes(), card.difficulty(), card.imageUrl(), card.isCustom(), card.isFavourite(),
-                    card.matchScore(), card.missingEssential(), card.usesExpiringItems(), card.availableCount(),
-                    card.requiredCount());
-        }
-    }
-
+    @Schema(name = "RecipeIngredient")
     record RecipeIngredientResponse(IngredientRef ingredient, BigDecimal quantity, Unit unit, boolean isEssential) {
 
         static RecipeIngredientResponse from(RecipeLine line) {
@@ -59,7 +54,8 @@ final class RecipeResponses {
         }
     }
 
-    record AvailabilityResponse(IngredientRef ingredient, Quantity needed, Quantity have, AvailabilityState state,
+    @Schema(name = "IngredientAvailability")
+    record AvailabilityResponse(IngredientRef ingredient, Quantity needed, @Nullable Quantity have, AvailabilityState state,
             boolean isEssential) {
 
         static AvailabilityResponse from(AvailabilityLine line) {
@@ -69,12 +65,13 @@ final class RecipeResponses {
     }
 
     /** API.md §7.6 {@code Recipe}: every {@code RecipeCard} field plus the detail. */
+    @Schema(name = "Recipe")
     record RecipeResponse(UUID id, String name, Cuisine cuisine, Diet diet, List<MealType> mealTypes,
-            int prepMinutes, Difficulty difficulty, String imageUrl, boolean isCustom, boolean isFavourite,
+            int prepMinutes, Difficulty difficulty, @Nullable String imageUrl, boolean isCustom, boolean isFavourite,
             int matchScore, List<String> missingEssential, boolean usesExpiringItems, int availableCount,
-            int requiredCount, String description, int servings, List<String> steps,
-            List<RecipeIngredientResponse> ingredients, List<AvailabilityResponse> availability, UserRef createdBy,
-            boolean canEdit, int version) {
+            int requiredCount, @Nullable String description, int servings, List<String> steps,
+            List<RecipeIngredientResponse> ingredients, List<AvailabilityResponse> availability,
+            @Nullable UserRef createdBy, boolean canEdit, int version) {
 
         static RecipeResponse from(RecipeDetail detail, Function<UUID, UserRef> members) {
             RecipeCard card = detail.card();
@@ -89,12 +86,20 @@ final class RecipeResponses {
         }
     }
 
+    /** API.md §8.7: the {@code Recipe}, plus {@code warnings} when the photo store failed. */
+    @Schema(name = "RecipePhotoResponse")
+    record RecipePhotoResponse(@JsonUnwrapped RecipeResponse recipe,
+            @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ActionResult.Warning> warnings) {
+    }
+
     /**
      * API.md §7.6 {@code MealPlan}. {@code cookingTaskId} is the task rule R3 created, for the member
      * who owns it; null for everyone else, because personal tasks are private (ADR 0016).
      */
-    record MealPlanResponse(UUID id, UUID recipeId, String recipeName, LocalDate plannedDate, LocalTime plannedTime,
-            int servings, MealPlanStatus status, UUID cookingTaskId, UserRef createdBy, Instant cookedAt) {
+    @Schema(name = "MealPlan")
+    record MealPlanResponse(UUID id, @Nullable UUID recipeId, String recipeName, LocalDate plannedDate,
+            LocalTime plannedTime, int servings, MealPlanStatus status, @Nullable UUID cookingTaskId,
+            UserRef createdBy, @Nullable Instant cookedAt) {
 
         static MealPlanResponse from(MealPlanView view, UUID cookingTaskId, Function<UUID, UserRef> members) {
             return new MealPlanResponse(view.id(), view.recipeId(), view.recipeName(), view.plannedDate(),
@@ -103,8 +108,9 @@ final class RecipeResponses {
         }
     }
 
-    record DeductionLineResponse(UUID pantryItemId, IngredientRef ingredient, Quantity deduct, Quantity currentlyHave,
-            Quantity remainingAfter, AvailabilityState state) {
+    @Schema(name = "DeductionLine")
+    record DeductionLineResponse(@Nullable UUID pantryItemId, IngredientRef ingredient, Quantity deduct,
+            @Nullable Quantity currentlyHave, @Nullable Quantity remainingAfter, AvailabilityState state) {
 
         static DeductionLineResponse from(DeductionLine line) {
             return new DeductionLineResponse(line.pantryItemId(), line.ingredient(),
@@ -113,6 +119,7 @@ final class RecipeResponses {
         }
     }
 
+    @Schema(name = "DeductionPreview")
     record DeductionPreviewResponse(UUID mealPlanId, List<DeductionLineResponse> lines) {
 
         static DeductionPreviewResponse from(DeductionPreview preview) {

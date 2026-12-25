@@ -665,6 +665,8 @@ The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The toke
 | POST | `/recipes` | MEMBER | Create custom recipe (US-44, S21) | `Recipe` writable fields | `201 Recipe` | Ingredients must be system or own custom |
 | PATCH | `/recipes/{id}` | MEMBER* | Edit custom recipe | Writable fields + `version` | `200 Recipe` | *Owner or creator. `403 SYSTEM_RECIPE_READ_ONLY` |
 | DELETE | `/recipes/{id}` | MEMBER* | Delete custom recipe | Query `cancelPlannedMeals` (bool) | `204` | If planned meals exist and the flag is not `true`: `409 IN_USE` with the count, so the UI can confirm (PRD §13.3) |
+| PUT | `/recipes/{id}/photo` | MEMBER* | Upload or replace a custom recipe's photo (US-44, S21) | `multipart/form-data`, single part `file`, ≤ 5 MB, JPG/PNG/WEBP by content | `200 Recipe` | *Owner or creator. RL. `403 SYSTEM_RECIPE_READ_ONLY`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`. If the upstream upload fails: `200` with the recipe unchanged and `warnings: [IMAGE_UPLOAD_FAILED]`. Raises `version` |
+| DELETE | `/recipes/{id}/photo` | MEMBER* | Remove the photo | — | `200 Recipe` | *Owner or creator. Raises `version` |
 | PUT | `/recipes/{id}/favourite` | MEMBER | Mark favourite (US-45) | — | `204` | Personal |
 | DELETE | `/recipes/{id}/favourite` | MEMBER | Unmark favourite | — | `204` | — |
 | POST | `/recipes/{id}/cook` | MEMBER | **Cook this** (US-43, J2, R2, R3) | `plannedDate` (today to +13 days), `plannedTime`, `servings` (1–20) | `201` **AR** (`data`: `MealPlan`) | **IK**. One transaction: meal plan + shopping additions + cooking task + reminder. `linkedChanges` drives the toast (DESIGN §7.13) |
@@ -766,6 +768,7 @@ Modules communicate only through public service interfaces and domain events (AR
 | homecare | `ChoreQueryService` | Today's, overdue and yesterday-missed occurrences for a user | intelligence |
 | wardrobe | `OutfitQueryService` | Today's best suggestion for a user (College/Office on weekdays, Casual at weekends) | intelligence (briefing) |
 | wardrobe | `OutfitCommandService` | Undo a "Wear today" (remove the wear, restore last-worn dates) | intelligence (undo) |
+| wardrobe | `PhotoStorage` | Check, store and delete a photo with the same rules as clothing photos | recipes (recipe photos) |
 | notifications | `NotificationService` | Create notification with `dedupeKey` (push sent after commit) | All modules and jobs |
 | tasks, homecare | `ReminderSource` (port defined by notifications) | Claim due reminders and mark them sent, returning the notifications to create | notifications (reminder dispatcher) |
 | intelligence (interface in `common.web`) | `ActionBatchRecorder` | Start a batch for the current user action; record a change; add a suggestion; attach linked changes and suggestions to the response | recipes, pantry, shopping, tasks, wardrobe |
@@ -879,7 +882,7 @@ R3 and R9 record `UPDATE` rather than `CREATE` because a `CREATE` change carries
 | Delivery | The backend builds delivery URLs with fixed transformations: thumbnail 300 px, display 800 px, automatic format and quality (NFR-PERF-05) |
 | Delete | After commit when an item, recipe, user or household is deleted. Failures are logged and handled by the weekly orphan cleanup (DATABASE.md §12) |
 | Timeout / retry | Upload 15 s, 1 retry on network error; delete 5 s, 2 retries |
-| Failure | Item saved without a photo; response `warnings: [IMAGE_UPLOAD_FAILED]` (PRD INT-02) |
+| Failure | Item or recipe saved without a photo; response `warnings: [IMAGE_UPLOAD_FAILED]` (PRD INT-02) |
 | Privacy | Delivery URLs are public but unguessable. **[API DECISION NEEDED: API2]** |
 
 ### 10.4 Weather (optional, only if PRD D4 = A)
@@ -980,7 +983,7 @@ Implemented in-memory per instance (ARCHITECTURE.md §15.3). Limits are sliding 
 | Account deletion | User | 5 per hour | `DELETE /me` (the body has the password) |
 | Reset emails | Account | 3 per hour (silently not sent beyond this; response still `202`) | `/auth/password-reset/request` |
 | Join household | User | 10 per 15 minutes | `/households/join` (prevents invite-code guessing) |
-| Photo upload | User | 30 per hour | `PUT /wardrobe/items/{id}/photo` |
+| Photo upload | User | 30 per hour | `PUT /wardrobe/items/{id}/photo`, `PUT /recipes/{id}/photo` (shared limit) |
 | General API | User | 300 per minute | All other authenticated endpoints |
 | Unauthenticated other | Client IP | 60 per minute | Any other public route under `/api/v1` |
 | AI parsing (future) | User | 20 per day | `/pantry/parse-text` |

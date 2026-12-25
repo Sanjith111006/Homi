@@ -129,6 +129,19 @@ public class Recipe extends AssignedIdEntity {
         wanted.values().forEach(line -> ingredients.add(new RecipeIngredient(this, line)));
     }
 
+    /** Sets the photo; both values always change together (DATABASE.md §4.6). */
+    public void attachImage(String publicId, String url) {
+        requireEditable();
+        this.imagePublicId = Objects.requireNonNull(publicId);
+        this.imageUrl = Objects.requireNonNull(url);
+    }
+
+    public void removeImage() {
+        requireEditable();
+        this.imagePublicId = null;
+        this.imageUrl = null;
+    }
+
     public boolean isSystem() {
         return householdId == null;
     }

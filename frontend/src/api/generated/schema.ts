@@ -932,6 +932,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipes/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["uploadPhoto_1"];
+        post?: never;
+        delete: operations["removePhoto_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shopping-items": {
         parameters: {
             query?: never;
@@ -1192,14 +1208,26 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActionResultListPantryItem: {
+            data: components["schemas"]["PantryItem"][];
+            linkedChanges: components["schemas"]["LinkedChanges"] | null;
+            suggestions: components["schemas"]["Suggestion"][];
+            warnings: components["schemas"]["Warning"][];
+        };
+        ActionResultMealPlan: {
+            data: components["schemas"]["MealPlan"];
+            linkedChanges: components["schemas"]["LinkedChanges"] | null;
+            suggestions: components["schemas"]["Suggestion"][];
+            warnings: components["schemas"]["Warning"][];
+        };
         ActionResultOutfit: {
             data: components["schemas"]["Outfit"];
             linkedChanges: components["schemas"]["LinkedChanges"] | null;
             suggestions: components["schemas"]["Suggestion"][];
             warnings: components["schemas"]["Warning"][];
         };
-        ActionResultPantryItemResponse: {
-            data: components["schemas"]["PantryItemResponse"];
+        ActionResultPantryItem: {
+            data: components["schemas"]["PantryItem"];
             linkedChanges: components["schemas"]["LinkedChanges"] | null;
             suggestions: components["schemas"]["Suggestion"][];
             warnings: components["schemas"]["Warning"][];
@@ -1218,36 +1246,19 @@ export interface components {
         };
         AddStockRequest: {
             /** Format: date */
-            expiryDate?: string;
+            expiryDate?: string | null;
             /** Format: uuid */
             ingredientId: string;
             lowStockThreshold?: number;
             quantity: components["schemas"]["QuantityDto"];
-            /** @enum {string} */
-            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
+            /** @enum {string|null} */
+            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF" | null;
         };
         AdjustRequest: {
             /** Format: uuid */
             batchId?: string;
             delta?: number;
             setToZero?: boolean;
-        };
-        AvailabilityResponse: {
-            have?: components["schemas"]["Quantity"];
-            ingredient?: components["schemas"]["IngredientRef"];
-            isEssential?: boolean;
-            needed?: components["schemas"]["Quantity"];
-            /** @enum {string} */
-            state?: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
-        };
-        BatchResponse: {
-            /** Format: date */
-            expiryDate?: string;
-            /** Format: uuid */
-            id?: string;
-            quantity?: number;
-            /** @enum {string} */
-            status?: "OK" | "EXPIRING_SOON" | "EXPIRED" | "EXPIRED_KEPT";
         };
         Briefing: {
             choresToday: components["schemas"]["BriefingSection"];
@@ -1371,14 +1382,14 @@ export interface components {
             warnings?: components["schemas"]["Warning"][];
         };
         CompleteRequest: {
-            items: components["schemas"]["CompletedItemDto"][];
+            items: components["schemas"]["CompletedItemRequest"][];
         };
-        CompletedItemDto: {
+        CompletedItemRequest: {
             addToPantry?: boolean;
             /** @enum {string} */
             category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
             /** Format: date */
-            expiryDate?: string;
+            expiryDate?: string | null;
             quantity?: components["schemas"]["QuantityDto"];
             /** Format: uuid */
             shoppingItemId: string;
@@ -1439,12 +1450,12 @@ export interface components {
         CreateRecipeRequest: {
             /** @enum {string} */
             cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            description?: string;
+            description?: string | null;
             /** @enum {string} */
             diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
             /** @enum {string} */
             difficulty: "EASY" | "MEDIUM" | "HARD";
-            ingredients: components["schemas"]["RecipeIngredientDto"][];
+            ingredients: components["schemas"]["RecipeIngredientRequest"][];
             mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
             name: string;
             /** Format: int32 */
@@ -1471,20 +1482,20 @@ export interface components {
             ingredientId: string;
             quantity: components["schemas"]["QuantityDto"];
         };
-        DeductionLineResponse: {
-            currentlyHave?: components["schemas"]["Quantity"];
-            deduct?: components["schemas"]["Quantity"];
-            ingredient?: components["schemas"]["IngredientRef"];
+        DeductionLine: {
+            currentlyHave: components["schemas"]["Quantity"] | null;
+            deduct: components["schemas"]["Quantity"];
+            ingredient: components["schemas"]["IngredientRef"];
             /** Format: uuid */
-            pantryItemId?: string;
-            remainingAfter?: components["schemas"]["Quantity"];
+            pantryItemId: string | null;
+            remainingAfter: components["schemas"]["Quantity"] | null;
             /** @enum {string} */
-            state?: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
+            state: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
         };
-        DeductionPreviewResponse: {
-            lines?: components["schemas"]["DeductionLineResponse"][];
+        DeductionPreview: {
+            lines: components["schemas"]["DeductionLine"][];
             /** Format: uuid */
-            mealPlanId?: string;
+            mealPlanId: string;
         };
         DeleteHouseholdRequest: {
             confirmName: string;
@@ -1577,27 +1588,35 @@ export interface components {
             name: string;
             timezone: string;
         };
+        Ingredient: {
+            aliases: string[];
+            /** @enum {string} */
+            canonicalUnit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            /** @enum {string} */
+            category: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
+            defaultThreshold: number | null;
+            /** Format: uuid */
+            id: string;
+            isCustom: boolean;
+            name: string;
+        };
+        IngredientAvailability: {
+            have: components["schemas"]["Quantity"] | null;
+            ingredient: components["schemas"]["IngredientRef"];
+            isEssential: boolean;
+            needed: components["schemas"]["Quantity"];
+            /** @enum {string} */
+            state: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
+        };
         IngredientRef: {
             /** @enum {string} */
-            canonicalUnit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            canonicalUnit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
             /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
+            category: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
             /** Format: uuid */
-            id?: string;
-            isCustom?: boolean;
-            name?: string;
-        };
-        IngredientView: {
-            aliases?: string[];
-            /** @enum {string} */
-            canonicalUnit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
-            defaultThreshold?: number;
-            /** Format: uuid */
-            id?: string;
-            isCustom?: boolean;
-            name?: string;
+            id: string;
+            isCustom: boolean;
+            name: string;
         };
         InviteCodeResponse: {
             inviteCode: string;
@@ -1620,18 +1639,6 @@ export interface components {
             /** Format: date-time */
             undoExpiresAt: string;
         };
-        LogEntryResponse: {
-            changeAmount?: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: uuid */
-            id?: string;
-            /** @enum {string} */
-            reason?: "MANUAL" | "COOKED" | "SHOPPING" | "DISCARDED" | "UNDO";
-            /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-            user?: components["schemas"]["UserRef"];
-        };
         LoginRequest: {
             email: string;
             password: string;
@@ -1648,24 +1655,24 @@ export interface components {
             /** @enum {string|null} */
             role: "OWNER" | "MEMBER" | null;
         };
-        MealPlanResponse: {
+        MealPlan: {
             /** Format: date-time */
-            cookedAt?: string;
+            cookedAt: string | null;
             /** Format: uuid */
-            cookingTaskId?: string;
-            createdBy?: components["schemas"]["UserRef"];
+            cookingTaskId: string | null;
+            createdBy: components["schemas"]["UserRef"];
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: date */
-            plannedDate?: string;
-            plannedTime?: string;
+            plannedDate: string;
+            plannedTime: string;
             /** Format: uuid */
-            recipeId?: string;
-            recipeName?: string;
+            recipeId: string | null;
+            recipeName: string;
             /** Format: int32 */
-            servings?: number;
+            servings: number;
             /** @enum {string} */
-            status?: "PLANNED" | "COOKED" | "CANCELLED";
+            status: "PLANNED" | "COOKED" | "CANCELLED";
         };
         MissedChore: {
             assignee: components["schemas"]["UserRef"] | null;
@@ -1784,17 +1791,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        PageResponseLogEntryResponse: {
-            items: components["schemas"]["LogEntryResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            size: number;
-            /** Format: int64 */
-            totalItems: number;
-            /** Format: int32 */
-            totalPages: number;
-        };
         PageResponseNotification: {
             items: components["schemas"]["Notification"][];
             /** Format: int32 */
@@ -1817,8 +1813,8 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        PageResponsePantryItemResponse: {
-            items: components["schemas"]["PantryItemResponse"][];
+        PageResponsePantryItem: {
+            items: components["schemas"]["PantryItem"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -1828,8 +1824,8 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        PageResponseRecipeCardResponse: {
-            items: components["schemas"]["RecipeCardResponse"][];
+        PageResponsePantryLogEntry: {
+            items: components["schemas"]["PantryLogEntry"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -1839,23 +1835,55 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        PantryItemResponse: {
-            batches?: components["schemas"]["BatchResponse"][];
-            /** Format: uuid */
-            id?: string;
-            ingredient?: components["schemas"]["IngredientRef"];
-            lowStockThreshold?: number;
+        PageResponseRecipeCard: {
+            items: components["schemas"]["RecipeCard"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PantryBatch: {
             /** Format: date */
-            nearestExpiryDate?: string;
-            status?: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
+            expiryDate: string | null;
+            /** Format: uuid */
+            id: string;
+            quantity: number;
             /** @enum {string} */
-            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
-            totalQuantity?: number;
+            status: "OK" | "EXPIRING_SOON" | "EXPIRED" | "EXPIRED_KEPT";
+        };
+        PantryItem: {
+            batches: components["schemas"]["PantryBatch"][];
+            /** Format: uuid */
+            id: string;
+            ingredient: components["schemas"]["IngredientRef"];
+            lowStockThreshold: number;
+            /** Format: date */
+            nearestExpiryDate: string | null;
+            status: ("EXPIRING_SOON" | "EXPIRED" | "LOW_STOCK" | "OUT_OF_STOCK")[];
+            /** @enum {string|null} */
+            storageLocation: "FRIDGE" | "FREEZER" | "SHELF" | null;
+            totalQuantity: number;
             /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
             /** Format: date-time */
-            updatedAt?: string;
-            updatedBy?: components["schemas"]["UserRef"];
+            updatedAt: string;
+            updatedBy: components["schemas"]["UserRef"] | null;
+        };
+        PantryLogEntry: {
+            changeAmount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            reason: "MANUAL" | "COOKED" | "SHOPPING" | "DISCARDED" | "UNDO";
+            /** @enum {string} */
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            user: components["schemas"]["UserRef"] | null;
         };
         PasswordResetRequest: {
             email: string;
@@ -1883,116 +1911,89 @@ export interface components {
             id: string;
         };
         Quantity: {
-            amount?: number;
+            amount: number;
             /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
         };
         QuantityDto: {
             amount: number;
             /** @enum {string} */
             unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
         };
+        Recipe: {
+            availability: components["schemas"]["IngredientAvailability"][];
+            /** Format: int32 */
+            availableCount: number;
+            canEdit: boolean;
+            createdBy: components["schemas"]["UserRef"] | null;
+            /** @enum {string} */
+            cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            description: string | null;
+            /** @enum {string} */
+            diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** Format: uuid */
+            id: string;
+            imageUrl: string | null;
+            ingredients: components["schemas"]["RecipeIngredient"][];
+            isCustom: boolean;
+            isFavourite: boolean;
+            /** Format: int32 */
+            matchScore: number;
+            mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            missingEssential: string[];
+            name: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            servings: number;
+            steps: string[];
+            usesExpiringItems: boolean;
+            /** Format: int32 */
+            version: number;
+        };
         RecipeCard: {
             /** Format: int32 */
-            availableCount?: number;
+            availableCount: number;
             /** @enum {string} */
-            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
             /** @enum {string} */
-            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
             /** @enum {string} */
-            difficulty?: "EASY" | "MEDIUM" | "HARD";
+            difficulty: "EASY" | "MEDIUM" | "HARD";
             /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            isCustom?: boolean;
-            isFavourite?: boolean;
+            id: string;
+            imageUrl: string | null;
+            isCustom: boolean;
+            isFavourite: boolean;
             /** Format: int32 */
-            matchScore?: number;
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            missingEssential?: string[];
-            name?: string;
+            matchScore: number;
+            mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            missingEssential: string[];
+            name: string;
             /** Format: int32 */
-            prepMinutes?: number;
+            prepMinutes: number;
             /** Format: int32 */
-            requiredCount?: number;
-            /** Format: int32 */
-            servings?: number;
-            usesExpiringItems?: boolean;
+            requiredCount: number;
+            usesExpiringItems: boolean;
         };
-        RecipeCardResponse: {
-            /** Format: int32 */
-            availableCount?: number;
+        RecipeIngredient: {
+            ingredient: components["schemas"]["IngredientRef"];
+            isEssential: boolean;
+            quantity: number;
             /** @enum {string} */
-            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            /** @enum {string} */
-            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            /** @enum {string} */
-            difficulty?: "EASY" | "MEDIUM" | "HARD";
-            /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            isCustom?: boolean;
-            isFavourite?: boolean;
-            /** Format: int32 */
-            matchScore?: number;
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            missingEssential?: string[];
-            name?: string;
-            /** Format: int32 */
-            prepMinutes?: number;
-            /** Format: int32 */
-            requiredCount?: number;
-            usesExpiringItems?: boolean;
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
         };
-        RecipeIngredientDto: {
+        RecipeIngredientRequest: {
             /** Format: uuid */
             ingredientId: string;
             isEssential?: boolean;
             quantity: number;
             /** @enum {string} */
             unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-        };
-        RecipeIngredientResponse: {
-            ingredient?: components["schemas"]["IngredientRef"];
-            isEssential?: boolean;
-            quantity?: number;
-            /** @enum {string} */
-            unit?: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
-        };
-        RecipeResponse: {
-            availability?: components["schemas"]["AvailabilityResponse"][];
-            /** Format: int32 */
-            availableCount?: number;
-            canEdit?: boolean;
-            createdBy?: components["schemas"]["UserRef"];
-            /** @enum {string} */
-            cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            description?: string;
-            /** @enum {string} */
-            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
-            /** @enum {string} */
-            difficulty?: "EASY" | "MEDIUM" | "HARD";
-            /** Format: uuid */
-            id?: string;
-            imageUrl?: string;
-            ingredients?: components["schemas"]["RecipeIngredientResponse"][];
-            isCustom?: boolean;
-            isFavourite?: boolean;
-            /** Format: int32 */
-            matchScore?: number;
-            mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
-            missingEssential?: string[];
-            name?: string;
-            /** Format: int32 */
-            prepMinutes?: number;
-            /** Format: int32 */
-            requiredCount?: number;
-            /** Format: int32 */
-            servings?: number;
-            steps?: string[];
-            usesExpiringItems?: boolean;
-            /** Format: int32 */
-            version?: number;
         };
         Recurrence: {
             /** Format: int32 */
@@ -2043,32 +2044,32 @@ export interface components {
         SettingsRequest: {
             types: components["schemas"]["NotificationTypeToggle"][];
         };
-        ShoppingItemResponse: {
-            addedBy?: components["schemas"]["UserRef"];
-            bought?: boolean;
+        ShoppingItem: {
+            addedBy: components["schemas"]["UserRef"] | null;
+            bought: boolean;
             /** @enum {string} */
-            category?: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
+            category: "VEGETABLES" | "FRUITS" | "DAIRY" | "GRAINS_PULSES" | "SPICES" | "MEAT_SEAFOOD" | "BAKERY" | "SNACKS" | "BEVERAGES" | "CONDIMENTS" | "FROZEN" | "OTHER";
             /** Format: date-time */
-            createdAt?: string;
-            customName?: string;
+            createdAt: string;
+            customName: string | null;
             /** Format: uuid */
-            id?: string;
-            ingredient?: components["schemas"]["IngredientRef"];
-            quantity?: components["schemas"]["Quantity"];
-            sources?: components["schemas"]["SourceResponse"][];
+            id: string;
+            ingredient: components["schemas"]["IngredientRef"] | null;
+            quantity: components["schemas"]["Quantity"] | null;
+            sources: components["schemas"]["ShoppingItemSource"][];
+        };
+        ShoppingItemSource: {
+            isAutomatic: boolean;
+            /** Format: uuid */
+            mealPlanId: string | null;
+            recipeName: string | null;
+            /** @enum {string} */
+            source: "MANUAL" | "LOW_STOCK" | "RECIPE";
         };
         SignupRequest: {
             email: string;
             name: string;
             password: string;
-        };
-        SourceResponse: {
-            isAutomatic?: boolean;
-            /** Format: uuid */
-            mealPlanId?: string;
-            recipeName?: string;
-            /** @enum {string} */
-            source?: "MANUAL" | "LOW_STOCK" | "RECIPE";
         };
         StapleIngredient: {
             canonicalUnit: string;
@@ -2206,18 +2207,18 @@ export interface components {
         };
         UpdatePantryItemRequest: {
             lowStockThreshold?: number;
-            /** @enum {string} */
-            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF";
+            /** @enum {string|null} */
+            storageLocation?: "FRIDGE" | "FREEZER" | "SHELF" | null;
         };
         UpdateRecipeRequest: {
             /** @enum {string} */
             cuisine?: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
-            description?: string;
+            description?: string | null;
             /** @enum {string} */
             diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
             /** @enum {string} */
             difficulty?: "EASY" | "MEDIUM" | "HARD";
-            ingredients?: components["schemas"]["RecipeIngredientDto"][];
+            ingredients?: components["schemas"]["RecipeIngredientRequest"][];
             mealTypes?: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
             name?: string;
             /** Format: int32 */
@@ -3635,7 +3636,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientView"][];
+                    "*/*": components["schemas"]["Ingredient"][];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -3668,7 +3669,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["IngredientView"];
+                    "*/*": components["schemas"]["Ingredient"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -3856,7 +3857,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["MealPlanResponse"][];
+                    "*/*": components["schemas"]["MealPlan"][];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -3887,7 +3888,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["ActionResultMealPlan"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -3922,7 +3923,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["ActionResultMealPlan"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -3953,7 +3954,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["DeductionPreviewResponse"];
+                    "*/*": components["schemas"]["DeductionPreview"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4263,7 +4264,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ActionResultPantryItemResponse"];
+                    "*/*": components["schemas"]["ActionResultPantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4294,7 +4295,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
+                    "*/*": components["schemas"]["PantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4332,7 +4333,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponsePantryItemResponse"];
+                    "*/*": components["schemas"]["PageResponsePantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4365,7 +4366,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
+                    "*/*": components["schemas"]["PantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4396,7 +4397,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
+                    "*/*": components["schemas"]["PantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4460,7 +4461,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PantryItemResponse"];
+                    "*/*": components["schemas"]["PantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4495,7 +4496,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ActionResultPantryItemResponse"];
+                    "*/*": components["schemas"]["ActionResultPantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4529,7 +4530,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponseLogEntryResponse"];
+                    "*/*": components["schemas"]["PageResponsePantryLogEntry"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4643,7 +4644,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PageResponseRecipeCardResponse"];
+                    "*/*": components["schemas"]["PageResponseRecipeCard"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4676,7 +4677,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeResponse"];
+                    "*/*": components["schemas"]["Recipe"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4709,7 +4710,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeResponse"];
+                    "*/*": components["schemas"]["Recipe"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4775,7 +4776,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["RecipeResponse"];
+                    "*/*": components["schemas"]["Recipe"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4804,13 +4805,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description OK */
-            200: {
+            /** @description Planned */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["ActionResultMealPlan"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4882,6 +4883,73 @@ export interface operations {
             };
         };
     };
+    uploadPhoto_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    removePhoto_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Recipe"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     list_2: {
         parameters: {
             query?: never;
@@ -4897,7 +4965,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ShoppingItemResponse"][];
+                    "*/*": components["schemas"]["ShoppingItem"][];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4930,7 +4998,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ShoppingItemResponse"];
+                    "*/*": components["schemas"]["ShoppingItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -4994,7 +5062,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ShoppingItemResponse"];
+                    "*/*": components["schemas"]["ShoppingItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */
@@ -5027,7 +5095,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": Record<string, never>;
+                    "*/*": components["schemas"]["ActionResultListPantryItem"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */

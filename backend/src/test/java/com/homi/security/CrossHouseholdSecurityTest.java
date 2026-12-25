@@ -219,6 +219,8 @@ class CrossHouseholdSecurityTest extends IntegrationTest {
         calls.put("PATCH /api/v1/recipes/{id}", Call.of("recipe", Map.of("name", "Mine", "version", 0)));
         calls.put("POST /api/v1/recipes/{id}/cook", Call.idempotent("recipe",
                 Map.of("plannedDate", today.toString(), "plannedTime", "20:00", "servings", 2)));
+        calls.put("PUT /api/v1/recipes/{id}/photo", Call.photo("recipe"));
+        calls.put("DELETE /api/v1/recipes/{id}/photo", Call.of("recipe", null));
         calls.put("PUT /api/v1/recipes/{id}/favourite", Call.of("recipe", null));
         // Removes only the caller's own favourite marker, for any ID (idempotent DELETE, API.md §2.3)
         calls.put("DELETE /api/v1/recipes/{id}/favourite", Call.callerScoped("recipe"));

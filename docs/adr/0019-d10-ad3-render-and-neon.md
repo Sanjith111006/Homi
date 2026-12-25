@@ -18,6 +18,7 @@ D10 option **A**, a free-tier cloud host:
 ## Consequences
 
 - Render's free service sleeps after 15 idle minutes, which does not meet the AD3 criterion by itself. An external HTTP monitor calls `/actuator/health` every 5 minutes to keep it awake (README "Deploying"). If reminders still prove unreliable during evaluation, move the service to a paid plan that does not sleep.
-- The free database is not relied on for daily backups with 7 days of retention. `docker/postgres/backup.sh` is the backup of record, on the DATABASE.md §13.2 schedule.
+- Neon's free plan keeps 6 hours of history and one manual snapshot, with no scheduled backups, so it does not meet the AD3 backup criterion by itself. A daily `docker/postgres/backup.sh` dump is the backup of record (DATABASE.md §13.2).
+- Sources, checked 25 December 2026: <https://neon.com/docs/postgres/backup-restore/history-window>, <https://neon.com/docs/postgres/backup-restore/backups>.
 - A push to `main` deploys once its CI checks pass (`autoDeployTrigger: checksPass`), as ARCHITECTURE.md §16.5 requires. Take a Neon branch snapshot before pushing a migration.
 - Setup steps are in README "Deploying (free tier)".

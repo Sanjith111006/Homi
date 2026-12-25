@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.Unit;
 import com.homi.recipes.domain.AvailabilityState;
@@ -16,15 +17,20 @@ import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.domain.MealPlanStatus;
 
+import jakarta.annotation.Nullable;
+
 /** Read models returned by the recipes services; the web layer maps them to API.md §7 schemas. */
 public final class RecipeViews {
 
     private RecipeViews() {
     }
 
-    /** {@code RecipeCard} (API.md §7): what the ranked list shows. */
+    /**
+     * {@code RecipeCard} (API.md §7.6): what the ranked list and the morning briefing show. The base
+     * {@code servings} is only part of the recipe detail.
+     */
     public record RecipeCard(UUID id, String name, Cuisine cuisine, Diet diet, List<MealType> mealTypes,
-            int prepMinutes, Difficulty difficulty, int servings, String imageUrl, boolean isCustom,
+            int prepMinutes, Difficulty difficulty, @JsonIgnore int servings, @Nullable String imageUrl, boolean isCustom,
             boolean isFavourite, int matchScore, List<String> missingEssential, boolean usesExpiringItems,
             int availableCount, int requiredCount) {
     }
