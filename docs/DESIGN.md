@@ -1036,13 +1036,17 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 
 ### 15.6 Wardrobe
 
-**S24 Wardrobe:** tabs **Items · Outfits · Saved**; filter chips (category, colour, occasion); clothing tile grid; FAB "Add clothing".
+**S24 Wardrobe:** tabs **Items · Outfits · Travel · Saved**; a "Check tags" badge on guessed items; filter chips (category, colour, occasion); clothing tile grid; FAB "Add clothing".
 
-**S25 Clothing item form (sheet):** photo first (large), then category (segmented or chips), colour swatches, occasions (multi-select chips), seasons (multi-select chips), name (optional).
+**S25 Clothing (sheet):** adding asks for photos (up to 12 of one kind) and the category only, then lists what HOMI saw with an edit button each. Editing shows the photo, category chips, colour swatches, occasions, seasons, warmth, "Good in the rain" and name (ADR 0032).
 
-**S26 Outfit suggestions:** occasion segmented control at top, weather/season chips below (PRD D4), then up to 3 outfit cards, "Shuffle" secondary button below. If the wardrobe is missing a category, show the filtered-empty state naming the missing categories (PRD FR-WARD-07).
+**S26 Outfit options:** a request box ("What are you dressing for?"), then controls that show what HOMI understood: occasion, wishes, day and colour. A weather strip with the city. Up to 3 cards with photos, a bar per attribute, pros and cons, "Wear today" (today only) and "Save"; "Show other options" below. "Worth adding to your wardrobe" lists missing pieces with an Upload button (FR-WARD-07).
 
 **S27 Saved outfits:** list of outfit cards with last-worn date; overflow menu to remove.
+
+**S34 Travel:** trip cards; "Plan a trip" sheet with city, dates, bag and what the user will do there.
+
+**S35 Trip:** day cards (forecast, occasion, outfit, pros and cons) and the bag (size, space bar, tips, tick list of clothes and essentials); side by side on desktop, stacked on phones.
 
 ### 15.7 S28 Smart Home (simulated)
 

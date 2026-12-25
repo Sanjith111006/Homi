@@ -134,12 +134,12 @@ These value lists are reused by several tables. Every check constraint that uses
 | pantry | `ingredients`, `pantry_items`, `pantry_batches`, `pantry_log` | 4 |
 | recipes | `recipes`, `recipe_ingredients`, `favourite_recipes`, `meal_plans` | 4 |
 | shopping | `shopping_items`, `shopping_item_sources` | 2 |
-| wardrobe | `clothing_items`, `outfits`, `outfit_items`, `outfit_wears` | 4 |
+| wardrobe | `clothing_items`, `outfits`, `outfit_items`, `outfit_wears`, `weather_cities`, `trips` | 6 |
 | devices | `devices`, `device_schedules`, `device_state_log` | 3 |
 | intelligence | `action_batches`, `action_batch_changes`, `rule_executions` | 3 |
 | notifications | `notifications`, `push_subscriptions` | 2 |
 | common | `idempotency_keys` | 1 |
-| **Total** | | **33** |
+| **Total** | | **35** |
 
 \* Created only if PRD D3 (password reset) = A.
 
@@ -200,6 +200,8 @@ erDiagram
     outfits ||--|{ outfit_items : contains
     clothing_items ||--o{ outfit_items : "part of"
     outfits ||--o{ outfit_wears : "worn on"
+    users ||--o| weather_cities : "dresses for"
+    users ||--o{ trips : plans
 
     households ||--o{ devices : has
     devices ||--o{ device_schedules : has
@@ -640,9 +642,19 @@ All wardrobe data is **private to the owning user** (PRD §6.3).
 | `photo_public_id` | text | | null | Cloudinary public ID |
 | `photo_url` | text | | null | Both photo columns set or both null |
 | `last_worn_on` | date | | null | Updated by "Wear today" (FR-WARD-06) |
+| `garment_type` | text | | null | What the photo shows, e.g. "Denim jacket" (ADR 0032) |
+| `pattern` | text | | null | `SOLID`, `STRIPED`, `CHECKED`, `PRINTED`, `EMBELLISHED` |
+| `warmth` | text | ✓ | see migration | `LIGHT`, `MEDIUM`, `WARM` |
+| `rain_ready` | boolean | ✓ | false | Good in the rain |
+| `tag_source` | text | ✓ | `MANUAL` | `MANUAL`, `AI`, `PHOTO` |
+| `needs_review` | boolean | ✓ | false | Tags were guessed and not confirmed yet |
 | `created_at`, `updated_at` | timestamptz | ✓ | `now()` | — |
 
 Clothing items are never shared, but `household_id` is kept so that deleting a household removes all its data (DR-04) and so that the same scoping rule applies everywhere.
+
+#### `weather_cities` and `trips` (ADR 0032)
+
+`weather_cities` has one row per user: the city whose forecast is used for outfits. `trips` holds a trip's city, dates, bag, one occasion per day and the packing-list keys ticked off. Outfits and packing lists are computed on read and never stored. Both tables have `user_id` and `household_id` (**Delete: cascade**), and are deleted by the application when a member leaves the household. Columns and constraints: `V2026_12_25_2230__wardrobe_smart_tags_weather_trips.sql`.
 
 #### `outfits`
 
@@ -974,7 +986,7 @@ Every row belongs to exactly one of these scopes:
 |---|---|---|---|
 | **System** | `ingredients` (household null), `recipes` (household null), `recipe_ingredients` of system recipes, `task_templates` | All authenticated users (read only) | `household_id IS NULL` |
 | **Household (shared)** | `households`, `household_members`, `household_pantry_staples`, `chores`, `chore_occurrences`, custom `ingredients`, `pantry_items`, `pantry_batches`, `pantry_log`, custom `recipes`, `meal_plans`, `shopping_items`, `shopping_item_sources`, `devices`, `device_schedules`, `device_state_log`, `action_batches`, `action_batch_changes`, `rule_executions` | All members of that household | `household_id = :currentHouseholdId` |
-| **User (private)** | `users` (own row), `tasks`, `favourite_recipes`, `clothing_items`, `outfits`, `outfit_items`, `outfit_wears`, `notifications`, `push_subscriptions`, `refresh_tokens`, `password_reset_tokens`, `idempotency_keys` | Only that user | `user_id = :currentUserId` (and `household_id = :currentHouseholdId` where the column exists) |
+| **User (private)** | `users` (own row), `tasks`, `favourite_recipes`, `clothing_items`, `outfits`, `outfit_items`, `outfit_wears`, `weather_cities`, `trips`, `notifications`, `push_subscriptions`, `refresh_tokens`, `password_reset_tokens`, `idempotency_keys` | Only that user | `user_id = :currentUserId` (and `household_id = :currentHouseholdId` where the column exists) |
 
 `:currentHouseholdId` and `:currentUserId` always come from the server-side `HouseholdContext` (ARCHITECTURE.md §9.4), never from the request.
 
@@ -1221,7 +1233,7 @@ A restored database keeps Flyway's history table, so the application starts on i
 | **DB6** | Retention for meal plans, device log and outfit wears (not specified in PRD) | Accept the values in Section 12, or specify others | Accept | Accepted, ADR 0005 |
 | **DB7** | Separate migration and application database users | A) Two users (Section 9.3) · B) One user if the host's free tier requires it | **A** where available | **A** (B as fallback), ADR 0006 |
 
-ADRs 0001–0006 were accepted by the decision owner (Person 3) and are to be confirmed at the next weekly sync. ADR 0007 decides PRD D8 (the recipe library is written by hand), which shapes `R__seed_recipes.sql`.
+ADRs 0001–0006 were accepted by the decision owner (Person 3) and confirmed by the team on 25 December 2026. ADR 0007 decides PRD D8 (the recipe library is written by hand), which shapes `R__seed_recipes.sql`.
 
 ---
 

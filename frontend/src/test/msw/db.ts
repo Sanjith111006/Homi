@@ -8,6 +8,8 @@ import type {
   Chore,
   ChoreCategory,
   ChoreOccurrence,
+  BagSize,
+  City,
   ClothingItem,
   Device,
   DeviceLogEntry,
@@ -48,7 +50,7 @@ import { addDays, daysBetween, minutesToTime, nowTime, timeToMinutes, todayISO, 
 import * as seed from './seed';
 
 const TZ = 'Asia/Kolkata';
-const STORAGE_KEY = 'homi.mock.db.v3';
+const STORAGE_KEY = 'homi.mock.db.v4';
 
 let counter = 0;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
@@ -183,6 +185,16 @@ export interface OccOverride {
 export interface ClothingRec extends ClothingItem {
   userId: string;
 }
+export interface TripRec {
+  id: string;
+  userId: string;
+  city: City;
+  startsOn: string;
+  endsOn: string;
+  bag: BagSize;
+  occasions: Occasion[];
+  packedKeys: string[];
+}
 export interface OutfitRec {
   id: string;
   userId: string;
@@ -222,12 +234,21 @@ export interface MockDb {
   occ: Record<string, OccOverride>;
   clothes: ClothingRec[];
   outfits: OutfitRec[];
+  /** Weather city by user id. */
+  weatherCities: Record<string, City>;
+  trips: TripRec[];
   devices: DeviceRec[];
   schedules: ScheduleRec[];
   deviceLog: DeviceLogRec[];
   notifications: NotificationRec[];
   notificationSettings: Record<string, Record<string, boolean>>;
   pushTokens: Record<string, string>;
+}
+
+/** Tags the API adds when a garment is typed in by hand. */
+export function tagsFor(c: Pick<ClothingItem, 'category' | 'seasons'>) {
+  const warmth: ClothingItem['warmth'] = c.category === 'OUTERWEAR' ? 'WARM' : c.category === 'TOP' || c.category === 'DRESS' ? 'LIGHT' : 'MEDIUM';
+  return { garmentType: null, pattern: null, warmth, rainReady: false, tagSource: 'MANUAL' as const, needsReview: false };
 }
 
 // ---------- Build from seed ----------
@@ -424,6 +445,7 @@ function buildSeed(): MockDb {
     colour: c.colour,
     occasions: c.occasions,
     seasons: c.seasons,
+    ...tagsFor(c),
     photoUrl: null,
     thumbnailUrl: null,
     lastWornOn: c.wornDaysAgo !== undefined ? addDays(t, -c.wornDaysAgo) : null,
@@ -480,6 +502,8 @@ function buildSeed(): MockDb {
     occ,
     clothes,
     outfits,
+    weatherCities: {},
+    trips: [],
     devices,
     schedules,
     deviceLog,

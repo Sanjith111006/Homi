@@ -25,6 +25,7 @@ import {
   recordBatch,
   save,
   stripUser,
+  tagsFor,
   toDevice,
   toOutfit,
   toPantryItem,
@@ -56,7 +57,7 @@ function currentSeason(): Season {
   return 'WINTER';
 }
 
-function suggestionsFor(userId: string, occasion: Occasion, season: Season | null, shuffle: number): OutfitSuggestionsResponse {
+export function suggestionsFor(userId: string, occasion: Occasion, season: Season | null, shuffle: number): OutfitSuggestionsResponse {
   const cutoff = addDays(today(), -3);
   const fits = (c: ClothingRec) =>
     c.occasions.includes(occasion) &&
@@ -221,7 +222,7 @@ export const miscHandlers = [
         ],
       });
     }
-    const rec: ClothingRec = { id: uid('cloth'), userId: user.id, name: b.name?.trim() || null, category: b.category, colour: b.colour, occasions: b.occasions, seasons: b.seasons, photoUrl: null, thumbnailUrl: null, lastWornOn: null, createdAt: nowIso() };
+    const rec: ClothingRec = { id: uid('cloth'), userId: user.id, name: b.name?.trim() || null, category: b.category, colour: b.colour, occasions: b.occasions, seasons: b.seasons, ...tagsFor(b), warmth: b.warmth ?? tagsFor(b).warmth, rainReady: b.rainReady ?? false, photoUrl: null, thumbnailUrl: null, lastWornOn: null, createdAt: nowIso() };
     db.clothes.push(rec);
     save();
     return HttpResponse.json(stripUser(rec), { status: 201 });
@@ -231,7 +232,7 @@ export const miscHandlers = [
     const c = db.clothes.find((x) => x.id === params.id && x.userId === user.id);
     if (!c) return notFound();
     const b = await body<Partial<ClothingWrite>>(request);
-    Object.assign(c, b, b.name !== undefined ? { name: b.name?.trim() || null } : {});
+    Object.assign(c, b, { needsReview: false }, b.name !== undefined ? { name: b.name?.trim() || null } : {});
     save();
     return HttpResponse.json(stripUser(c));
   })),

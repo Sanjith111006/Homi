@@ -1,6 +1,6 @@
 # ADR 0007 — D8: Recipe data is written and seeded by the team
 
-- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. To be confirmed at the next weekly sync (consulted: team).
+- **Status:** Accepted by the decision owner (Person 3), 10 December 2026. Confirmed by the team, 25 December 2026 (consulted: team).
 - **Decides:** PRD §14 D8
 
 ## Decision

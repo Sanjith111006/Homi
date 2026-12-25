@@ -1,8 +1,11 @@
 import type {
   UserRef,
+  BagSize,
   ChoreCategory,
   ClothingCategory,
   ClothingColour,
+  ClothingPattern,
+  DayWeather,
   Cuisine,
   DeviceType,
   Diet,
@@ -15,6 +18,9 @@ import type {
   Recurrence,
   Season,
   StorageLocation,
+  StyleAspect,
+  StylePriority,
+  Warmth,
 } from '@/api/contract';
 import { WEEKDAY_LABELS } from './dates';
 
@@ -112,6 +118,19 @@ export const OCCASION_LABELS: Record<Occasion, string> = {
   GYM: 'Gym',
 };
 export const SEASON_LABELS: Record<Season, string> = { SUMMER: 'Summer', MONSOON: 'Monsoon', WINTER: 'Winter', ALL: 'All seasons' };
+export const WARMTH_LABELS: Record<Warmth, string> = { LIGHT: 'Light', MEDIUM: 'Medium', WARM: 'Warm' };
+export const PATTERN_LABELS: Record<ClothingPattern, string> = { SOLID: 'Plain', STRIPED: 'Striped', CHECKED: 'Checked', PRINTED: 'Printed', EMBELLISHED: 'Embellished' };
+export const STYLE_PRIORITY_LABELS: Record<StylePriority, string> = {
+  COMFORT: 'Comfortable',
+  WARMTH: 'Keep warm',
+  KEEP_COOL: 'Keep cool',
+  RAIN_PROOF: 'Ready for rain',
+  SMART: 'Look smart',
+  STAND_OUT: 'Stand out',
+};
+export const STYLE_ASPECT_LABELS: Record<StyleAspect, string> = { WEATHER: 'Weather', COLOUR: 'Colours', OCCASION: 'Occasion', FRESHNESS: 'Freshness', REQUEST: 'Your request' };
+export const WEATHER_LABELS: Record<DayWeather['condition'], string> = { CLEAR: 'Clear', CLOUDY: 'Cloudy', FOG: 'Foggy', RAIN: 'Rain', SNOW: 'Snow', STORM: 'Thunderstorms' };
+export const BAG_LABELS: Record<BagSize, string> = { DAYPACK: 'Daypack', BACKPACK: 'Backpack', SUITCASE: 'Suitcase' };
 export const DEVICE_TYPE_LABELS: Record<DeviceType, string> = {
   LIGHT: 'Light',
   PLUG: 'Plug',

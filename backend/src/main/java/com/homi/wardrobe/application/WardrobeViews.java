@@ -3,7 +3,10 @@ package com.homi.wardrobe.application;
 import com.homi.wardrobe.domain.ClothingCategory;
 import com.homi.wardrobe.domain.ClothingColour;
 import com.homi.wardrobe.domain.Occasion;
+import com.homi.wardrobe.domain.Pattern;
 import com.homi.wardrobe.domain.Season;
+import com.homi.wardrobe.domain.TagSource;
+import com.homi.wardrobe.domain.Warmth;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.annotation.Nullable;
@@ -34,7 +37,13 @@ public final class WardrobeViews {
             @Nullable String photoUrl,
             @Nullable String thumbnailUrl,
             @Nullable LocalDate lastWornOn,
-            Instant createdAt) {
+            Instant createdAt,
+            @Nullable String garmentType,
+            @Nullable @Schema(implementation = Pattern.class) String pattern,
+            @Schema(implementation = Warmth.class) String warmth,
+            boolean rainReady,
+            @Schema(implementation = TagSource.class) String tagSource,
+            boolean needsReview) {
     }
 
     /** API.md §7.7 {@code OutfitSuggestion}; {@code score} is 0–100. */

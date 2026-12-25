@@ -1,6 +1,6 @@
 # ADR 0019 — D10 and AD3: Host on Render with a Neon database
 
-- **Status:** Accepted by the decision owner (Person 3), 24 December 2026. To be confirmed at the next weekly sync (consulted: team).
+- **Status:** Accepted by the decision owner (Person 3), 24 December 2026. Confirmed by the team, 25 December 2026 (consulted: team).
 - **Decides:** PRD §14 D10 and ARCHITECTURE.md §17 AD3
 
 ## Context

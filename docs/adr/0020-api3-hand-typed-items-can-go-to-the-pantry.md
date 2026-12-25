@@ -1,6 +1,6 @@
 # ADR 0020 — API3: Hand-typed shopping items can be added to the pantry
 
-- **Status:** Accepted by the decision owner (Person 3), 24 December 2026. To be confirmed at the next weekly sync (consulted: Person 1).
+- **Status:** Accepted by the decision owner (Person 3), 24 December 2026. Confirmed by the team, 25 December 2026 (consulted: Person 1).
 - **Decides:** API.md §15 API3
 
 ## Decision

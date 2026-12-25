@@ -783,7 +783,8 @@ Every external service is accessed through an **interface (port) in the owning m
 |---|---|---|---|
 | `PushSender` | notifications | FCM (Firebase Admin SDK) | Logs to console |
 | `ImageStorage` | wardrobe (shared by recipes) | Cloudinary SDK | Local filesystem under a dev folder |
-| `WeatherProvider` | wardrobe | Open-Meteo over HTTPS (only if PRD D4 = A) | Fixed weather |
+| `WeatherProvider` | wardrobe | Open-Meteo over HTTPS (ADR 0032) | Off, or a fake in tests |
+| `GarmentAnalyzer` | wardrobe | Claude Messages API over HTTPS, only with `AI_ENABLED` and a key (ADR 0032) | Tags from the photo's pixels |
 | `EmailSender` | accounts | SMTP or a transactional email provider (ADR 0012) | Logs that an email was not sent, never the link (Section 14.3) |
 | `PantryTextParser` | pantry | **None in MVP** (Section 12) | — |
 
@@ -793,7 +794,8 @@ Every external service is accessed through an **interface (port) in the owning m
 |---|---|---|---|
 | **FCM** | Send to each of the user's device tokens after commit | 5 s timeout; no retry in the request path; failures logged | In-app notification is still saved (INT-01). Invalid tokens are deleted |
 | **Cloudinary** | Upload with resizing, delete on item deletion | 15 s timeout for upload; 1 retry on network error | Item saved without photo; user sees the DESIGN §10.3 message (INT-02) |
-| **Weather** (optional) | Current conditions for the household's configured city; cached in memory per city for 30 minutes | 3 s timeout; no retry | Manual season selector shown (INT-03) |
+| **Weather** (optional) | Daily forecast for the user's or the trip's city; cached in memory per city for 30 minutes | 3 s timeout; no retry | Outfits without weather, with a notice (INT-03) |
+| **Clothing recognition** (optional) | One photo per added garment | Timeout; no retry | Tags from the photo's pixels, marked for review |
 | **Email** (optional) | Password reset email | 10 s timeout; 1 retry | Generic "try again later" message; reset token is invalidated |
 
 **Rule (INT-04):** no external call happens inside a database transaction, and no external failure may block login, tasks, pantry, recipes or shopping.
@@ -807,20 +809,9 @@ Every external service is accessed through an **interface (port) in the owning m
 
 ## 12. AI Architecture
 
-### 12.1 Recipe ideas (ADR 0032)
+### 12.1 MVP: no AI, with one optional exception
 
-One optional feature uses an LLM: **recipe ideas** on Find a recipe. `RecipeIdeaService` asks the `RecipeIdeaGenerator` port in the `recipes` module; `ClaudeRecipeIdeaGenerator` calls the Claude Messages API over HTTPS with Spring's `RestClient` (no SDK).
-
-| Design rule | How |
-|---|---|
-| Nothing is saved without the user | The endpoint only returns ideas. "Save" uses the normal `POST /recipes` |
-| Model output is untrusted | Answer constrained to a JSON schema, then checked again: limits, units, duplicates, the household's diet, no meat in a meat-free dish |
-| No personal data | Sent: ingredient names, what is in stock, diet, favourite cuisines and the typed wish. Never names, emails or IDs |
-| Prompt injection | Instructions are fixed on the server, the kitchen is sent as JSON data, and the output can only ever become a suggestion |
-| Off by default | Without `AI_ENABLED=true` and a key, or if the provider fails, the endpoint answers `503` and the page shows saved recipes |
-| Cost | 20 requests a day per user; 90 s timeout; asked for by a tap, or once when the household has no recipes of its own |
-
-Everything else that looks intelligent (recipe matching, outfit suggestions, What's Next, Morning Briefing, rescheduling, cross-module rules) is deterministic Java logic, which is predictable, testable, free and explainable in a viva.
+The MVP needs **no AI or LLM services** (PRD §17 constraint, PRD D7). The one optional use, off by default, is tagging clothing photos (ADR 0032, proposed); outfits, requests and trips are still planned by plain Java rules. All "intelligence" (recipe matching, outfit suggestions, What's Next, Morning Briefing, rescheduling, cross-module rules) is deterministic Java logic, which is predictable, testable, free and explainable in a viva.
 
 ### 12.2 Post-MVP: natural-language pantry input
 
@@ -839,7 +830,7 @@ When approved (PRD D7), AI is introduced for **one narrow job**: turning text li
 
 ### 12.3 Other future AI uses (not planned)
 
-Automatic clothing recognition (vision API) and pattern-based "Household Learning" are listed in PRD §5.2. If approved later, they follow the same rules: a port in the owning module, suggestions only, user confirmation, feature flag.
+Pattern-based "Household Learning" is listed in PRD §5.2. Clothing recognition is built (ADR 0032). If approved later, they follow the same rules: a port in the owning module, suggestions only, user confirmation, feature flag.
 
 ---
 
@@ -874,9 +865,9 @@ Automatic clothing recognition (vision API) and pattern-based "Household Learnin
 | `REFRESH_TOKEN_TTL` | optional | Default 7 days |
 | `FIREBASE_CREDENTIALS_JSON` | demo, prod | Service-account JSON (secret) |
 | `CLOUDINARY_URL` | demo, prod | Cloudinary connection string (secret) |
-| `WEATHER_ENABLED` | optional | `true` only if PRD D4 = A |
+| `WEATHER_ENABLED` | optional | Default `true` (ADR 0032) |
 | `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | if PRD D3 = A | Email settings (password is secret) |
-| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | No | Recipe ideas (ADR 0032); the key is secret |
+| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | optional | Clothing photo tagging (ADR 0032; key is secret) |
 | `LOG_LEVEL` | optional | Default `INFO` |
 | `VITE_FIREBASE_*` (apiKey, projectId, messagingSenderId, appId, vapidKey) | build time | **Public** Firebase web config for the frontend |
 

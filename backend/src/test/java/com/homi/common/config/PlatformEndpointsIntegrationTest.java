@@ -39,6 +39,14 @@ class PlatformEndpointsIntegrationTest extends IntegrationTest {
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
     }
 
+    /** The photo picker previews the chosen file from a {@code blob:} URL before it is uploaded. */
+    @Test
+    void imagePolicyAllowsPhotoPreviewsAndCloudinary_US_60() throws Exception {
+        mvc.perform(get("/api/v1/me"))
+                .andExpect(header().string("Content-Security-Policy", org.hamcrest.Matchers.containsString(
+                        "img-src 'self' data: blob: https://res.cloudinary.com;")));
+    }
+
     /** Uses {@code src/test/resources/static/assets/cache-test-1a2b3c.js}. */
     @Test
     void hashedAssetsAreCachedForGoodAndMissingOnesAre404_NFR_PERF_03() throws Exception {

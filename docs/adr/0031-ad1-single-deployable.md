@@ -1,6 +1,6 @@
 # ADR 0031 — AD1: One deployable, with Spring Boot serving the React build
 
-- **Status:** Accepted by the decision owner (Person 3), 25 December 2026. To be confirmed at the next weekly sync (consulted: Persons 1 and 2).
+- **Status:** Accepted by the decision owner (Person 3), 25 December 2026. Confirmed by the team, 25 December 2026 (consulted: Persons 1 and 2).
 - **Decides:** ARCHITECTURE.md §17 AD1
 
 ## Decision
