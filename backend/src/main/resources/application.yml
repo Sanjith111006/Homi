@@ -76,6 +76,13 @@ homi:
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     from: ${MAIL_FROM:}
+  ai:
+    # AI recipe ideas (ADR 0032). Off unless enabled and a key is set; the app works without them.
+    enabled: ${AI_ENABLED:false}
+    # Claude API key (secret, API.md §13.1)
+    api-key: ${AI_API_KEY:}
+    # Empty = the adapter's default model
+    model: ${AI_MODEL:}
 
 springdoc:
   api-docs:

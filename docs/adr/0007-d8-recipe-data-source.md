@@ -11,4 +11,4 @@ Option **A**: the team writes the system recipe library by hand (at least 60 rec
 
 - Full control over units and essential flags, so every recipe ingredient's unit is convertible to the ingredient's canonical unit (checked by a test).
 - No licence review needed. Recipe text is original.
-- Images are not seeded; the UI shows the fallback (DESIGN §6.3).
+- Images are not seeded; the UI shows the fallback (DESIGN §6.3). (Changed by ADR 0033: photos ship with the frontend.)

@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.homi.pantry.application.Unit;
+import com.homi.recipes.application.RecipeIdeaService.IdeaRequest;
 import com.homi.recipes.application.RecipeViews.ConfirmedDeduction;
 import com.homi.recipes.application.RecipeViews.IngredientInput;
 import com.homi.recipes.domain.Cuisine;
@@ -51,6 +52,17 @@ final class RecipeRequests {
             @NotNull @Min(1) @Max(20) Integer servings,
             @NotEmpty @Size(max = 30) List<@NotBlank @Size(max = 1000) String> steps,
             @NotEmpty @Size(max = 40) List<@NotNull @Valid RecipeIngredientRequest> ingredients) {
+    }
+
+    /** All optional; without a diet the household's own is used. {@code exclude} names ideas already shown. */
+    record RecipeIdeasRequest(@Nullable @Size(max = 200) String wish, @Nullable MealType mealType,
+            @Nullable Diet diet, @Nullable @Min(1) @Max(600) Integer maxPrepMinutes,
+            @Nullable @Size(max = 40) List<@NotNull @Size(max = 100) String> exclude) {
+
+        IdeaRequest toRequest() {
+            return new IdeaRequest(wish == null || wish.isBlank() ? null : wish.strip(), mealType, diet, maxPrepMinutes,
+                    exclude == null ? List.of() : exclude);
+        }
     }
 
     /**

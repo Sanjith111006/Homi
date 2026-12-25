@@ -13,6 +13,7 @@ import { formatTime } from '@/lib/format/time';
 import { newId } from '@/lib/ids';
 import { useCancelMeal, useMealPlans } from '../api/queries';
 import { CookedConfirmationSheet } from '../components/CookedConfirmationSheet';
+import { RecipeThumb } from '../components/RecipeImage';
 import styles from '../components/recipes.module.css';
 
 const STATUS = {
@@ -68,37 +69,44 @@ export function MealPlanPage() {
         <EmptyState
           icon={CalendarRange}
           title="No meals planned this week."
-          description="Pick a recipe and tap Cook this. HOMI adds what's missing to your shopping list."
+          description="Pick a recipe, or let HOMI suggest one. What's missing goes on your shopping list."
           action={
-            <LinkButton variant="primary" to="/kitchen/recipes" icon={ChefHat}>
+            <LinkButton variant="primary" to="/kitchen/recipes/find" icon={ChefHat}>
               Find a recipe
             </LinkButton>
           }
         />
       ) : (
-        days.map((d, i) => (
-          <section key={d.date} aria-labelledby={`day-${d.date}`} style={{ marginTop: 'var(--space-6)' }}>
-            <SectionHeading id={`day-${d.date}`} title={d.date === today || d.date === addDays(today, 1) ? `${formatRelativeDate(d.date, today)} · ${formatFullDate(d.date)}` : formatFullDate(d.date)} first={i === 0} />
-            <ListContainer>
-              {d.meals.map((m) => (
-                <ListRow
-                  key={m.id}
-                  className={styles.mealRow}
-                  leading={<CookingPot size={20} strokeWidth={1.75} aria-hidden className="t-secondary" />}
-                  title={m.recipeName}
-                  to={m.recipeId ? `/kitchen/recipes/${m.recipeId}` : undefined}
-                  meta={[formatTime(m.plannedTime) || 'Anytime', `${m.servings} ${m.servings === 1 ? 'serving' : 'servings'}`]}
-                  trailing={
-                    <>
-                      <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>
-                      <MealMenu meal={m} onCooked={() => setCooking(m.id)} onCancel={() => setCancelling(m)} />
-                    </>
-                  }
-                />
-              ))}
-            </ListContainer>
-          </section>
-        ))
+        <>
+          <div className={styles.find}>
+            <LinkButton variant="secondary" to="/kitchen/recipes/find" icon={ChefHat}>
+              Find a recipe
+            </LinkButton>
+          </div>
+          {days.map((d, i) => (
+            <section key={d.date} aria-labelledby={`day-${d.date}`} style={{ marginTop: 'var(--space-6)' }}>
+              <SectionHeading id={`day-${d.date}`} title={d.date === today || d.date === addDays(today, 1) ? `${formatRelativeDate(d.date, today)} · ${formatFullDate(d.date)}` : formatFullDate(d.date)} first={i === 0} />
+              <ListContainer>
+                {d.meals.map((m) => (
+                  <ListRow
+                    key={m.id}
+                    className={styles.mealRow}
+                    media={<RecipeThumb name={m.recipeName} />}
+                    title={m.recipeName}
+                    to={m.recipeId ? `/kitchen/recipes/${m.recipeId}` : undefined}
+                    meta={[formatTime(m.plannedTime) || 'Anytime', `${m.servings} ${m.servings === 1 ? 'serving' : 'servings'}`]}
+                    trailing={
+                      <>
+                        <Badge tone={STATUS[m.status].tone}>{STATUS[m.status].label}</Badge>
+                        <MealMenu meal={m} onCooked={() => setCooking(m.id)} onCancel={() => setCancelling(m)} />
+                      </>
+                    }
+                  />
+                ))}
+              </ListContainer>
+            </section>
+          ))}
+        </>
       )}
       {/* FR-COOK-09: cancelling can't be undone, so it asks first. */}
       <ConfirmDialog

@@ -5,6 +5,8 @@ import styles from './ListRow.module.css';
 
 export interface ListRowProps {
   leading?: ReactNode;
+  /** A 40 px photo before the title, after `leading` (DESIGN §6.3). */
+  media?: ReactNode;
   title: ReactNode;
   /** Metadata items, joined with " · " (DESIGN §7.11). */
   meta?: ReactNode[];
@@ -24,7 +26,7 @@ export interface ListRowProps {
 
 /** Base row for task, chore, pantry and shopping rows. Never swipe actions (DESIGN §7.11). */
 export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
-  { leading, title, meta, trailing, to, linkLabel, chevron, done, leaving, highlighted, strongTitle, as: Tag = 'li', className, id },
+  { leading, media, title, meta, trailing, to, linkLabel, chevron, done, leaving, highlighted, strongTitle, as: Tag = 'li', className, id },
   ref,
 ) {
   const metaItems = (meta ?? []).filter((m) => m !== null && m !== undefined && m !== false && m !== '');
@@ -35,6 +37,7 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
       className={[
         styles.row,
         leading ? styles.hasLeading : '',
+        media ? styles.hasMedia : '',
         done ? styles.done : '',
         leaving ? styles.leaving : '',
         highlighted ? styles.highlight : '',
@@ -43,6 +46,7 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
       ].join(' ')}
     >
       {leading ? <div className={`${styles.leading} ${styles.raise}`}>{leading}</div> : null}
+      {media ? <div className={styles.media}>{media}</div> : null}
       <div className={styles.content}>
         {to ? (
           <Link to={to} className={`${styles.title} ${styles.link} ${strongTitle ? styles.strong : ''}`} aria-label={linkLabel}>

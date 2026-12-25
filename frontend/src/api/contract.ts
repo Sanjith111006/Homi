@@ -148,6 +148,10 @@ export type Recipe = S['Recipe'];
 export type RecipeIngredient = S['RecipeIngredient'];
 export type IngredientAvailability = S['IngredientAvailability'];
 export type AvailabilityState = IngredientAvailability['state'];
+/** An AI suggestion from `POST /recipes/ideas`; not saved until the user asks (ADR 0032). */
+export type RecipeIdea = S['RecipeIdea'];
+export type RecipeIdeas = S['RecipeIdeas'];
+export type RecipeIdeasRequest = S['RecipeIdeasRequest'];
 export interface RecipeWrite {
   name: string;
   description?: string | null;

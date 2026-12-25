@@ -55,6 +55,11 @@ export function SettingsPage() {
             Log out
           </Button>
         </div>
+        <p className="t-small t-secondary" style={{ margin: 0 }}>
+          <a href="/food/credits.html" target="_blank" rel="noreferrer">
+            Food photo credits
+          </a>
+        </p>
       </div>
       <ConfirmDialog
         open={confirmLogout}

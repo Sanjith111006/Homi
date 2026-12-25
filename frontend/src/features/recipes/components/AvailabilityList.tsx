@@ -1,5 +1,6 @@
 import { Check, CircleDashed, CircleHelp, CircleSlash, X } from 'lucide-react';
 import type { IngredientAvailability } from '@/api/contract';
+import { IngredientPhoto } from '@/components/IngredientPhoto';
 import { ListContainer, ListRow } from '@/design-system';
 import { formatQty } from '@/lib/format/quantity';
 import styles from './recipes.module.css';
@@ -39,6 +40,7 @@ export function AvailabilityList({ items }: { items: IngredientAvailability[] })
                 <Icon size={20} strokeWidth={2} aria-hidden />
               </span>
             }
+            media={<IngredientPhoto name={a.ingredient.name} category={a.ingredient.category} />}
             title={a.ingredient.name}
             meta={[formatQty(a.needed), <span key="s" className={a.state === 'MISSING' && a.isEssential ? 't-danger' : undefined}>{describe(a)}</span>]}
           />

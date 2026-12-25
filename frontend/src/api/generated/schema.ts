@@ -884,6 +884,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recipes/ideas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ideas"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recipes/{id}": {
         parameters: {
             query?: never;
@@ -1979,6 +1995,46 @@ export interface components {
             /** Format: int32 */
             requiredCount: number;
             usesExpiringItems: boolean;
+        };
+        RecipeIdea: {
+            /** @enum {string} */
+            cuisine: "INDIAN" | "INDO_CHINESE" | "ITALIAN" | "MEXICAN" | "CONTINENTAL" | "OTHER";
+            description: string;
+            /** @enum {string} */
+            diet: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN";
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            ingredients: components["schemas"]["RecipeIdeaIngredient"][];
+            mealTypes: ("BREAKFAST" | "LUNCH" | "SNACK" | "DINNER")[];
+            name: string;
+            /** Format: int32 */
+            prepMinutes: number;
+            /** Format: int32 */
+            servings: number;
+            steps: string[];
+        };
+        RecipeIdeaIngredient: {
+            ingredient: components["schemas"]["IngredientRef"] | null;
+            isEssential: boolean;
+            name: string;
+            quantity: number;
+            /** @enum {string} */
+            state: "AVAILABLE" | "NOT_ENOUGH" | "MISSING" | "CHECK_QUANTITY" | "STAPLE";
+            /** @enum {string} */
+            unit: "G" | "KG" | "ML" | "L" | "PCS" | "DOZEN" | "PACKET" | "TBSP" | "TSP";
+        };
+        RecipeIdeas: {
+            ideas: components["schemas"]["RecipeIdea"][];
+        };
+        RecipeIdeasRequest: {
+            /** @enum {string|null} */
+            diet?: "VEGETARIAN" | "VEGAN" | "EGGETARIAN" | "NON_VEGETARIAN" | null;
+            exclude?: string[] | null;
+            /** Format: int32 */
+            maxPrepMinutes?: number | null;
+            /** @enum {string|null} */
+            mealType?: "BREAKFAST" | "LUNCH" | "SNACK" | "DINNER" | null;
+            wish?: string | null;
         };
         RecipeIngredient: {
             ingredient: components["schemas"]["IngredientRef"];
@@ -4678,6 +4734,39 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Recipe"];
+                };
+            };
+            /** @description Error (Problem Details, API.md §5.2) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ideas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecipeIdeasRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RecipeIdeas"];
                 };
             };
             /** @description Error (Problem Details, API.md §5.2) */

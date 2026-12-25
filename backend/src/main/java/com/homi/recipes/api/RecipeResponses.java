@@ -10,6 +10,8 @@ import java.util.UUID;
 import com.homi.common.web.UserRef;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.Unit;
+import com.homi.recipes.application.RecipeIdeaGenerator.Draft;
+import com.homi.recipes.application.RecipeIdeaService.Idea;
 import com.homi.recipes.application.RecipeViews.AvailabilityLine;
 import com.homi.recipes.application.RecipeViews.DeductionLine;
 import com.homi.recipes.application.RecipeViews.DeductionPreview;
@@ -83,6 +85,36 @@ final class RecipeResponses {
                     detail.availability().stream().map(AvailabilityResponse::from).toList(),
                     card.isCustom() ? members.apply(detail.createdByUserId()) : null, detail.canEdit(),
                     detail.version());
+        }
+    }
+
+    /** {@code ingredient} is null when the household has to add it to the catalogue first. */
+    @Schema(name = "RecipeIdeaIngredient")
+    record RecipeIdeaIngredientResponse(String name, @Nullable IngredientRef ingredient, BigDecimal quantity, Unit unit,
+            boolean isEssential, AvailabilityState state) {
+    }
+
+    @Schema(name = "RecipeIdea")
+    record RecipeIdeaResponse(String name, String description, Cuisine cuisine, Diet diet, List<MealType> mealTypes,
+            int prepMinutes, Difficulty difficulty, int servings, List<String> steps,
+            List<RecipeIdeaIngredientResponse> ingredients) {
+    }
+
+    /** API.md §8.7 {@code POST /recipes/ideas}: AI suggestions, not saved (ADR 0032). */
+    @Schema(name = "RecipeIdeas")
+    record RecipeIdeasResponse(List<RecipeIdeaResponse> ideas) {
+
+        static RecipeIdeasResponse from(List<Idea> ideas) {
+            return new RecipeIdeasResponse(ideas.stream().map(idea -> {
+                Draft recipe = idea.recipe();
+                return new RecipeIdeaResponse(recipe.name().strip(), recipe.description().strip(), recipe.cuisine(),
+                        recipe.diet(), recipe.mealTypes().stream().distinct().toList(), recipe.prepMinutes(),
+                        recipe.difficulty(), recipe.servings(), recipe.steps(),
+                        idea.lines().stream().map(line -> new RecipeIdeaIngredientResponse(
+                                line.ingredient() == null ? line.line().name() : line.ingredient().name(),
+                                line.ingredient(), line.line().quantity(), line.line().unit(),
+                                line.line().isEssential(), line.state())).toList());
+            }).toList());
         }
     }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Circle, CircleAlert, Hourglass, type LucideIcon } from 'lucide-react';
-import { INGREDIENT_CATEGORY_ICONS } from '@/components/icons';
+import { IngredientPhoto } from '@/components/IngredientPhoto';
 import type { PantryItem } from '@/api/contract';
 import { Badge, Button, ListRow, QuantityStepper, mostSevere, useToast, type Tone } from '@/design-system';
 import { useActionResult } from '@/lib/actions/useActionResult';
@@ -60,14 +60,13 @@ export function PantryRow({ item, today, onOpen, highlighted }: { item: PantryIt
 
   const expired = item.batches.find((b) => b.status === 'EXPIRED');
   const badges = mostSevere(statusBadges(item, today));
-  const CategoryIcon = INGREDIENT_CATEGORY_ICONS[item.ingredient.category];
 
   return (
     <ListRow
       id={highlightDomId(item.id)}
       highlighted={highlighted}
       className={styles.row}
-      leading={<CategoryIcon size={20} strokeWidth={1.75} className="t-secondary" aria-hidden />}
+      media={<IngredientPhoto name={item.ingredient.name} category={item.ingredient.category} />}
       title={
         <button type="button" className="row-title-button" onClick={onOpen}>
           {item.ingredient.name}

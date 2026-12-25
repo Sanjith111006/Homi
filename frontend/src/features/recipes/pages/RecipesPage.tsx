@@ -24,13 +24,13 @@ import { KitchenHeader } from '@/features/kitchen';
 import { useHousehold } from '@/features/household';
 import { usePantryItems } from '@/features/pantry';
 import { errorMessage } from '@/lib/errors/messages';
-import { nowTime, timeToMinutes } from '@/lib/format/dates';
 import { CUISINE_LABELS, DIET_LABELS, DIFFICULTY_LABELS, MEAL_TYPE_LABELS } from '@/lib/format/labels';
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
 import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useSessionState } from '@/lib/hooks/useSessionState';
 import { useRecipes, type RecipeFilters } from '../api/queries';
 import { RecipeCardView } from '../components/RecipeCardView';
+import { mealTypeForNow } from '../mealTime';
 import styles from '../components/recipes.module.css';
 
 interface Filters {
@@ -44,14 +44,6 @@ interface Filters {
   showAll: boolean;
   /** Household defaults applied once per session (DESIGN §15.5). */
   seeded: boolean;
-}
-
-function mealTypeForNow(): MealType {
-  const m = timeToMinutes(nowTime());
-  if (m < 11 * 60) return 'BREAKFAST';
-  if (m < 16 * 60) return 'LUNCH';
-  if (m < 18 * 60 + 30) return 'SNACK';
-  return 'DINNER';
 }
 
 const DEFAULTS: Filters = { mealType: mealTypeForNow(), diet: null, cuisines: [], maxPrep: null, difficulties: [], favourites: false, q: '', showAll: false, seeded: false };
@@ -99,7 +91,7 @@ export function RecipesPage() {
     <div className={page.grid}>
       <KitchenHeader
         documentTitle="What's Cooking?"
-        menuItems={[{ label: 'Add recipe', icon: Plus, onSelect: () => navigate('/kitchen/recipes/new') }]}
+        menuItems={[{ label: 'Find a new recipe', icon: ChefHat, onSelect: () => navigate('/kitchen/recipes/find') }, { label: 'Add recipe', icon: Plus, onSelect: () => navigate('/kitchen/recipes/new') }]}
       />
 
       {usesIngredientId ? (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Heart, Pencil, Trash2, Undo2 } from 'lucide-react';
 import type { Recipe } from '@/api/contract';
 import {
@@ -74,7 +74,9 @@ function RecipeDetail({ recipe, onServingsChange }: { recipe: Recipe; onServings
   const favourite = useFavourite();
   const del = useDeleteRecipe();
   const recentUndo = useRecentUndo(recipe.id);
-  const [cookOpen, setCookOpen] = useState(false);
+  // Coming from "Save and plan" on Find a recipe, planning is the next step.
+  const planNow = (useLocation().state as { plan?: boolean } | null)?.plan === true;
+  const [cookOpen, setCookOpen] = useState(planNow);
   const [confirm, setConfirm] = useState<null | { plannedMeals: number }>(null);
 
   const have = recipe.availability.filter((a) => a.state !== 'MISSING' && a.state !== 'NOT_ENOUGH').length;
@@ -126,7 +128,7 @@ function RecipeDetail({ recipe, onServingsChange }: { recipe: Recipe; onServings
       />
       <div className={styles.detail}>
         <div className={styles.aside}>
-          <RecipeImage imageUrl={recipe.imageUrl} cuisine={recipe.cuisine} name={recipe.name} />
+          <RecipeImage imageUrl={recipe.imageUrl} cuisine={recipe.cuisine} name={recipe.name} ingredients={recipe.ingredients.map((i) => i.ingredient.name)} />
           <p className={styles.meta} style={{ fontSize: 'var(--type-body-size)' }}>
             {formatDuration(recipe.prepMinutes)} · {DIFFICULTY_LABELS[recipe.difficulty]} · {DIET_LABELS[recipe.diet]} · {CUISINE_LABELS[recipe.cuisine]}
             {recipe.isCustom ? ' · ' : ''}

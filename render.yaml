@@ -57,3 +57,8 @@ services:
       # cloudinary://<key>:<secret>@<cloud>: the demo and prod profiles do not start without it
       - key: CLOUDINARY_URL
         sync: false
+      # Optional: AI recipe ideas (ADR 0032). Off until AI_ENABLED is true and a key is set.
+      - key: AI_ENABLED
+        value: "false"
+      - key: AI_API_KEY
+        sync: false

@@ -453,6 +453,7 @@ Requirement IDs (FR-XXX-NN) must be referenced in tasks, commits and tests.
   3. The cross-module rules in Section 9.8 run.
 - **FR-COOK-09** A **Meal Plan** view lists planned meals for the next 7 days. Users can cancel a planned meal; cancelling removes its cooking task and removes recipe-sourced shopping items that haven't been bought, after asking the user to confirm.
 - **FR-COOK-10** Only recipes with a match score ≥ 40% are shown by default, with an option to show all. **[ASSUMPTION]** about the 40% threshold.
+- **FR-COOK-11** **Find a recipe** (from the Meal plan) shows the household's own recipes first. HOMI can also suggest new recipes with AI, based on the pantry, diet, meal and what the user types. It suggests by itself only when the household has no recipes of its own. An idea is saved only when the user asks (ADR 0032).
 
 ### 9.6 Shopping List (M5)
 
@@ -487,7 +488,7 @@ The engine is **rule-based and event-driven**. Modules publish events; rules lis
 | Event | Published when |
 |---|---|
 | PantryItemChanged | Pantry quantity or expiry changes |
-| PantryItemLowStock | Item crosses below its threshold |
+| PantryItemLowStock | Item crosses below its threshold, or the last of an already low item is used |
 | PantryItemExpiringSoon | Daily check finds an item expiring within 2 days |
 | RecipeScheduled | User completes "Cook this" |
 | MealCookedConfirmed | User confirms cooking |
@@ -607,6 +608,7 @@ The primary tabs are **Home**, **My Day**, **Kitchen**, **HomeCare** and **More*
 | S18 | Cook this sheet | Modal | Schedule the meal | Date, time, servings, summary of what HOMI will do | Members |
 | S19 | Cooked confirmation | Modal | Confirm pantry deduction | Editable deduction list, Confirm and Skip buttons | Members |
 | S20 | Meal Plan | `/kitchen/meals` | Next 7 days of meals | Day list with planned meals, cancel | Members |
+| S20a | Find a Recipe | `/kitchen/recipes/find` | Choose what to cook next | Own recipes, AI ideas (FR-COOK-11), recipe book matches | Members |
 | S21 | Custom recipe form | `/kitchen/recipes/new` | Add own recipe | All FR-COOK-01 fields | Members |
 | S22 | Shopping List | `/kitchen/shopping` | Buy groceries | Grouped items with source labels, add input, tick boxes, Done shopping, Copy as text | Members |
 | S23 | Restock confirmation | Modal | Add bought items to pantry | Item rows with quantity and expiry inputs | Members |
@@ -776,7 +778,7 @@ Every empty state has a friendly line and one primary action.
 | **D4** | **Weather-aware outfits** | A) Live weather API by user-set city · B) Manual weather/season selector only | **B** for the MVP, A as a stretch goal | Affects US-64 and the integrations |
 | **D5** | **Image storage** provider | A) Cloudinary free tier · B) Local server storage · C) Other object storage | **A** | Blocks wardrobe uploads |
 | **D6** | **Platform** | A) Responsive web app only · B) Web app + installable PWA · C) Native mobile | **B**: PWA adds little effort and improves push notifications on Android. **Decided: B (ADR 0021)** | — |
-| **D7** | **Natural-language pantry input** timing and AI provider | A) Later (post-MVP) · B) MVP stretch goal | **A** | Affects scope and cost |
+| **D7** | **Natural-language pantry input** timing and AI provider | A) Later (post-MVP) · B) MVP stretch goal | **A**. **AI recipe ideas decided in ADR 0032**; pantry input still open | Affects scope and cost |
 | **D8** | **Recipe data source** | A) Team writes and seeds 60+ recipes manually · B) Import from a free public recipe dataset (check its licence) | **A** with a mostly Indian set: full control over units and the essential flags | Blocks M4 testing |
 | **D9** | **Personal task visibility** | A) Private to owner (current spec) · B) Visible to the household | **A** | Affects the permission matrix |
 | **D10** | **Deployment target** for the demo | A) A free-tier cloud host · B) A college server · C) Local demo only | **A**, so evaluators and recruiters can access a live link | Affects the DevOps plan |
@@ -878,7 +880,7 @@ These are fixed by the team and are not open for the coding agent to change.
 | Containerisation | Docker / Docker Compose for local development and deployment |
 | API style | REST + JSON, documented with OpenAPI |
 
-**Constraint:** No AI or LLM API may be required by any MVP flow.
+**Constraint:** No AI or LLM API may be required by any MVP flow. AI recipe ideas (FR-COOK-11, ADR 0032) are optional.
 
 ---
 

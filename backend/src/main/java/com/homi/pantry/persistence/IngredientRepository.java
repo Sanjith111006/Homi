@@ -23,6 +23,12 @@ public interface IngredientRepository extends JpaRepository<Ingredient, UUID> {
             where i.id in :ids and (i.householdId is null or i.householdId = :householdId)""")
     List<Ingredient> findAllVisible(@Param("ids") Iterable<UUID> ids, @Param("householdId") UUID householdId);
 
+    @Query("""
+            select i from Ingredient i
+            where i.householdId is null or i.householdId = :householdId
+            order by i.name""")
+    List<Ingredient> findCatalogue(@Param("householdId") UUID householdId);
+
     /** System ingredients by seed key, for the default pantry staples (FR-COOK-04). */
     @Query("select i.id from Ingredient i where i.householdId is null and i.seedKey in :seedKeys")
     List<UUID> findSystemIds(@Param("seedKeys") Iterable<String> seedKeys);

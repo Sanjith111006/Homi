@@ -30,6 +30,7 @@ const PantryPage = lazyPage(() => import('@/features/pantry/pages/PantryPage'), 
 const RecipesPage = lazyPage(() => import('@/features/recipes/pages/RecipesPage'), 'RecipesPage');
 const RecipeDetailPage = lazyPage(() => import('@/features/recipes/pages/RecipeDetailPage'), 'RecipeDetailPage');
 const RecipeFormPage = lazyPage(() => import('@/features/recipes/pages/RecipeFormPage'), 'RecipeFormPage');
+const FindRecipePage = lazyPage(() => import('@/features/recipes/pages/FindRecipePage'), 'FindRecipePage');
 const MealPlanPage = lazyPage(() => import('@/features/recipes/pages/MealPlanPage'), 'MealPlanPage');
 const ShoppingPage = lazyPage(() => import('@/features/shopping/pages/ShoppingPage'), 'ShoppingPage');
 const WardrobePage = lazyPage(() => import('@/features/wardrobe/pages/WardrobePage'), 'WardrobePage');
@@ -119,6 +120,7 @@ export const router = createBrowserRouter([
             ],
           },
           { path: '/kitchen/recipes/new', element: <RecipeFormPage /> },
+          { path: '/kitchen/recipes/find', element: <FindRecipePage /> },
           { path: '/kitchen/recipes/:id', element: <RecipeDetailPage /> },
           { path: '/kitchen/recipes/:id/edit', element: <RecipeFormPage /> },
           { path: '/wardrobe', element: <WardrobePage /> },

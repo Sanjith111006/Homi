@@ -18,6 +18,7 @@ import {
   useToast,
 } from '@/design-system';
 import { page } from '@/app/layout/page';
+import { IngredientPhoto } from '@/components/IngredientPhoto';
 import { KitchenHeader } from '@/features/kitchen';
 import { IngredientPicker } from '@/features/pantry';
 import { errorMessage } from '@/lib/errors/messages';
@@ -147,6 +148,7 @@ export function ShoppingPage() {
             onChange={(isBought) => setBought(i, isBought)}
           />
         }
+        media={<IngredientPhoto name={itemName(i)} category={i.category} />}
         title={itemName(i)}
         meta={[i.quantity ? formatQty(i.quantity) : null, src ? src.text : null, auto && src ? <HomiTag key="homi" reason={src.reason} /> : null]}
         trailing={

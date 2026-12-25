@@ -4,6 +4,7 @@ import { useActionResult } from '@/lib/actions/useActionResult';
 import { errorMessage } from '@/lib/errors/messages';
 import { formatQuantity, stepFor } from '@/lib/format/quantity';
 import { newId } from '@/lib/ids';
+import { useRestocksAutomatically } from '../useRestocksAutomatically';
 import { useConfirmCooked, useDeductionPreview } from '../api/queries';
 import styles from './recipes.module.css';
 
@@ -16,6 +17,7 @@ export function CookedConfirmationSheet({ mealPlanId, onClose }: { mealPlanId: s
   const showResult = useActionResult();
   const preview = useDeductionPreview(mealPlanId);
   const confirm = useConfirmCooked();
+  const restocks = useRestocksAutomatically();
   const [amounts, setAmounts] = useState<Record<string, number>>({});
   const key = useRef(newId());
 
@@ -82,7 +84,11 @@ export function CookedConfirmationSheet({ mealPlanId, onClose }: { mealPlanId: s
                     {l.state === 'CHECK_QUANTITY'
                       ? 'Units differ. Enter the amount you used.'
                       : left !== null
-                        ? `${formatQuantity(left, l.deduct.unit)} left after this`
+                        ? left === 0 && value > 0
+                          ? restocks
+                            ? 'Used up. HOMI adds it to your Shopping list.'
+                            : 'Used up after this'
+                          : `${formatQuantity(left, l.deduct.unit)} left after this`
                         : have
                           ? `You have ${formatQuantity(have.amount, have.unit)}`
                           : ''}

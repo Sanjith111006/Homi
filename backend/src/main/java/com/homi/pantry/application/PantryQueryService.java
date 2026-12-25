@@ -32,6 +32,9 @@ public interface PantryQueryService {
     /** Catalogue entries the household can see (system or its own); unknown or foreign IDs are left out. */
     Map<UUID, IngredientRef> ingredients(UUID householdId, Collection<UUID> ingredientIds);
 
+    /** Every catalogue entry the household can see (system and its own), by name. */
+    List<IngredientRef> catalogue(UUID householdId);
+
     default Optional<IngredientRef> ingredient(UUID householdId, UUID ingredientId) {
         return Optional.ofNullable(ingredients(householdId, List.of(ingredientId)).get(ingredientId));
     }

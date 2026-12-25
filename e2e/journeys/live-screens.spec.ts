@@ -54,6 +54,7 @@ test('every screen loads from the real API without errors', async ({ page }, inf
     ['S16 Recipes', '/kitchen/recipes'],
     ['S17 Recipe detail', `/kitchen/recipes/${recipes.items[0]!.id}`],
     ['S20 Meal plan', '/kitchen/meals'],
+    ['S20a Find a recipe', '/kitchen/recipes/find'],
     ['S21 Custom recipe form', '/kitchen/recipes/new'],
     ['S22 Shopping list', '/kitchen/shopping'],
     ['S24 Wardrobe', '/wardrobe'],
@@ -73,6 +74,8 @@ test('every screen loads from the real API without errors', async ({ page }, inf
     if (!url.pathname.startsWith('/api/v1/') || res.status() < 400) return;
     // The first page load tries the refresh cookie before sign-in state is known.
     if (res.status() === 401 && url.pathname === '/api/v1/auth/refresh') return;
+    // AI recipe ideas are optional: without a key the API answers 503 and the page shows saved recipes (ADR 0032).
+    if (res.status() === 503 && url.pathname === '/api/v1/recipes/ideas') return;
     problems.push(`${screen}: ${res.request().method()} ${url.pathname}${url.search} → ${res.status()}`);
   });
   page.on('pageerror', (e) => problems.push(`${screen}: uncaught ${e.message}`));

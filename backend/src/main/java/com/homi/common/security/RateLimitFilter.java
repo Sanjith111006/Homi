@@ -82,6 +82,10 @@ class RateLimitFilter extends OncePerRequestFilter {
         if (request.getMethod().equals("PUT") && path.endsWith("/photo")) {
             return new Limit("photo:" + user, 30, Duration.ofHours(1));
         }
+        if (post && path.equals("/recipes/ideas")) {
+            // Each call is billed by the AI provider (ADR 0032)
+            return new Limit("recipe-ideas:" + user, 20, Duration.ofDays(1));
+        }
         return new Limit("user:" + user, 300, MINUTE);
     }
 

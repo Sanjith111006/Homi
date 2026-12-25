@@ -156,7 +156,9 @@ class PantryStock {
                 newTotal, item.getUnit(), actionBatchId));
         boolean crossedThreshold = previousTotal.compareTo(item.getLowStockThreshold()) > 0
                 && newTotal.compareTo(item.getLowStockThreshold()) <= 0;
-        if (crossedThreshold) {
+        // Used up while already low: it may have been taken off the list since, and now it is really needed.
+        boolean ranOut = previousTotal.signum() > 0 && newTotal.signum() == 0;
+        if (crossedThreshold || ranOut) {
             events.publishEvent(new PantryItemLowStock(item.getHouseholdId(), item.getId(), item.getIngredientId(),
                     newTotal, item.getLowStockThreshold(), item.getUnit(), actionBatchId));
         }

@@ -663,6 +663,7 @@ The reset link format is `{APP_BASE_URL}/reset-password#token=<token>`. The toke
 | GET | `/recipes` | MEMBER | Ranked recipe list (S16, FR-COOK-03–05, FR-COOK-10) | `mealType`, `diet`, `cuisine` (repeatable), `maxPrepMinutes` (15, 30, 60 or any 1–600), `difficulty` (repeatable), `favouritesOnly` (bool), `usesIngredientId` (for "Find recipes" from expiring items), `showAll` (default false: hides match < 40%), `q`; `page`, `size` | `200 Page<RecipeCard>` | P. Default filters come from household settings only in the UI; the API applies only what is sent. Fixed sort: FR-COOK-05 ranking |
 | GET | `/recipes/{id}` | MEMBER | Recipe detail with availability (S17) | `servings` (1–20, default recipe servings) | `200 Recipe` | Quantities scaled linearly (FR-COOK-08) |
 | POST | `/recipes` | MEMBER | Create custom recipe (US-44, S21) | `Recipe` writable fields | `201 Recipe` | Ingredients must be system or own custom |
+| POST | `/recipes/ideas` | MEMBER | AI recipe ideas for this kitchen (S20a, ADR 0032). Saves nothing | All optional: `wish` (≤ 200), `mealType`, `diet` (default: the household's), `maxPrepMinutes` (1–600), `exclude` (≤ 40 names already shown) | `200 RecipeIdeas`: `ideas` (array of `{ name, description, cuisine, diet, mealTypes, prepMinutes, difficulty, servings, steps, ingredients }`) | RL. Each ingredient has `name`, `ingredient` (null when it isn't in the catalogue yet), `quantity`, `unit`, `isEssential`, `state`. Save one with `POST /recipes`. `503 SERVICE_UNAVAILABLE` when AI is off or fails. Can take up to 90 s |
 | PATCH | `/recipes/{id}` | MEMBER* | Edit custom recipe | Writable fields + `version` | `200 Recipe` | *Owner or creator. `403 SYSTEM_RECIPE_READ_ONLY` |
 | DELETE | `/recipes/{id}` | MEMBER* | Delete custom recipe | Query `cancelPlannedMeals` (bool) | `204` | If planned meals exist and the flag is not `true`: `409 IN_USE` with the count, so the UI can confirm (PRD §13.3) |
 | PUT | `/recipes/{id}/photo` | MEMBER* | Upload or replace a custom recipe's photo (US-44, S21) | `multipart/form-data`, single part `file`, ≤ 5 MB, JPG/PNG/WEBP by content | `200 Recipe` | *Owner or creator. RL. `403 SYSTEM_RECIPE_READ_ONLY`, `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`. If the upstream upload fails: `200` with the recipe unchanged and `warnings: [IMAGE_UPLOAD_FAILED]`. Raises `version` |
@@ -984,6 +985,7 @@ Implemented in-memory per instance (ARCHITECTURE.md §15.3). Limits are sliding 
 | Reset emails | Account | 3 per hour (silently not sent beyond this; response still `202`) | `/auth/password-reset/request` |
 | Join household | User | 10 per 15 minutes | `/households/join` (prevents invite-code guessing) |
 | Photo upload | User | 30 per hour | `PUT /wardrobe/items/{id}/photo`, `PUT /recipes/{id}/photo` (shared limit) |
+| AI recipe ideas | User | 20 per day | `POST /recipes/ideas` |
 | General API | User | 300 per minute | All other authenticated endpoints |
 | Unauthenticated other | Client IP | 60 per minute | Any other public route under `/api/v1` |
 | AI parsing (future) | User | 20 per day | `/pantry/parse-text` |
@@ -1026,7 +1028,7 @@ Never exposed to the browser. Secrets are set in the host's secret store, never 
 | `MAIL_ENABLED` | | Optional | `true` to send password reset emails (ADR 0012). Default `false`: requests are accepted, nothing is sent |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM` | | If mail enabled | SMTP settings |
 | `MAIL_PASSWORD` | ✓ | If mail enabled | SMTP password |
-| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | Post-MVP | Natural-language pantry input |
+| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | No | AI recipe ideas (ADR 0032). Off unless enabled and the key is set |
 | `LOG_LEVEL` | | Optional | Default `INFO` |
 
 ### 13.2 Frontend (public, build time)

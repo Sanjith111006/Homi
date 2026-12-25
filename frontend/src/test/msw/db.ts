@@ -729,19 +729,21 @@ export function addToShopping(
 }
 
 /** R1: an item that crossed below its threshold goes on the shopping list. */
-export function maybeRestock(p: PantryRec, wasLow: boolean, changes: LinkedChange[], undo: (() => void)[]) {
+/** R1: when an item runs low, or its last bit is used while it was already low. `before` is the stock before the change. */
+export function maybeRestock(p: PantryRec, before: number, changes: LinkedChange[], undo: (() => void)[]) {
   const hh = db.households.find((h) => h.id === p.householdId);
   if (!hh?.rules.R1) return;
-  const isLow = totalOf(p) < p.threshold;
-  if (!isLow || wasLow) return;
+  const ranLow = totalOf(p) < p.threshold && before >= p.threshold;
+  const ranOut = totalOf(p) <= 0 && before > 0;
+  if (!ranLow && !ranOut) return;
   const ing = ingredient(p.ingredientId);
   const need = Math.max(p.threshold * 2 - totalOf(p), p.threshold || 1);
-  const before = JSON.stringify(db.shopping);
+  const listBefore = JSON.stringify(db.shopping);
   const { rec, created } = addToShopping(p.householdId, p.ingredientId, { amount: need, unit: p.unit }, { source: 'LOW_STOCK', mealPlanId: null, recipeName: null, isAutomatic: true }, null);
   if (created || rec) {
     changes.push({ module: 'SHOPPING', kind: created ? 'CREATED' : 'UPDATED', summary: `Added ${ing?.name ?? 'item'} to Shopping list`, targetId: rec.id, targetPath: '/kitchen/shopping' });
     undo.push(() => {
-      db.shopping = JSON.parse(before) as ShoppingRec[];
+      db.shopping = JSON.parse(listBefore) as ShoppingRec[];
     });
   }
 }
@@ -754,7 +756,7 @@ export function stockOf(householdId: string, ingredientId: string): { amount: nu
   return { amount: totalOf(p), unit: p.unit, expiring: st.includes('EXPIRING_SOON') || st.includes('EXPIRED') };
 }
 
-export function availabilityFor(r: RecipeRec, householdId: string, servings: number): IngredientAvailability[] {
+export function availabilityFor(r: Pick<RecipeRec, 'servings' | 'ingredients'>, householdId: string, servings: number): IngredientAvailability[] {
   const hh = db.households.find((h) => h.id === householdId);
   const scale = servings / r.servings;
   return r.ingredients.map((ri) => {

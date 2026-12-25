@@ -10,6 +10,8 @@ export const QUERY_ROOTS = {
   pantry: 'pantry',
   ingredients: 'ingredients',
   recipes: 'recipes',
+  /** Apart from `recipes`, so changes to recipes never ask the AI provider again. */
+  recipeIdeas: 'recipe-ideas',
   mealPlans: 'meal-plans',
   shopping: 'shopping',
   wardrobe: 'wardrobe',

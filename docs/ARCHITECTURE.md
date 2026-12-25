@@ -48,7 +48,7 @@ HOMI is a **modular monolith**: one Spring Boot application, one PostgreSQL data
 | Frontend | React SPA, TypeScript, served as static files by Spring Boot |
 | Auth | Short-lived JWT access token in memory + rotating refresh token in an httpOnly cookie |
 | External services | Firebase Cloud Messaging (push), Cloudinary (images); optional weather and email |
-| Explicitly not used in MVP | Microservices, Kubernetes, message brokers, Redis, separate API gateway, GraphQL, WebSockets, AI APIs |
+| Explicitly not used in MVP | Microservices, Kubernetes, message brokers, Redis, separate API gateway, GraphQL, WebSockets, AI SDKs |
 
 **Guiding rule:** add infrastructure only when a measured problem requires it. Every "not used" item above has a documented trigger for adding it later ([Section 18](#18-mvp-vs-future-scalability)).
 
@@ -387,7 +387,7 @@ If any step fails, the whole transaction rolls back and the user sees one error.
 2. After commit, the client shows the confirmation sheet (S19). The deduction preview comes from a read endpoint in `recipes`, which asks `pantry` for current stock.
 3. User confirms → `recipes` marks the meal plan Cooked and publishes `MealCookedConfirmed`.
 4. R5 (in-transaction) asks `pantry` to deduct the quantities, earliest expiry first (FR-PAN-07).
-5. `pantry` publishes `PantryItemLowStock` for any item crossing its threshold → R1 (in-transaction) adds it to the shopping list.
+5. `pantry` publishes `PantryItemLowStock` for any item crossing its threshold, or used up while already low → R1 (in-transaction) adds it to the shopping list.
 6. The response lists all changes; the client shows them with one Undo.
 
 ### 6.4 Reminder flow
@@ -807,9 +807,20 @@ Every external service is accessed through an **interface (port) in the owning m
 
 ## 12. AI Architecture
 
-### 12.1 MVP: no AI
+### 12.1 Recipe ideas (ADR 0032)
 
-The MVP uses **no AI or LLM services** (PRD §17 constraint, PRD D7). All "intelligence" (recipe matching, outfit suggestions, What's Next, Morning Briefing, rescheduling, cross-module rules) is deterministic Java logic, which is predictable, testable, free and explainable in a viva.
+One optional feature uses an LLM: **recipe ideas** on Find a recipe. `RecipeIdeaService` asks the `RecipeIdeaGenerator` port in the `recipes` module; `ClaudeRecipeIdeaGenerator` calls the Claude Messages API over HTTPS with Spring's `RestClient` (no SDK).
+
+| Design rule | How |
+|---|---|
+| Nothing is saved without the user | The endpoint only returns ideas. "Save" uses the normal `POST /recipes` |
+| Model output is untrusted | Answer constrained to a JSON schema, then checked again: limits, units, duplicates, the household's diet, no meat in a meat-free dish |
+| No personal data | Sent: ingredient names, what is in stock, diet, favourite cuisines and the typed wish. Never names, emails or IDs |
+| Prompt injection | Instructions are fixed on the server, the kitchen is sent as JSON data, and the output can only ever become a suggestion |
+| Off by default | Without `AI_ENABLED=true` and a key, or if the provider fails, the endpoint answers `503` and the page shows saved recipes |
+| Cost | 20 requests a day per user; 90 s timeout; asked for by a tap, or once when the household has no recipes of its own |
+
+Everything else that looks intelligent (recipe matching, outfit suggestions, What's Next, Morning Briefing, rescheduling, cross-module rules) is deterministic Java logic, which is predictable, testable, free and explainable in a viva.
 
 ### 12.2 Post-MVP: natural-language pantry input
 
@@ -865,7 +876,7 @@ Automatic clothing recognition (vision API) and pattern-based "Household Learnin
 | `CLOUDINARY_URL` | demo, prod | Cloudinary connection string (secret) |
 | `WEATHER_ENABLED` | optional | `true` only if PRD D4 = A |
 | `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | if PRD D3 = A | Email settings (password is secret) |
-| `AI_ENABLED`, `AI_API_KEY` | post-MVP | Natural-language input (key is secret) |
+| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | No | Recipe ideas (ADR 0032); the key is secret |
 | `LOG_LEVEL` | optional | Default `INFO` |
 | `VITE_FIREBASE_*` (apiKey, projectId, messagingSenderId, appId, vapidKey) | build time | **Public** Firebase web config for the frontend |
 
@@ -931,7 +942,7 @@ Automatic clothing recognition (vision API) and pattern-based "Household Learnin
 | Application services | Trusted | Authorization (role, ownership, household scope) and business validation |
 | Database | Trusted, private | Reachable only from the application, over TLS, with a least-privilege user |
 | External services | Semi-trusted | Responses validated; timeouts set; failures contained |
-| AI provider (future) | **Untrusted output** | Output treated as user input: validated and confirmed by the user |
+| AI provider (recipe ideas) | **Untrusted output** | Output treated as user input: validated and confirmed by the user |
 
 ### 15.2 Controls
 
@@ -1048,7 +1059,7 @@ End-to-end tests run on pull requests to `main` that touch more than one module,
 
 ### 18.1 What the MVP includes
 
-Everything in Sections 1–16: one container, one database, in-process events and scheduler, in-memory rate limiting and weather cache, no AI, no voice.
+Everything in Sections 1–16: one container, one database, in-process events and scheduler, in-memory rate limiting and weather cache, AI only for optional recipe ideas, no voice.
 
 ### 18.2 What changes when HOMI grows
 
