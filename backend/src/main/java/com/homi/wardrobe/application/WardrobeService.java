@@ -164,7 +164,7 @@ public class WardrobeService {
 
         StoredImage stored;
         try {
-            stored = images.upload(householdId, itemId, bytes, format);
+            stored = images.upload(ImageStorage.Folder.WARDROBE, householdId, itemId, bytes, format);
         } catch (ImageStorageException e) {
             log.warn("Wardrobe photo upload failed: {}", e.getMessage());
             return new PhotoResult(current, true);

@@ -31,6 +31,8 @@ import com.homi.shopping.application.ShoppingService.CompletedLine;
 import com.homi.shopping.application.ShoppingService.ShoppingItemView;
 import com.homi.shopping.application.ShoppingSource;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.annotation.Nullable;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
@@ -89,22 +91,24 @@ class ShoppingController {
     }
 
     /** {@code addToPantry} and {@code category} matter only for free-text items (API3). */
-    record CompletedItemDto(@NotNull UUID shoppingItemId, @Valid QuantityDto quantity, LocalDate expiryDate,
-            Boolean addToPantry, IngredientCategory category) {
+    record CompletedItemRequest(@NotNull UUID shoppingItemId, @Valid QuantityDto quantity,
+            @Nullable LocalDate expiryDate, Boolean addToPantry, IngredientCategory category) {
     }
 
-    record CompleteRequest(@NotEmpty @Size(max = 200) List<@NotNull @Valid CompletedItemDto> items) {
+    record CompleteRequest(@NotEmpty @Size(max = 200) List<@NotNull @Valid CompletedItemRequest> items) {
     }
 
     record Quantity(BigDecimal amount, Unit unit) {
     }
 
-    record SourceResponse(ShoppingSource source, UUID mealPlanId, String recipeName, boolean isAutomatic) {
+    @Schema(name = "ShoppingItemSource")
+    record SourceResponse(ShoppingSource source, @Nullable UUID mealPlanId, @Nullable String recipeName, boolean isAutomatic) {
     }
 
     /** API.md §7.6 {@code ShoppingItem}. */
-    record ShoppingItemResponse(UUID id, IngredientRef ingredient, String customName, Quantity quantity,
-            IngredientCategory category, boolean bought, List<SourceResponse> sources, UserRef addedBy,
+    @Schema(name = "ShoppingItem")
+    record ShoppingItemResponse(UUID id, @Nullable IngredientRef ingredient, @Nullable String customName,
+            @Nullable Quantity quantity, IngredientCategory category, boolean bought, List<SourceResponse> sources, @Nullable UserRef addedBy,
             Instant createdAt) {
     }
 
@@ -145,8 +149,8 @@ class ShoppingController {
      * returns the current pantry items for everything that was added.
      */
     @PostMapping("/shopping/complete")
-    ResponseEntity<?> complete(HouseholdContext context, HttpServletRequest http,
-            @Valid @RequestBody CompleteRequest request) {
+    ResponseEntity<ActionResult<List<PantryItemResponse>>> complete(HouseholdContext context,
+            HttpServletRequest http, @Valid @RequestBody CompleteRequest request) {
         UUID householdId = context.requireHouseholdId();
         List<CompletedLine> lines = request.items().stream()
                 .map(item -> new CompletedLine(item.shoppingItemId(),
@@ -154,7 +158,7 @@ class ShoppingController {
                         item.quantity() == null ? null : item.quantity().unit(), item.expiryDate(),
                         Boolean.TRUE.equals(item.addToPantry()), item.category()))
                 .toList();
-        return idempotentRequests.execute(context, http, () -> {
+        return typed(idempotentRequests.execute(context, http, () -> {
             UUID batchId = recorder.start(householdId, context.userId(), Trigger.SHOPPING_COMPLETED);
             ShoppingCompleted completed = shopping.completeShopping(householdId, context.userId(), lines, batchId);
             Set<UUID> ingredientIds = completed.items().stream()
@@ -166,12 +170,18 @@ class ShoppingController {
                     .map(view -> PantryItemResponse.from(view, members))
                     .toList();
             return ResponseEntity.ok(recorder.attach(ActionResult.of(items)));
-        });
+        }));
     }
 
     @GetMapping(value = "/shopping/export", produces = MediaType.TEXT_PLAIN_VALUE)
     String export(HouseholdContext context) {
         return shopping.exportAsText(context.requireHouseholdId());
+    }
+
+    /** A replayed response is the same JSON, read back as a tree, so only the declared type differs. */
+    @SuppressWarnings("unchecked")
+    private static <T> ResponseEntity<ActionResult<T>> typed(ResponseEntity<?> response) {
+        return (ResponseEntity<ActionResult<T>>) response;
     }
 
     private List<ShoppingItemResponse> responses(UUID householdId, List<ShoppingItemView> views) {

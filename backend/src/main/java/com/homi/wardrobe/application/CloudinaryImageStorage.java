@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -33,7 +34,7 @@ import org.springframework.web.client.RestClient;
  * is never logged.
  *
  * <ul>
- *   <li>Photos go to {@code homi/<householdId>/wardrobe}, limited to 1600 px on upload.</li>
+ *   <li>Photos go to {@code homi/<householdId>/wardrobe} or {@code /recipes}, limited to 1600 px on upload.</li>
  *   <li>Delivery: 800 px for the item screen, 300 px for thumbnails, automatic format and quality.</li>
  *   <li>Upload: 15 s timeout, 1 retry. Delete: 5 s timeout, 2 retries.</li>
  *   <li>After 5 failures in a row, calls are skipped for 60 s (PRD INT-02).</li>
@@ -83,9 +84,9 @@ class CloudinaryImageStorage implements ImageStorage {
     }
 
     @Override
-    public StoredImage upload(UUID householdId, UUID itemId, byte[] bytes, Format format) {
+    public StoredImage upload(Folder folder, UUID householdId, UUID itemId, byte[] bytes, Format format) {
         SortedMap<String, String> signed = new TreeMap<>();
-        signed.put("folder", "homi/" + householdId + "/wardrobe");
+        signed.put("folder", "homi/" + householdId + "/" + folder.name().toLowerCase(Locale.ROOT));
         // A new public ID per upload, so a replaced photo is never served from a cache.
         signed.put("public_id", itemId + "-" + UUID.randomUUID().toString().substring(0, 8));
         signed.put("timestamp", Long.toString(clock.instant().getEpochSecond()));
@@ -126,7 +127,7 @@ class CloudinaryImageStorage implements ImageStorage {
                     .retrieve()
                     .toBodilessEntity());
         } catch (ImageStorageException e) {
-            log.warn("Could not delete a wardrobe photo from Cloudinary; it stays orphaned: {}", e.getMessage());
+            log.warn("Could not delete a photo from Cloudinary; it stays orphaned: {}", e.getMessage());
         }
     }
 

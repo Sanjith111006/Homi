@@ -21,6 +21,10 @@ public interface RecipeRepository extends JpaRepository<Recipe, UUID> {
     /** A household's own recipe, the only kind it may edit or delete. */
     Optional<Recipe> findByIdAndHouseholdId(UUID id, UUID householdId);
 
+    /** Stored photos of a household's own recipes, to delete them with the household. */
+    @Query("select r.imagePublicId from Recipe r where r.householdId = :householdId and r.imagePublicId is not null")
+    List<String> findImagePublicIds(@Param("householdId") UUID householdId);
+
     /** Every visible recipe with its ingredient lines, in one query (for matching, FR-COOK-05). */
     @Query("""
             select distinct r from Recipe r left join fetch r.ingredients

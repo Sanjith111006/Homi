@@ -79,6 +79,9 @@ class RateLimitFilter extends OncePerRequestFilter {
             // Prevents invite-code guessing (API.md §12.1)
             return new Limit("join:" + user, 10, Duration.ofMinutes(15));
         }
+        if (request.getMethod().equals("PUT") && path.endsWith("/photo")) {
+            return new Limit("photo:" + user, 30, Duration.ofHours(1));
+        }
         return new Limit("user:" + user, 300, MINUTE);
     }
 

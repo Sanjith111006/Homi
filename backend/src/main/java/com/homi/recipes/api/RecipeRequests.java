@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.homi.pantry.application.Unit;
@@ -14,6 +15,9 @@ import com.homi.recipes.domain.Diet;
 import com.homi.recipes.domain.Difficulty;
 import com.homi.recipes.application.MealType;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
@@ -33,7 +37,7 @@ final class RecipeRequests {
     record QuantityDto(@NotNull @Positive @Digits(integer = 9, fraction = 3) BigDecimal amount, @NotNull Unit unit) {
     }
 
-    record RecipeIngredientDto(@NotNull UUID ingredientId, @NotNull @Positive @Digits(integer = 9, fraction = 3)
+    record RecipeIngredientRequest(@NotNull UUID ingredientId, @NotNull @Positive @Digits(integer = 9, fraction = 3)
             BigDecimal quantity, @NotNull Unit unit, boolean isEssential) {
 
         IngredientInput toInput() {
@@ -41,21 +45,61 @@ final class RecipeRequests {
         }
     }
 
-    record CreateRecipeRequest(@NotBlank @Size(max = 100) String name, @Size(max = 500) String description,
-            @NotNull Cuisine cuisine, @NotNull Diet diet, @NotEmpty List<@NotNull MealType> mealTypes,
+    record CreateRecipeRequest(@NotBlank @Size(max = 100) String name,
+            @Nullable @Size(max = 500) String description, @NotNull Cuisine cuisine, @NotNull Diet diet, @NotEmpty List<@NotNull MealType> mealTypes,
             @NotNull @Min(1) @Max(600) Integer prepMinutes, @NotNull Difficulty difficulty,
             @NotNull @Min(1) @Max(20) Integer servings,
             @NotEmpty @Size(max = 30) List<@NotBlank @Size(max = 1000) String> steps,
-            @NotEmpty @Size(max = 40) List<@NotNull @Valid RecipeIngredientDto> ingredients) {
+            @NotEmpty @Size(max = 40) List<@NotNull @Valid RecipeIngredientRequest> ingredients) {
     }
 
-    /** Absent fields keep their current value; {@code version} is required (API.md §2.6). */
-    record UpdateRecipeRequest(@NotNull Integer version, @Size(min = 1, max = 100) String name,
-            @Size(max = 500) String description, Cuisine cuisine, Diet diet,
-            @Size(min = 1) List<@NotNull MealType> mealTypes, @Min(1) @Max(600) Integer prepMinutes,
-            Difficulty difficulty, @Min(1) @Max(20) Integer servings,
-            @Size(min = 1, max = 30) List<@NotBlank @Size(max = 1000) String> steps,
-            @Size(min = 1, max = 40) List<@NotNull @Valid RecipeIngredientDto> ingredients) {
+    /**
+     * Field-based so an absent field keeps its value while JSON {@code null} clears the description
+     * ({@code Optional.empty()}, API.md §2.3). {@code version} is required (API.md §2.6).
+     */
+    static class UpdateRecipeRequest {
+
+        @JsonProperty
+        @NotNull
+        Integer version;
+
+        @JsonProperty
+        @Size(min = 1, max = 100)
+        String name;
+
+        @JsonProperty
+        Optional<@Size(max = 500) String> description;
+
+        @JsonProperty
+        Cuisine cuisine;
+
+        @JsonProperty
+        Diet diet;
+
+        @JsonProperty
+        @Size(min = 1)
+        List<@NotNull MealType> mealTypes;
+
+        @JsonProperty
+        @Min(1)
+        @Max(600)
+        Integer prepMinutes;
+
+        @JsonProperty
+        Difficulty difficulty;
+
+        @JsonProperty
+        @Min(1)
+        @Max(20)
+        Integer servings;
+
+        @JsonProperty
+        @Size(min = 1, max = 30)
+        List<@NotBlank @Size(max = 1000) String> steps;
+
+        @JsonProperty
+        @Size(min = 1, max = 40)
+        List<@NotNull @Valid RecipeIngredientRequest> ingredients;
     }
 
     record CookRequest(@NotNull LocalDate plannedDate, @NotNull LocalTime plannedTime,

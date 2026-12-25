@@ -91,8 +91,11 @@ class OpenApiContractTest extends IntegrationTest {
     void schemasUseTheApiMdNames_AGENTS_3_2() {
         assertThat(spec.at("/components/schemas").fieldNames()).toIterable()
                 .contains("Me", "Household", "HouseholdMember", "Task", "TaskStep", "Recurrence", "Chore",
-                        "ChoreOccurrence", "Notification", "UserRef", "LinkedChange")
-                .doesNotContain("MeResponse", "TaskResponse", "Member", "Step", "Slot", "RecurrenceDto");
+                        "ChoreOccurrence", "Notification", "UserRef", "LinkedChange", "Ingredient", "PantryItem",
+                        "PantryBatch", "PantryLogEntry", "RecipeCard", "Recipe", "MealPlan", "DeductionPreview",
+                        "ShoppingItem")
+                .doesNotContain("MeResponse", "TaskResponse", "Member", "Step", "Slot", "RecurrenceDto", "PantryItemResponse",
+                        "RecipeResponse", "RecipeCardResponse", "MealPlanResponse", "ShoppingItemResponse");
     }
 
     @Test
@@ -102,6 +105,33 @@ class OpenApiContractTest extends IntegrationTest {
                 .endsWith("/TokenResponse");
         assertThat(spec.at("/paths/~1api~1v1~1auth~1logout/post/responses/204").isMissingNode()).isFalse();
         assertThat(spec.at("/paths/~1api~1v1~1push-subscriptions/post/responses/201").isMissingNode()).isFalse();
+    }
+
+    @Test
+    void kitchenSchemasSayWhatIsRequiredAndNullable_API_7_5_7_6() {
+        JsonNode item = schema("PantryItem");
+        assertThat(texts(item.path("required"))).contains("id", "totalQuantity", "storageLocation", "updatedBy");
+        assertThat(item.at("/properties/storageLocation/nullable").asBoolean()).isTrue();
+        assertThat(item.at("/properties/totalQuantity/nullable").asBoolean()).isFalse();
+        assertThat(schema("MealPlan").at("/properties/cookingTaskId/nullable").asBoolean()).isTrue();
+        assertThat(schema("RecipeCard").at("/properties/imageUrl/nullable").asBoolean()).isTrue();
+        assertThat(schema("RecipeCard").at("/properties/servings").isMissingNode()).isTrue();
+        assertThat(texts(schema("CompletedItemRequest").path("required"))).containsExactly("shoppingItemId");
+        assertThat(texts(schema("UpdateRecipeRequest").path("required"))).containsExactly("version");
+        assertThat(schema("UpdateRecipeRequest").at("/properties/description/nullable").asBoolean()).isTrue();
+    }
+
+    @Test
+    void idempotentKitchenActionsHaveTypedResponses_API_8_7() {
+        assertThat(responseSchema("/recipes/{id}/cook", "201")).endsWith("/ActionResultMealPlan");
+        assertThat(responseSchema("/meal-plans/{id}/cancel", "200")).endsWith("/ActionResultMealPlan");
+        assertThat(responseSchema("/meal-plans/{id}/cook-confirmation", "200")).endsWith("/ActionResultMealPlan");
+        assertThat(responseSchema("/shopping/complete", "200")).endsWith("/ActionResultListPantryItem");
+    }
+
+    private String responseSchema(String path, String status) {
+        return spec.path("paths").path("/api/v1" + path).path("post").path("responses").path(status)
+                .path("content").path("*/*").path("schema").path("$ref").asText();
     }
 
     private JsonNode schema(String name) {

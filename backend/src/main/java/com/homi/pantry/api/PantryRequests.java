@@ -10,6 +10,7 @@ import com.homi.pantry.application.IngredientCategory;
 import com.homi.pantry.domain.StorageLocation;
 import com.homi.pantry.application.Unit;
 
+import jakarta.annotation.Nullable;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -32,9 +33,10 @@ final class PantryRequests {
             @NotNull Unit canonicalUnit, @DecimalMin("0") @Digits(integer = 9, fraction = 3) BigDecimal defaultThreshold) {
     }
 
-    record AddStockRequest(@NotNull UUID ingredientId, @NotNull @Valid QuantityDto quantity, LocalDate expiryDate,
+    record AddStockRequest(@NotNull UUID ingredientId, @NotNull @Valid QuantityDto quantity,
+            @Nullable LocalDate expiryDate,
             @DecimalMin("0") @Digits(integer = 9, fraction = 3) BigDecimal lowStockThreshold,
-            StorageLocation storageLocation) {
+            @Nullable StorageLocation storageLocation) {
     }
 
     /**

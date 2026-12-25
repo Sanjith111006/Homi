@@ -29,7 +29,7 @@ class LocalImageStorage implements ImageStorage {
     }
 
     @Override
-    public StoredImage upload(UUID householdId, UUID itemId, byte[] bytes, Format format) {
+    public StoredImage upload(Folder folder, UUID householdId, UUID itemId, byte[] bytes, Format format) {
         String publicId = householdId + "/" + itemId + "-" + UUID.randomUUID().toString().substring(0, 8) + "."
                 + format.extension();
         try {
