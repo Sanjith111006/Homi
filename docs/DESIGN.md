@@ -167,7 +167,7 @@ All member fills must keep white initials at ≥ 4.5:1. Avatars always show init
 
 ### 3.6 Dark mode
 
-Dark mode is **not** in the MVP. **[DESIGN DECISION NEEDED: DD1]** All components must use tokens, never raw hex values, so that a dark theme can be added later by swapping token values.
+Dark mode is **not** in the MVP (DD1, ADR 0022). All components must use tokens, never raw hex values, so that a dark theme can be added later by swapping token values.
 
 ---
 
@@ -181,7 +181,7 @@ Dark mode is **not** in the MVP. **[DESIGN DECISION NEEDED: DD1]** All component
 | **UI** | DM Sans (400, 500, 600) | system-ui, "Segoe UI", Roboto, sans-serif | Everything else |
 | **Numbers** | DM Sans with **tabular figures** | — | Quantities, times, counts, match % (so columns align and values don't jump when changing) |
 
-Both fonts are free (Google Fonts, Open Font License). **[DESIGN DECISION NEEDED: DD2]**
+Both fonts are free (Google Fonts, Open Font License) (DD2, ADR 0023).
 
 Rules:
 
@@ -284,7 +284,7 @@ Elevation is used **only for layers that float above the page**. In-page cards u
 
 ### 6.1 Icons
 
-- **One icon set only:** Lucide (outline). **[DESIGN DECISION NEEDED: DD3]**
+- **One icon set only:** Lucide (outline) (DD3, ADR 0024).
 - Stroke width: 1.75 px.
 - Sizes: 16 px (inside badges and small text), 20 px (default, inside buttons and rows), 24 px (navigation, empty states inside a 64 px circle).
 - Icons inherit the text colour of their context unless they show status (Section 3.4).
@@ -919,7 +919,7 @@ HOMI sounds like a calm, organised friend: short, specific and warm. It never so
 | Percent | Integer + % | "85%" |
 | Durations | min / h | "25 min", "1 h 15 min" |
 
-**[DESIGN DECISION NEEDED: DD4]** 12-hour vs 24-hour time. The recommendation is 12-hour, which is more common in everyday use in India.
+Times use the 12-hour format, which is more common in everyday use in India (DD4, ADR 0025).
 
 ---
 
@@ -1014,7 +1014,7 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 
 **S19 Cooked confirmation (sheet):** title "Update pantry?", editable list of ingredient rows with steppers showing the amount to deduct and the amount left, "Update pantry" primary, "Skip" secondary.
 
-**S20 Meal plan:** 7-day list, each day a heading with planned meal rows (time, recipe, servings, status badge). Cancel is in each row's overflow menu.
+**S20 Meal plan:** 7-day list, each day a heading with planned meal rows (time, recipe, servings, status badge). Cancel is in each row's overflow menu and asks first (PRD FR-COOK-09), with "Keep meal" and "Cancel meal" as the buttons.
 
 **S21 Custom recipe form:** full page (not a sheet, because it is long), sections: Basics, Ingredients (repeating rows: ingredient autocomplete, quantity + unit, "Essential" toggle), Steps (numbered textareas), Photo. Save in a sticky bottom bar.
 
@@ -1025,7 +1025,7 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 4. Ticked items move to a "In basket" group at the bottom (not removed).
 5. Sticky bottom bar when at least one item is ticked: **Done shopping (3)** primary.
 
-**S23 Restock confirmation (sheet):** one row per bought item with quantity + unit and expiry quick-chips, prefilled; "Add to pantry" primary.
+**S23 Restock confirmation (sheet):** one row per bought item with quantity + unit and expiry quick-chips, prefilled; "Add to pantry" primary. An item typed in by hand has an "Add to pantry" switch, off by default (ADR 0020); turning it on shows the same fields plus a category. If nothing goes to the pantry, the primary button is "Clear from list".
 
 ### 15.6 Wardrobe
 
@@ -1033,7 +1033,7 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 
 **S25 Clothing item form (sheet):** photo first (large), then category (segmented or chips), colour swatches, occasions (multi-select chips), seasons (multi-select chips), name (optional).
 
-**S26 Outfit suggestions:** occasion segmented control at top, weather/season chips below (per DD4 in the PRD), then up to 3 outfit cards, "Shuffle" secondary button below. If the wardrobe is missing a category, show the filtered-empty state naming the missing categories (PRD FR-WARD-07).
+**S26 Outfit suggestions:** occasion segmented control at top, weather/season chips below (PRD D4), then up to 3 outfit cards, "Shuffle" secondary button below. If the wardrobe is missing a category, show the filtered-empty state naming the missing categories (PRD FR-WARD-07).
 
 **S27 Saved outfits:** list of outfit cards with last-worn date; overflow menu to remove.
 
@@ -1073,15 +1073,15 @@ Display-font "Page not found", one sentence, "Go to Home" primary button. Uses t
 
 ## 16. Design Decisions Requiring Approval
 
-| ID | Decision | Options | Recommendation |
-|---|---|---|---|
-| **DD1** | Dark mode | A) Not in MVP, tokens ready · B) Build for MVP | **A** |
-| **DD2** | Typefaces | A) Fraunces + DM Sans · B) DM Sans only (no serif) · C) System fonts only (fastest load) | **A**; B if the team finds the serif too decorative |
-| **DD3** | Icon set | A) Lucide · B) Phosphor · C) Material Symbols | **A** |
-| **DD4** | Time format | A) 12-hour · B) 24-hour · C) User setting | **A** |
-| **DD5** | Brand colour | A) Curry-leaf green `#2E6A4F` · B) Alternative to be proposed | **A** |
-| **DD6** | PWA app icon and splash | A) Wordmark "H" on curry-leaf green · B) Commission a simple logo | **A** for the MVP (depends on PRD D6) |
-| **DD7** | Emoji in copy | A) None in UI (this document) · B) Allow in empty states, as in the PRD | **A**; update PRD copy to match |
+| ID | Decision | Options | Recommendation | Status |
+|---|---|---|---|---|
+| **DD1** | Dark mode | A) Not in MVP, tokens ready · B) Build for MVP | **A** | **A**, ADR 0022 |
+| **DD2** | Typefaces | A) Fraunces + DM Sans · B) DM Sans only (no serif) · C) System fonts only (fastest load) | **A**; B if the team finds the serif too decorative | **A**, ADR 0023 |
+| **DD3** | Icon set | A) Lucide · B) Phosphor · C) Material Symbols | **A** | **A**, ADR 0024 |
+| **DD4** | Time format | A) 12-hour · B) 24-hour · C) User setting | **A** | **A**, ADR 0025 |
+| **DD5** | Brand colour | A) Curry-leaf green `#2E6A4F` · B) Alternative to be proposed | **A** | **A**, ADR 0026 |
+| **DD6** | PWA app icon and splash | A) Wordmark "H" on curry-leaf green · B) Commission a simple logo | **A** for the MVP (depends on PRD D6) | **A**, ADR 0027 |
+| **DD7** | Emoji in copy | A) None in UI (this document) · B) Allow in empty states, as in the PRD | **A**; update PRD copy to match | **A**, ADR 0028 |
 
 ---
 

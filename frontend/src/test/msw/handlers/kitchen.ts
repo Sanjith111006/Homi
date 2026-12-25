@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import type { ActionResult, DeductionPreview, LinkedChange, MealPlan, PantryItem, RecipeWrite, StorageLocation, Unit } from '@/api/contract';
+import type { ActionResult, DeductionPreview, LinkedChange, MealPlan, PantryItem, RecipeWrite, RestockLine, StorageLocation, Unit } from '@/api/contract';
 import { addDays } from '@/lib/format/dates';
 import { formatQuantity } from '@/lib/format/quantity';
 import { formatTime } from '@/lib/format/time';
@@ -364,21 +364,14 @@ export const kitchenHandlers = [
     const mp = db.mealPlans.find((m) => m.id === params.id && m.householdId === hh.id);
     if (!mp) return notFound();
     if (mp.status !== 'PLANNED') return problem(409, 'INVALID_STATE');
-    const restore = snapshot(['mealPlans', 'shopping', 'tasks']);
     mp.status = 'CANCELLED';
-    const changes: LinkedChange[] = [];
-    if (mp.cookingTaskId) {
-      db.tasks = db.tasks.filter((t) => t.id !== mp.cookingTaskId);
-      changes.push({ module: 'TASKS', kind: 'DELETED', summary: 'Removed the cooking task from My Day', targetId: mp.cookingTaskId, targetPath: '/day' });
-    }
-    const before = db.shopping.length;
+    db.tasks = db.tasks.filter((t) => t.id !== mp.cookingTaskId);
     db.shopping = db.shopping
       .map((s) => (s.bought ? s : { ...s, sources: s.sources.filter((src) => src.mealPlanId !== mp.id) }))
       .filter((s) => s.bought || s.sources.length > 0);
-    const removed = before - db.shopping.length;
-    if (removed) changes.push({ module: 'SHOPPING', kind: 'DELETED', summary: `Removed ${removed} ${removed === 1 ? 'item' : 'items'} from Shopping list`, targetId: mp.id, targetPath: '/kitchen/shopping' });
     save();
-    return HttpResponse.json(result(toMealPlan(mp), changes, [restore], user.id));
+    // Like the API, cancelling has no linked changes and so no Undo.
+    return HttpResponse.json(result(toMealPlan(mp), [], [], user.id));
   })),
   http.get(`${BASE}/meal-plans/:id/deduction-preview`, guard(({ request, params }) => {
     const { hh } = requireMember(request);
@@ -477,20 +470,20 @@ export const kitchenHandlers = [
   http.post(`${BASE}/shopping/complete`, guard(async ({ request }) => {
     const { user, hh } = requireMember(request);
     if (!request.headers.get('Idempotency-Key')) return problem(400, 'IDEMPOTENCY_KEY_REQUIRED');
-    const b = await body<{ items: { shoppingItemId: string; quantity: { amount: number; unit: Unit }; expiryDate?: string | null }[] }>(request);
+    const b = await body<{ items: RestockLine[] }>(request);
     const restore = snapshot(['pantry', 'shopping']);
     const updated: PantryItem[] = [];
-    let removedCustom = 0;
     b.items.forEach((it) => {
       const s = db.shopping.find((x) => x.id === it.shoppingItemId && x.householdId === hh.id);
       if (!s) return;
       db.shopping = db.shopping.filter((x) => x.id !== s.id);
-      if (!s.ingredientId) {
-        removedCustom += 1;
-        return;
+      if (!it.quantity || (!s.ingredientId && !it.addToPantry)) return;
+      const name = (s.customName ?? '').trim();
+      let ing = s.ingredientId ? ingredient(s.ingredientId) : visibleIngredients(hh.id).find((i) => i.name.toLowerCase() === name.toLowerCase());
+      if (!ing) {
+        ing = { id: uid('ing'), name, aliases: [], category: it.category ?? 'OTHER', canonicalUnit: it.quantity.unit, defaultThreshold: null, isCustom: true, householdId: hh.id };
+        db.ingredients.push(ing);
       }
-      const ing = ingredient(s.ingredientId);
-      if (!ing) return;
       let p: PantryRec | undefined = db.pantry.find((x) => x.householdId === hh.id && x.ingredientId === ing.id);
       if (!p) {
         p = { id: uid('pan'), householdId: hh.id, ingredientId: ing.id, unit: ing.canonicalUnit, threshold: ing.defaultThreshold ?? 0, location: null, batches: [], updatedBy: user.id, updatedAt: nowIso() };
@@ -509,8 +502,6 @@ export const kitchenHandlers = [
     });
     const changes: LinkedChange[] = [];
     if (updated.length) changes.push({ module: 'PANTRY', kind: 'UPDATED', summary: `Added ${updated.length} ${updated.length === 1 ? 'item' : 'items'} to Pantry`, targetId: updated[0].id, targetPath: '/kitchen/pantry' });
-    const removedTotal = b.items.length;
-    if (removedTotal) changes.push({ module: 'SHOPPING', kind: 'DELETED', summary: `Cleared ${removedTotal} bought ${removedTotal === 1 ? 'item' : 'items'} from Shopping list${removedCustom ? '' : ''}`, targetId: updated[0]?.id ?? 'shopping', targetPath: '/kitchen/shopping' });
     save();
     return HttpResponse.json(result(updated, changes, [restore], user.id));
   })),

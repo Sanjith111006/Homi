@@ -1,13 +1,13 @@
-# ADR draft — DD6: App icon is an "H" on curry-leaf green
+# ADR 0027 — DD6: App icon is an "H" on curry-leaf green
 
-- **Status:** Draft, not decided. Decision owner: Person 1. Depends on D6.
-- **Decides:** DESIGN.md §16 DD6
+- **Status:** Accepted by the decision owner (Person 1), 25 December 2026. To be confirmed at the next weekly sync (consulted: —).
+- **Decides:** DESIGN.md §16 DD6 (depends on D6, ADR 0021)
 
 ## Context
 
 Options: A) wordmark "H" on curry-leaf green · B) commission a simple logo. Recommendation: **A** for the MVP.
 
-## Proposed decision
+## Decision
 
 Option **A**. A white "H" on `#2E6A4F`, rounded for the standard icon and full-bleed for the maskable one.
 

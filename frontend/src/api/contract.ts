@@ -281,6 +281,9 @@ export interface ShoppingItem {
   createdAt: Instant;
 }
 
+/** One bought item in `POST /shopping/complete`. `addToPantry` and `category` are for hand-typed items (ADR 0020). */
+export type RestockLine = S['CompletedItemDto'];
+
 // ---- §7.7 Wardrobe, devices, intelligence, notifications ----
 export type ClothingItem = S['ClothingItem'];
 /** Body of POST /wardrobe/items and PATCH /wardrobe/items/{id}. `name: null` clears the name on PATCH. */
