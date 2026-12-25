@@ -38,16 +38,13 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       WEATHER_ENABLED: ${WEATHER_ENABLED:-true}
-      AI_ENABLED: ${AI_ENABLED:-false}
-      AI_API_KEY: ${AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-}
       DB_URL: jdbc:postgresql://db:5432/homi
       DB_USERNAME: homi_app
       DB_PASSWORD: ${DB_PASSWORD}
       DB_MIGRATION_USERNAME: homi_owner
       DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
-      # AI recipe ideas (ADR 0032): off until a key is set
+      # AI recipe ideas and clothing photo tagging (ADR 0032): off until a key is set
       AI_ENABLED: ${AI_ENABLED:-false}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}

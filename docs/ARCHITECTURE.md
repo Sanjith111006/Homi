@@ -809,9 +809,20 @@ Every external service is accessed through an **interface (port) in the owning m
 
 ## 12. AI Architecture
 
-### 12.1 MVP: no AI, with one optional exception
+### 12.1 MVP: no AI, with two optional exceptions
 
-The MVP needs **no AI or LLM services** (PRD §17 constraint, PRD D7). The one optional use, off by default, is tagging clothing photos (ADR 0032, proposed); outfits, requests and trips are still planned by plain Java rules. All "intelligence" (recipe matching, outfit suggestions, What's Next, Morning Briefing, rescheduling, cross-module rules) is deterministic Java logic, which is predictable, testable, free and explainable in a viva.
+The MVP needs **no AI or LLM services** (PRD §17 constraint, PRD D7). The two optional uses, both off by default, are recipe ideas and tagging clothing photos (both ADR 0032); outfits, requests and trips are still planned by plain Java rules. All "intelligence" (recipe matching, outfit suggestions, What's Next, Morning Briefing, rescheduling, cross-module rules) is deterministic Java logic, which is predictable, testable, free and explainable in a viva.
+
+**Recipe ideas:** `RecipeIdeaService` asks the `RecipeIdeaGenerator` port in the `recipes` module; `ClaudeRecipeIdeaGenerator` calls the Claude Messages API over HTTPS with Spring's `RestClient` (no SDK).
+
+| Design rule | How |
+|---|---|
+| Nothing is saved without the user | The endpoint only returns ideas. "Save" uses the normal `POST /recipes` |
+| Model output is untrusted | Answer constrained to a JSON schema, then checked again: limits, units, duplicates, the household's diet, no meat in a meat-free dish |
+| No personal data | Sent: ingredient names, what is in stock, diet, favourite cuisines and the typed wish. Never names, emails or IDs |
+| Prompt injection | Instructions are fixed on the server, the kitchen is sent as JSON data, and the output can only ever become a suggestion |
+| Off by default | Without `AI_ENABLED=true` and a key, or if the provider fails, the endpoint answers `503` and the page shows saved recipes |
+| Cost | 20 requests a day per user; 90 s timeout; asked for by a tap, or once when the household has no recipes of its own |
 
 ### 12.2 Post-MVP: natural-language pantry input
 
@@ -867,7 +878,7 @@ Pattern-based "Household Learning" is listed in PRD §5.2. Clothing recognition 
 | `CLOUDINARY_URL` | demo, prod | Cloudinary connection string (secret) |
 | `WEATHER_ENABLED` | optional | Default `true` (ADR 0032) |
 | `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | if PRD D3 = A | Email settings (password is secret) |
-| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | optional | Clothing photo tagging (ADR 0032; key is secret) |
+| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | optional | Recipe ideas and clothing photo tagging (ADR 0032; key is secret) |
 | `LOG_LEVEL` | optional | Default `INFO` |
 | `VITE_FIREBASE_*` (apiKey, projectId, messagingSenderId, appId, vapidKey) | build time | **Public** Firebase web config for the frontend |
 

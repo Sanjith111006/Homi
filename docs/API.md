@@ -1002,6 +1002,7 @@ Implemented in-memory per instance (ARCHITECTURE.md §15.3). Limits are sliding 
 | Reset emails | Account | 3 per hour (silently not sent beyond this; response still `202`) | `/auth/password-reset/request` |
 | Join household | User | 10 per 15 minutes | `/households/join` (prevents invite-code guessing) |
 | Photo upload | User | 30 per hour | `PUT /wardrobe/items/{id}/photo`, `PUT /recipes/{id}/photo` (shared limit) |
+| AI recipe ideas | User | 20 per day | `POST /recipes/ideas` |
 | Clothes from photos | User | 60 per hour | `POST /wardrobe/items/from-photo` |
 | General API | User | 300 per minute | All other authenticated endpoints |
 | Unauthenticated other | Client IP | 60 per minute | Any other public route under `/api/v1` |
@@ -1045,7 +1046,7 @@ Never exposed to the browser. Secrets are set in the host's secret store, never 
 | `MAIL_ENABLED` | | Optional | `true` to send password reset emails (ADR 0012). Default `false`: requests are accepted, nothing is sent |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_FROM` | | If mail enabled | SMTP settings |
 | `MAIL_PASSWORD` | ✓ | If mail enabled | SMTP password |
-| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | Optional | Clothing photo tagging (ADR 0032). Default off: tags come from the photo's colours. `AI_MODEL` defaults to `claude-opus-5-6` |
+| `AI_ENABLED`, `AI_API_KEY`, `AI_MODEL` | ✓ (key) | Optional | Recipe ideas and clothing photo tagging (ADR 0032). Default off: no recipe ideas, and clothing tags come from the photo's colours. `AI_MODEL` defaults to `claude-opus-5-6` |
 | `LOG_LEVEL` | | Optional | Default `INFO` |
 
 ### 13.2 Frontend (public, build time)

@@ -83,7 +83,8 @@ homi:
     archive-url: https://archive-api.open-meteo.com
     geocoding-url: https://geocoding-api.open-meteo.com
   ai:
-    # Clothing photo tagging (ADR 0032). While disabled or without a key, tags come from the photo's colours.
+    # Recipe ideas and clothing photo tagging (ADR 0032). While disabled or without a key, recipe ideas
+    # are unavailable and clothing tags come from the photo's colours.
     enabled: ${AI_ENABLED:false}
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:}
