@@ -33,7 +33,7 @@ public class SecurityConfig {
 
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
-            "img-src 'self' data: https://res.cloudinary.com",
+            "img-src 'self' data: blob: https://res.cloudinary.com",
             "script-src 'self' https://www.gstatic.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
