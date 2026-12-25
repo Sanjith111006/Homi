@@ -97,7 +97,7 @@ class PushDeliveryIntegrationTest extends IntegrationTest {
 
     private UUID notify(NotificationType type) {
         return notifications.notify(new NewNotification(household.id(), owner.userId(), type, "Reminder: Pay rent",
-                "Due at 14:00", "/day", type + ":test:" + UUID.randomUUID())).orElseThrow();
+                "Due at 2:00 PM", "/day", type + ":test:" + UUID.randomUUID())).orElseThrow();
     }
 
     private void register(Session session, String token) throws Exception {

@@ -525,7 +525,7 @@ The engine is **rule-based and event-driven**. Modules publish events; rules lis
 3. Tasks or chores due within the next 60 minutes
 4. Pantry items expiring today, paired with one recipe suggestion
 5. Low-stock items, if the shopping list has 5 or more unbought items ("Time for a grocery run")
-6. If nothing applies: "You're all caught up 🎉"
+6. If nothing applies: "You're all caught up"
 
 Each item shows a one-line reason (e.g. "Due in 40 min").
 
@@ -730,7 +730,7 @@ Every empty state has a friendly line and one primary action.
 | Screen | Empty-state message | Primary action |
 |---|---|---|
 | Home Dashboard (new user) | "Welcome to HOMI! Let's set up your home." | Open Quick start |
-| What's Next? | "You're all caught up 🎉" | — |
+| What's Next? | "You're all caught up" | — |
 | My Day | "Nothing planned for this day." | Add task / Use a template |
 | HomeCare | "No chores yet. Share the load!" | Add chore |
 | Chore history | "No completed chores in the last 30 days." | — |
@@ -775,7 +775,7 @@ Every empty state has a friendly line and one primary action.
 | **D3** | **Password reset** by email in the MVP? | A) Yes, via an email service · B) No; the Owner can't reset either, users re-register | **A** if an email provider is quick to set up; otherwise B, and state it as a known limitation | Blocks US-06 and the forgot-password link |
 | **D4** | **Weather-aware outfits** | A) Live weather API by user-set city · B) Manual weather/season selector only | **B** for the MVP, A as a stretch goal | Affects US-64 and the integrations |
 | **D5** | **Image storage** provider | A) Cloudinary free tier · B) Local server storage · C) Other object storage | **A** | Blocks wardrobe uploads |
-| **D6** | **Platform** | A) Responsive web app only · B) Web app + installable PWA · C) Native mobile | **B**: PWA adds little effort and improves push notifications on Android | Affects push reliability |
+| **D6** | **Platform** | A) Responsive web app only · B) Web app + installable PWA · C) Native mobile | **B**: PWA adds little effort and improves push notifications on Android. **Decided: B (ADR 0021)** | — |
 | **D7** | **Natural-language pantry input** timing and AI provider | A) Later (post-MVP) · B) MVP stretch goal | **A** | Affects scope and cost |
 | **D8** | **Recipe data source** | A) Team writes and seeds 60+ recipes manually · B) Import from a free public recipe dataset (check its licence) | **A** with a mostly Indian set: full control over units and the essential flags | Blocks M4 testing |
 | **D9** | **Personal task visibility** | A) Private to owner (current spec) · B) Visible to the household | **A** | Affects the permission matrix |

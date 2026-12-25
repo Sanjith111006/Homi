@@ -81,13 +81,13 @@ HOMI is a **modular monolith**: one Spring Boot application, one PostgreSQL data
 | Technology | Purpose | Reasoning |
 |---|---|---|
 | React 18+ | UI library | Team requirement |
-| TypeScript | Language | Catches API-contract mistakes at compile time; contract types are generated from OpenAPI. **[ARCH DECISION NEEDED: AD4]** |
+| TypeScript | Language | Catches API-contract mistakes at compile time; contract types are generated from OpenAPI (AD4, ADR 0029) |
 | Vite | Build and dev server | Fast, minimal configuration; dev proxy to the backend avoids CORS in development |
 | React Router | Routing | Standard; supports nested layouts for the app shell |
 | TanStack Query | Server state, caching, optimistic updates | Handles loading, error, retry, cache invalidation and rollback (DESIGN §10–11) with little custom code |
 | React Hook Form | Forms | Lightweight, performant, works with schema validation |
 | Zod | Client-side validation schemas | Mirrors server validation for inline errors (DESIGN §9.3). Server remains the authority |
-| CSS Modules + CSS custom properties | Styling | Tokens from DESIGN.md become CSS variables; no styling framework to learn. **[ARCH DECISION NEEDED: AD5]** |
+| CSS Modules + CSS custom properties | Styling | Tokens from DESIGN.md become CSS variables; no styling framework to learn (AD5, ADR 0030) |
 | Radix UI primitives (Dialog, Popover, Dropdown Menu, Tooltip, Tabs only) | Accessible behaviour for overlays | Correct focus trapping and ARIA without building it by hand (DESIGN §13). Unstyled; styled with our tokens |
 | Lucide React | Icons | Per DESIGN DD3 |
 | Firebase JS SDK (messaging only) | Push token and service worker | Required for web push |

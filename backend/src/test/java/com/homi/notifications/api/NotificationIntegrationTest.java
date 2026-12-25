@@ -75,7 +75,7 @@ class NotificationIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.items", hasSize(1)))
                 .andExpect(jsonPath("$.items[0].type").value("TASK_REMINDER"))
                 .andExpect(jsonPath("$.items[0].title").value("Reminder: Pay rent"))
-                .andExpect(jsonPath("$.items[0].body").value("Due at 14:00"))
+                .andExpect(jsonPath("$.items[0].body").value("Due at 2:00 PM"))
                 .andExpect(jsonPath("$.items[0].targetPath").value("/day/task/" + taskId))
                 .andExpect(jsonPath("$.items[0].read").value(false))
                 .andExpect(jsonPath("$.totalItems").value(1));
@@ -119,6 +119,7 @@ class NotificationIntegrationTest extends IntegrationTest {
                 .andExpect(jsonPath("$.items", hasSize(1)))
                 .andExpect(jsonPath("$.items[0].type").value("CHORE_DUE"))
                 .andExpect(jsonPath("$.items[0].title").value("Chore due: Feed cat"))
+                .andExpect(jsonPath("$.items[0].body").value("Due at 1:45 PM"))
                 .andExpect(jsonPath("$.items[0].targetPath").value("/homecare"));
         unreadCount(owner, 0);
     }

@@ -6,8 +6,8 @@ import com.homi.homecare.persistence.ChoreRepository;
 import com.homi.notifications.application.NewNotification;
 import com.homi.notifications.application.NotificationType;
 import com.homi.notifications.application.ReminderSource;
+import com.homi.notifications.application.ReminderText;
 import java.time.Instant;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.PageRequest;
@@ -19,8 +19,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class ChoreReminders implements ReminderSource {
-
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
     private final ChoreOccurrenceRepository occurrences;
     private final ChoreRepository chores;
@@ -49,7 +47,7 @@ class ChoreReminders implements ReminderSource {
     }
 
     private static String body(ChoreOccurrence occurrence) {
-        return occurrence.getDueTime() == null ? null : "Due at " + TIME.format(occurrence.getDueTime());
+        return occurrence.getDueTime() == null ? null : ReminderText.dueAt(occurrence.getDueTime());
     }
 
     private static String key(ChoreOccurrence occurrence) {
