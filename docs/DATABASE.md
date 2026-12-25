@@ -1172,8 +1172,8 @@ Implemented by the daily cleanup job (ARCHITECTURE.md §4.5), in batches of at m
 | Backup | Frequency | Retention | Owner |
 |---|---|---|---|
 | Provider history (Neon free plan) | Continuous point-in-time restore | 6 hours, at most 1 GB of changes. No scheduled backups on this plan (ADR 0019) | Neon |
-| Manual snapshot | Before every production deployment that contains a migration | Until the next successful release (the free plan holds one) | Deployment owner (Person 3) |
-| Logical dump (`pg_dump`, custom format), the backup of record | Daily during the evaluation period (needed for the 24-hour RPO), and before the final demo | 4 weeks, stored in private, access-controlled storage (not the code repository) | Person 3 |
+| Manual snapshot | Before every production deployment that contains a migration | Until the next successful release (the free plan holds one) | Deployment owner (Person 2) |
+| Logical dump (`pg_dump`, custom format), the backup of record | Daily during the evaluation period (needed for the 24-hour RPO), and before the final demo | 4 weeks, stored in private, access-controlled storage (not the code repository) | Person 2 |
 | Cloudinary images | Not backed up separately in the MVP | — | Losing images loses only clothing photos and custom recipe images; items remain usable (DESIGN §6.3 fallbacks) |
 
 The logical dump and restore are scripted, so they work the same on any host. Both scripts run the PostgreSQL 16 client tools inside the `postgres:16-alpine` image (only Docker is needed), and both read the standard libpq variables `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` and `PGSSLMODE` (use `require` for hosted databases). These are operator settings for the scripts, not application environment variables.
@@ -1202,6 +1202,7 @@ A restored database keeps Flyway's history table, so the application starts on i
   3. Run `restore.sh` against it and note the printed time, migration count and household count.
   4. Start the application with `DB_URL` pointing at `homi_drill` and both `DB_USERNAME` and `DB_MIGRATION_USERNAME` set to the restoring user. Flyway must report the schema as up to date, and the smoke test must pass.
   5. Record the date, dump name, total time and result in the team's evaluation notes, then drop `homi_drill` and delete any local copy of the dump.
+  - *Done, 25 December 2026: passed.* A fresh dump of the live Neon database (PostgreSQL 16.16, 34 tables, 146 KB) was restored into `homi_drill` on Neon. Flyway validated 22 migrations and reported the schema as up to date. The smoke test passed: health `UP`, login, Home loaded. Total time about 6 minutes from the first backup attempt to Home loading, against the 4-hour RTO. The test copy ran with the `dev` profile and without Firebase or mail settings, so the restored reminders could not reach real users.
 - **Slow-query check:** after loading demo data, review the slowest queries (the provider's query insights or `pg_stat_statements` if available) and adjust indexes per Section 7.3.
   - *Done locally, 25 December 2026:* `pg_stat_statements` over every end-to-end journey on demo-size data (182 statements, 7,621 calls). No index changes. The slowest read, the recipe ranking load, takes 4–7 ms on an idle machine; calls over 100 ms were load on the test machine, as even `BEGIN` reached 281 ms. Seven of the 25 `ix_` indexes were not scanned because their tables are still tiny; each serves a query listed in Section 7.1, so they stay. Repeat on the hosted database.
 - **Backup check:** during the evaluation period, check weekly that the daily dumps exist and that the newest one lists its tables.

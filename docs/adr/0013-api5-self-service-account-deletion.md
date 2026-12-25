@@ -1,6 +1,6 @@
 # ADR 0013 — API5: Users can delete their own account
 
-- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. To be confirmed at the next weekly sync (consulted: Person 3).
+- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. Confirmed by the team, 25 December 2026 (consulted: Person 3).
 - **Decides:** API.md §15 API5
 
 ## Decision

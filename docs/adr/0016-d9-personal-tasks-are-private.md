@@ -1,6 +1,6 @@
 # ADR 0016 — D9: Personal tasks are visible only to their owner
 
-- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. To be confirmed at the next weekly sync (consulted: team).
+- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. Confirmed by the team, 25 December 2026 (consulted: team).
 - **Decides:** PRD §14 D9
 
 ## Decision

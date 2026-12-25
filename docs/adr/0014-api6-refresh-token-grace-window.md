@@ -1,6 +1,6 @@
 # ADR 0014 — API6: A rotated refresh token works for 10 more seconds
 
-- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. To be confirmed at the next weekly sync (consulted: Person 1).
+- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. Confirmed by the team, 25 December 2026 (consulted: Person 1).
 - **Decides:** API.md §15 API6
 
 ## Decision

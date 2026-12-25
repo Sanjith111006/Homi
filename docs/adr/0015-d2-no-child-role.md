@@ -1,6 +1,6 @@
 # ADR 0015 — D2: No Child role in the MVP
 
-- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. To be confirmed at the next weekly sync (consulted: team).
+- **Status:** Accepted by the decision owner (Person 2), 24 December 2026. Confirmed by the team, 25 December 2026 (consulted: team).
 - **Decides:** PRD §14 D2
 
 ## Decision

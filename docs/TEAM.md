@@ -29,7 +29,7 @@
 | **Backend modules** | — | `accounts`, `household`, `tasks`, `homecare`, `notifications`, `common` | `pantry`, `recipes`, `shopping` | `intelligence`, `wardrobe`, `devices` |
 | **Data** | — | Tables for own modules (designed with Person 3) | **All schema, migrations, seeds and indexes**; pantry, recipe and shopping tables | Tables for own modules (designed with Person 3) |
 | **Integrations** | Firebase web client, service worker | FCM sending, email (if D3 = A) | — | Cloudinary, weather (if D4 = A), AI (post-MVP) |
-| **Infrastructure** | Vite build, frontend CI steps | Security configuration, OpenAPI generation | Docker, CI/CD pipeline, hosting, database, backups | End-to-end test suite |
+| **Infrastructure** | Vite build, frontend CI steps | Security configuration, OpenAPI generation, hosting, production deployment, backups | Docker, CI/CD pipeline, database | End-to-end test suite |
 | **Owned document** | `DESIGN.md` | `ARCHITECTURE.md`, `API.md` | `DATABASE.md` | — (contributes rule and engine sections) |
 | **Demo section** | UI/UX walkthrough | Architecture, auth and task system | Database design and recipe algorithm | Intelligence engine and wardrobe |
 
@@ -59,6 +59,7 @@
 | Features | Sign up/login/refresh/logout, password change and reset, households, invite codes, roles, member management, tasks, steps, templates, recurrence, rescheduling, chores and occurrences, notification centre, reminder scheduler, push sending (FCM), daily rollover for tasks and chores |
 | API sections | API.md §3–§6 (cross-cutting conventions), §8.1–§8.5, §8.12 |
 | Seeds | Task templates |
+| Infrastructure | Hosting (Render web service, managed Neon database, environment variables), production deployment, daily database backups during the evaluation period, restore drill (DATABASE.md §13) |
 | Quality | Cross-household security tests on every endpoint (with each module owner), ArchUnit boundary test |
 | Documents | `ARCHITECTURE.md`, `API.md` (contract owner; each module owner updates their own endpoint sections) |
 
@@ -71,7 +72,7 @@
 | Features | Ingredient catalogue, pantry items and batches, delta adjustments, expiry logic, pantry log, recipe library, **recipe match score and ranking**, Cook this endpoint, meal plans, deduction preview, cooked confirmation, shopping list, Done shopping |
 | API sections | API.md §8.6–§8.8, §8.13 |
 | Seeds | Ingredient catalogue (≥ 200), system recipes (≥ 60), demo household data (with input from all) |
-| Infrastructure | `Dockerfile`, `docker-compose.yml`, `.github/workflows/`, `.env.example`, hosting, managed database, backups, restore drill, `README.md` run instructions |
+| Infrastructure | `Dockerfile`, `docker-compose.yml`, `.github/workflows/`, `.env.example`, `README.md` run instructions |
 | Document | `DATABASE.md` |
 
 ### 3.4 Person 4: Intelligence & Wardrobe Lead
@@ -113,7 +114,7 @@ Each person provides things others depend on. These must be ready by the stated 
 | Person 4 | `ActionBatchRecorder`, rule framework | Persons 2, 3 (to return `linkedChanges`) | 3 |
 | Person 3 | Recipe ranking + Cook this endpoint | Person 4 (J2 flow), Person 1 (S16–S18) | 5 |
 | Person 4 | What's Next and Briefing endpoints | Person 1 (dashboard S6) | 7 |
-| Person 3 | Deployed `demo` environment | Everyone (integration week) | 7 |
+| Person 2 | Deployed `demo` environment | Everyone (integration week) | 7 |
 | Everyone | Real APIs replacing mocks | Integration week | 8 |
 
 If a dependency will be late, the provider tells the team at the next sync. The consumer continues with a mock or fake adapter.
@@ -243,7 +244,7 @@ From the agreed 10–11 week plan.
 | **4–5** | Pantry, recipe, shopping screens | Recurring tasks, dependencies, scheduler, reminders | Recipe ranking, Cook this, shopping automation | R2–R5 and R9 flows, outfit engine |
 | **6–7** | Wardrobe, HomeCare, device screens | Push notifications, rescheduling, notification centre | Meal plans, cooked confirmation, deployment pipeline | What's Next, Morning Briefing, simulated devices, R6–R8, R10–R11 |
 | **8 (together)** | **Integration week**: replace mocks with real APIs, fix bugs, first full demo | | | |
-| **9–10** | Polish, accessibility pass, responsive checks | Security hardening, cross-household tests, API docs | Production deployment, backups, restore drill | End-to-end tests J1–J8, natural-language input only if D7 approved |
+| **9–10** | Polish, accessibility pass, responsive checks | Security hardening, cross-household tests, API docs, production deployment, backups, restore drill | — | End-to-end tests J1–J8, natural-language input only if D7 approved |
 | **11** | **Buffer week**: final fixes, demo rehearsal | | | |
 
 ---

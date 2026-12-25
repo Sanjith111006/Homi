@@ -102,7 +102,7 @@ HOMI is a **modular monolith**: one Spring Boot application, one PostgreSQL data
 | PostgreSQL 16 | Primary database | Team requirement; relational data with strong constraints is a good fit; supports JSON columns where needed |
 | Docker + Docker Compose | Local development and packaging | One command starts the database; the app ships as one image |
 | GitHub + GitHub Actions | Source control, CI/CD | Free for student projects; runs tests on every pull request |
-| Managed PostgreSQL (free tier) | Production database | No database administration; automatic backups (NFR-REL-03). Provider per AD3 |
+| Managed PostgreSQL (free tier) | Production database | No database administration; backups are described in Section 8.6. Provider per AD3 |
 | Container hosting (free/low tier) | Production app | One container, HTTPS included. Provider per AD3 / PRD D10 |
 
 ### 2.4 Testing
@@ -140,7 +140,7 @@ flowchart LR
 | Component | Count | Notes |
 |---|---|---|
 | Application container | **1** | Serves the API under `/api/**` and the React build for all other routes. Runs the scheduler. |
-| PostgreSQL | 1 managed instance | Daily automated backups |
+| PostgreSQL | 1 managed instance | Daily `pg_dump` backup, run manually (Section 8.6) |
 | Cloudinary | SaaS | Clothing and recipe images |
 | FCM | SaaS | Push delivery |
 
@@ -605,7 +605,7 @@ With at most ~500 recipes and ~200 pantry items this takes milliseconds (NFR-PER
 
 ### 8.6 Backups and retention
 
-- The managed database provider takes daily backups with at least 7 days' retention (NFR-REL-03).
+- During the evaluation period, Person 2 runs `docker/postgres/backup.sh` once a day and keeps each dump for 4 weeks in private storage (NFR-REL-03, DATABASE.md §13.2). Neon's free plan has no scheduled backups and keeps only 6 hours of history (ADR 0019).
 - Before each production deployment that includes a migration, take a manual snapshot.
 - Retention rules (DR-06) are applied by the cleanup job (Section 4.5).
 
