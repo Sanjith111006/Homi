@@ -35,7 +35,7 @@ class SmartWardrobeConfig {
                                     @Value("${homi.ai.base-url:}") String baseUrl, ObjectMapper json) {
         if (!enabled || apiKey.isBlank()) {
             log.info("AI photo tagging is off: clothes are tagged from the photo's colours");
-            return (category, photo, format) -> Optional.empty();
+            return (category, type, photo, format) -> Optional.empty();
         }
         return new ClaudeGarmentAnalyzer(RestClient.builder().baseUrl(baseUrl)
                 .requestFactory(requests(VISION_CONNECT_TIMEOUT, VISION_TIMEOUT)), json, apiKey, orDefault(model, DEFAULT_MODEL));

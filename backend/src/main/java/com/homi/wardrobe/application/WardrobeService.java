@@ -11,6 +11,7 @@ import com.homi.wardrobe.application.WardrobeViews.PhotoResult;
 import com.homi.wardrobe.domain.ClothingCategory;
 import com.homi.wardrobe.domain.ClothingColour;
 import com.homi.wardrobe.domain.ClothingItem;
+import com.homi.wardrobe.domain.ClothingType;
 import com.homi.wardrobe.domain.ImageFormats;
 import com.homi.wardrobe.domain.ImageFormats.Format;
 import com.homi.wardrobe.domain.Occasion;
@@ -63,20 +64,32 @@ public class WardrobeService {
     }
 
     /** Writable fields of {@code ClothingItem}; null fields are left unchanged on update. */
-    public record ItemFields(Optional<String> name, ClothingCategory category, ClothingColour colour,
-                             Set<Occasion> occasions, Set<Season> seasons, Warmth warmth, Boolean rainReady) {
+    public record ItemFields(Optional<String> name, ClothingCategory category, ClothingType type,
+                             ClothingColour colour, Set<Occasion> occasions, Set<Season> seasons, Warmth warmth, Boolean rainReady) {
     }
 
-    /** Filters of {@code GET /wardrobe/items}; an empty set means "any". */
-    public record ItemFilter(Set<ClothingCategory> categories, Set<ClothingColour> colours,
+    /**
+     * Filters of {@code GET /wardrobe/items}; an empty set means "any". Types narrow only their own
+     * category: tops and outerwear with blazers gives every top and the blazers.
+     */
+    public record ItemFilter(Set<ClothingCategory> categories, Set<ClothingType> types, Set<ClothingColour> colours,
                              Set<Occasion> occasions) {
+
+        boolean matchesKind(ClothingItem item) {
+            Set<ClothingType> narrowed = types == null ? Set.of() : types.stream()
+                    .filter(type -> type.category() == item.getCategory()).collect(Collectors.toSet());
+            if (!narrowed.isEmpty()) {
+                return item.getClothingType().filter(narrowed::contains).isPresent();
+            }
+            return isEmpty(categories) ? isEmpty(types) : categories.contains(item.getCategory());
+        }
     }
 
     /** Newest first, filtered; the caller pages the result. */
     @Transactional(readOnly = true)
     public List<ClothingItemView> list(UUID householdId, UUID userId, ItemFilter filter) {
         return items.findByHouseholdIdAndUserIdOrderByCreatedAtDescIdAsc(householdId, userId).stream()
-                .filter(item -> isEmpty(filter.categories()) || filter.categories().contains(item.getCategory()))
+                .filter(item -> filter.matchesKind(item))
                 .filter(item -> isEmpty(filter.colours()) || filter.colours().contains(item.getColour()))
                 .filter(item -> isEmpty(filter.occasions())
                         || item.getOccasions().stream().anyMatch(filter.occasions()::contains))
@@ -97,23 +110,39 @@ public class WardrobeService {
         Set<Season> seasons = isEmpty(fields.seasons()) ? Set.of(Season.ALL) : fields.seasons();
         ClothingItem item = new ClothingItem(householdId, userId, fields.category(), fields.colour(),
                 fields.occasions(), seasons);
+        applyType(item, fields.type());
         item.rename(cleanName(fields.name()));
         applyWeatherTags(item, fields);
         return mapper.view(items.save(item));
     }
 
     /**
-     * ADR 0032: adds an item from its photo and category alone; every other tag is read from the
+     * ADR 0032: adds an item from its photo, category and type; every other tag is read from the
      * photo. The analysis and the upload run outside any transaction, and neither can lose the item:
      * an unreadable photo gives safe tags marked for review, and a failed upload is reported like
      * {@link #uploadPhoto}.
      */
-    public PhotoResult createFromPhoto(UUID householdId, UUID userId, ClothingCategory category, byte[] bytes) {
+    public PhotoResult createFromPhoto(UUID householdId, UUID userId, ClothingCategory category,
+                                       Optional<ClothingType> type, byte[] bytes) {
         requireField(category, "category");
+        type.ifPresent(value -> requireKindOf(value, category));
         Format format = checkedFormat(bytes);
-        ClothingItem item = items.save(ClothingItem.fromPhoto(householdId, userId, category,
-                analysis.analyse(category, bytes, format)));
+        ClothingItem item = items.save(ClothingItem.fromPhoto(householdId, userId, category, type,
+                analysis.analyse(category, type, bytes, format)));
         return uploadPhoto(householdId, userId, item.getId(), bytes);
+    }
+
+    private static void applyType(ClothingItem item, ClothingType type) {
+        if (type != null) {
+            requireKindOf(type, item.getCategory());
+            item.changeType(type);
+        }
+    }
+
+    private static void requireKindOf(ClothingType type, ClothingCategory category) {
+        if (type.category() != category) {
+            throw ValidationException.ofField("clothingType", "INVALID", "This type belongs to another category.");
+        }
     }
 
     private static void applyWeatherTags(ClothingItem item, ItemFields fields) {
@@ -134,6 +163,7 @@ public class WardrobeService {
         if (fields.category() != null) {
             item.changeCategory(fields.category());
         }
+        applyType(item, fields.type());
         if (fields.colour() != null) {
             item.changeColour(fields.colour());
         }

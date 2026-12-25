@@ -3,6 +3,7 @@ package com.homi.wardrobe.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.IntBinaryOperator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,7 +47,22 @@ class PhotoTaggerTest {
                 .contains(Occasion.FORMAL, Occasion.COLLEGE_OFFICE);
         assertThat(tag(ClothingCategory.FOOTWEAR, 0x333333, (x, y) -> 0xF6F6F5).occasions())
                 .contains(Occasion.CASUAL).doesNotContain(Occasion.FORMAL);
-        assertThat(PhotoTagger.unknown(ClothingCategory.OUTERWEAR).warmth()).isEqualTo(Warmth.WARM);
+        assertThat(PhotoTagger.unknown(ClothingCategory.OUTERWEAR, Optional.empty()).warmth()).isEqualTo(Warmth.WARM);
+    }
+
+    @Test
+    void theTypeSaysMoreThanTheColour() {
+        assertThat(typed(ClothingType.KURTA).occasions()).contains(Occasion.ETHNIC_FESTIVE)
+                .doesNotContain(Occasion.FORMAL);
+        assertThat(typed(ClothingType.BLAZER).occasions()).contains(Occasion.FORMAL).doesNotContain(Occasion.CASUAL);
+        assertThat(typed(ClothingType.SWEATER_HOODIE).warmth()).isEqualTo(Warmth.WARM);
+        assertThat(typed(ClothingType.CROP_TOP).warmth()).isEqualTo(Warmth.LIGHT);
+        assertThat(PhotoTagger.unknown(ClothingCategory.KURTA_SET, Optional.empty()).occasions())
+                .contains(Occasion.ETHNIC_FESTIVE);
+    }
+
+    private static GarmentTags typed(ClothingType type) {
+        return PhotoTagger.unknown(type.category(), Optional.of(type));
     }
 
     private static GarmentTags tag(ClothingCategory category, int background, IntBinaryOperator garment) {
@@ -57,6 +73,6 @@ class PhotoTaggerTest {
             boolean inside = x >= 12 && x < SIDE - 12 && y >= 10 && y < SIDE - 10;
             return inside ? garment.applyAsInt(x, y) : background;
         });
-        return PhotoTagger.tag(category, rgb, SIDE, SIDE);
+        return PhotoTagger.tag(category, Optional.empty(), rgb, SIDE, SIDE);
     }
 }

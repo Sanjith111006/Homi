@@ -13,6 +13,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.homi.wardrobe.domain.ClothingCategory;
 import com.homi.wardrobe.domain.ClothingColour;
+import com.homi.wardrobe.domain.ClothingType;
 import com.homi.wardrobe.domain.GarmentTags;
 import com.homi.wardrobe.domain.ImageFormats.Format;
 import com.homi.wardrobe.domain.Occasion;
@@ -21,6 +22,7 @@ import com.homi.wardrobe.domain.TagSource;
 import com.homi.wardrobe.domain.Warmth;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -46,11 +48,11 @@ class ClaudeGarmentAnalyzerTest {
                 .andExpect(header("x-api-key", "test-key"))
                 .andExpect(jsonPath("$.model").value("test-model"))
                 .andExpect(jsonPath("$.output_config.format.type").value("json_schema"))
-                .andExpect(jsonPath("$.messages[0].content[1].text").value("Category: outerwear"))
+                .andExpect(jsonPath("$.messages[0].content[1].text").value("Category: outerwear. Type: jacket"))
                 .andExpect(content().string(not(containsString("household"))))
                 .andRespond(withSuccess(answer("end_turn", TAGS), MediaType.APPLICATION_JSON));
 
-        GarmentTags tags = analyzer.analyse(ClothingCategory.OUTERWEAR, photo, Format.JPEG).orElseThrow();
+        GarmentTags tags = analyzer.analyse(ClothingCategory.OUTERWEAR, Optional.of(ClothingType.JACKET), photo, Format.JPEG).orElseThrow();
 
         assertThat(tags.garmentType()).contains("Denim jacket");
         assertThat(tags.colour()).isEqualTo(ClothingColour.BLUE);
@@ -69,16 +71,16 @@ class ClaudeGarmentAnalyzerTest {
             server.reset();
             server.expect(requestTo("https://vision.example/v1/messages"))
                     .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
-            assertThat(analyzer.analyse(ClothingCategory.TOP, photo, Format.JPEG)).isEmpty();
+            assertThat(analyzer.analyse(ClothingCategory.TOP, Optional.empty(), photo, Format.JPEG)).isEmpty();
         }
         server.reset();
         server.expect(requestTo("https://vision.example/v1/messages")).andRespond(withServerError());
-        assertThat(analyzer.analyse(ClothingCategory.TOP, photo, Format.JPEG)).isEmpty();
+        assertThat(analyzer.analyse(ClothingCategory.TOP, Optional.empty(), photo, Format.JPEG)).isEmpty();
     }
 
     @Test
     void aPhotoThatCantBeReEncodedIsNeverSent() {
-        assertThat(analyzer.analyse(ClothingCategory.TOP, "RIFF....WEBP".getBytes(), Format.WEBP)).isEmpty();
+        assertThat(analyzer.analyse(ClothingCategory.TOP, Optional.empty(), "RIFF....WEBP".getBytes(), Format.WEBP)).isEmpty();
         server.verify();
     }
 

@@ -50,7 +50,7 @@ import { addDays, daysBetween, minutesToTime, nowTime, timeToMinutes, todayISO, 
 import * as seed from './seed';
 
 const TZ = 'Asia/Kolkata';
-const STORAGE_KEY = 'homi.mock.db.v4';
+const STORAGE_KEY = 'homi.mock.db.v5';
 
 let counter = 0;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`;
@@ -247,7 +247,7 @@ export interface MockDb {
 
 /** Tags the API adds when a garment is typed in by hand. */
 export function tagsFor(c: Pick<ClothingItem, 'category' | 'seasons'>) {
-  const warmth: ClothingItem['warmth'] = c.category === 'OUTERWEAR' ? 'WARM' : c.category === 'TOP' || c.category === 'DRESS' ? 'LIGHT' : 'MEDIUM';
+  const warmth: ClothingItem['warmth'] = c.category === 'OUTERWEAR' ? 'WARM' : c.category === 'TOP' || c.category === 'DRESS' || c.category === 'KURTA_SET' ? 'LIGHT' : 'MEDIUM';
   return { garmentType: null, pattern: null, warmth, rainReady: false, tagSource: 'MANUAL' as const, needsReview: false };
 }
 
@@ -445,6 +445,7 @@ function buildSeed(): MockDb {
     colour: c.colour,
     occasions: c.occasions,
     seasons: c.seasons,
+    clothingType: c.clothingType ?? null,
     ...tagsFor(c),
     photoUrl: null,
     thumbnailUrl: null,

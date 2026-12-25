@@ -22,6 +22,7 @@ import com.homi.wardrobe.application.WardrobeViews.SuggestionsView;
 import com.homi.wardrobe.domain.ClothingCategory;
 import com.homi.wardrobe.domain.ClothingColour;
 import com.homi.wardrobe.domain.ClothingItem;
+import com.homi.wardrobe.domain.ClothingType;
 import com.homi.wardrobe.domain.Occasion;
 import com.homi.wardrobe.domain.Season;
 import com.homi.wardrobe.domain.Warmth;
@@ -82,13 +83,14 @@ class WardrobeController {
     @GetMapping("/wardrobe/items")
     PageResponse<ClothingItemView> list(HouseholdContext context,
                                         @RequestParam(required = false) Set<ClothingCategory> category,
+                                        @RequestParam(required = false) Set<ClothingType> clothingType,
                                         @RequestParam(required = false) Set<ClothingColour> colour,
                                         @RequestParam(required = false) Set<Occasion> occasion,
                                         @RequestParam(defaultValue = "0") int page,
                                         @RequestParam(defaultValue = "50") int size) {
         checkPage(page, size);
         List<ClothingItemView> all = wardrobe.list(context.requireHouseholdId(), context.userId(),
-                new ItemFilter(category, colour, occasion));
+                new ItemFilter(category, clothingType, colour, occasion));
         int from = (int) Math.min((long) page * size, all.size());
         int to = Math.min(from + size, all.size());
         return new PageResponse<>(all.subList(from, to), page, size, all.size(), (all.size() + size - 1) / size);
@@ -98,17 +100,18 @@ class WardrobeController {
     @ResponseStatus(HttpStatus.CREATED)
     ClothingItemView create(HouseholdContext context, @Valid @RequestBody CreateItemRequest request) {
         return wardrobe.create(context.requireHouseholdId(), context.userId(),
-                new ItemFields(Optional.ofNullable(request.name()), request.category(), request.colour(),
-                        request.occasions(), request.seasons(), request.warmth(), request.rainReady()));
+                new ItemFields(Optional.ofNullable(request.name()), request.category(), request.clothingType(),
+                        request.colour(), request.occasions(), request.seasons(), request.warmth(), request.rainReady()));
     }
 
     /** ADR 0032: the photo and the part of the outfit are enough; the other tags are read from the photo. */
     @PostMapping(value = "/wardrobe/items/from-photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     PhotoResponse createFromPhoto(HouseholdContext context, @RequestParam ClothingCategory category,
+                                  @RequestParam(required = false) ClothingType clothingType,
                                   @RequestPart("file") MultipartFile file) {
         return photoResponse(wardrobe.createFromPhoto(context.requireHouseholdId(), context.userId(), category,
-                bytesOf(file)));
+                Optional.ofNullable(clothingType), bytesOf(file)));
     }
 
     @PatchMapping("/wardrobe/items/{id}")
@@ -119,8 +122,8 @@ class WardrobeController {
             throw ValidationException.ofField("name", "TOO_LONG", "Use at most 60 characters.");
         }
         return wardrobe.update(context.requireHouseholdId(), context.userId(), id,
-                new ItemFields(request.name, request.category, request.colour, request.occasions, request.seasons,
-                        request.warmth, request.rainReady));
+                new ItemFields(request.name, request.category, request.clothingType, request.colour, request.occasions,
+                        request.seasons, request.warmth, request.rainReady));
     }
 
     @DeleteMapping("/wardrobe/items/{id}")
@@ -212,7 +215,7 @@ class WardrobeController {
     }
 
     record CreateItemRequest(@Nullable @Size(max = 60) String name, @NotNull ClothingCategory category,
-                             @NotNull ClothingColour colour, @NotEmpty @Size(max = 6) Set<Occasion> occasions,
+                             ClothingType clothingType, @NotNull ClothingColour colour, @NotEmpty @Size(max = 6) Set<Occasion> occasions,
                              @Size(max = 4) Set<Season> seasons, Warmth warmth, Boolean rainReady) {
     }
 
@@ -228,6 +231,9 @@ class WardrobeController {
 
         @JsonProperty
         ClothingCategory category;
+
+        @JsonProperty
+        ClothingType clothingType;
 
         @JsonProperty
         ClothingColour colour;
@@ -247,7 +253,7 @@ class WardrobeController {
         Boolean rainReady;
     }
 
-    record OutfitRequest(@NotNull @Size(min = 2, max = 5) List<UUID> clothingItemIds, @NotNull Occasion occasion) {
+    record OutfitRequest(@NotNull @Size(min = 2, max = 7) List<UUID> clothingItemIds, @NotNull Occasion occasion) {
     }
 
     /** API.md §8.9: the {@code ClothingItem}, plus {@code warnings} when the upload failed upstream. */

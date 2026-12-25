@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Everything read from a clothing photo (ADR 0032). The category is not here: the user picks it.
+ * Everything read from a clothing photo (ADR 0032). The category and type are not here: the user picks them.
  *
  * @param needsReview the tags are partly a guess, so the UI asks the user to check them
  */

@@ -50,6 +50,17 @@
 .filters {
   margin-top: var(--space-4);
 }
+.typeFilters {
+  margin-top: var(--space-3);
+}
+.typeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.typeGroup + .typeGroup {
+  margin-top: var(--space-2);
+}
 .form {
   display: flex;
   flex-direction: column;

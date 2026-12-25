@@ -539,9 +539,9 @@ Endpoints that can trigger intelligence rules (Section 9.3) return an `ActionRes
 
 ### 7.7 Wardrobe, devices, intelligence and notifications
 
-**`ClothingItem`**: `id`, `name` (≤ 60), `category`, `colour`, `occasions` (1–6 unique), `seasons` (1–4 unique), `warmth` (`LIGHT`, `MEDIUM`, `WARM`), `rainReady`, `photoUrl` (R/O), `thumbnailUrl` (R/O), `lastWornOn` (R/O), `createdAt` (R/O), and what HOMI saw in the photo (R/O, ADR 0032): `garmentType`, `pattern`, `tagSource` (`MANUAL`, `AI`, `PHOTO`), `needsReview` (cleared by any edit).
+**`ClothingItem`**: `id`, `name` (≤ 60), `category`, `clothingType` (nullable; must be a kind of `category`, else `400`; cleared when the category changes), `colour`, `occasions` (1–6 unique), `seasons` (1–4 unique), `warmth` (`LIGHT`, `MEDIUM`, `WARM`), `rainReady`, `photoUrl` (R/O), `thumbnailUrl` (R/O), `lastWornOn` (R/O), `createdAt` (R/O), and what HOMI saw in the photo (R/O, ADR 0032): `garmentType`, `pattern`, `tagSource` (`MANUAL`, `AI`, `PHOTO`), `needsReview` (cleared by any edit).
 
-**`OutfitSuggestion`** (R/O): `items` (array of `ClothingItem`, 2–5), `occasion`, `score` (0–100), `reason` (e.g. "Neutral colours, not worn this week").
+**`OutfitSuggestion`** (R/O): `items` (array of `ClothingItem`, 2–7), `occasion`, `score` (0–100), `reason` (e.g. "Neutral colours, not worn this week").
 
 **`Outfit`** (R/O): `id`, `items`, `occasion`, `saved`, `lastWornOn`, `createdAt`.
 
@@ -700,15 +700,15 @@ All wardrobe endpoints are **SELF**: users only ever see and change their own it
 
 | Method | Path | Auth | Purpose | Request / query | Response | Notes |
 |---|---|---|---|---|---|---|
-| GET | `/wardrobe/items` | SELF | Wardrobe grid (S24) | `category`, `colour`, `occasion` (repeatable); `page`, `size` | `200 Page<ClothingItem>` | P. Newest first |
+| GET | `/wardrobe/items` | SELF | Wardrobe grid (S24) | `category`, `clothingType`, `colour`, `occasion` (repeatable; a type narrows only its own category); `page`, `size` | `200 Page<ClothingItem>` | P. Newest first |
 | POST | `/wardrobe/items` | SELF | Add item (US-60) | `ClothingItem` writable fields | `201 ClothingItem` | Photo uploaded separately so a failed upload never loses the item |
-| POST | `/wardrobe/items/from-photo` | SELF | Add item from a photo; HOMI tags it (S25, ADR 0032) | `multipart/form-data`: `category`, `file` (as for the photo upload) | `201 ClothingItem` with `warnings` | RL. `413`, `415` as below. Photo store down: item saved, warning `IMAGE_UPLOAD_FAILED` |
+| POST | `/wardrobe/items/from-photo` | SELF | Add item from a photo; HOMI tags it (S25, ADR 0032) | `multipart/form-data`: `category`, `clothingType` (optional), `file` (as for the photo upload) | `201 ClothingItem` with `warnings` | RL. `413`, `415` as below. Photo store down: item saved, warning `IMAGE_UPLOAD_FAILED` |
 | PATCH | `/wardrobe/items/{id}` | SELF | Edit tags | Writable fields | `200 ClothingItem` | — |
 | DELETE | `/wardrobe/items/{id}` | SELF | Delete item | — | `204` | Removes outfits that become invalid; deletes the photo from Cloudinary after commit |
 | PUT | `/wardrobe/items/{id}/photo` | SELF | Upload or replace photo (FR-WARD-02) | `multipart/form-data`, single part `file`, ≤ 5 MB, JPG/PNG/WEBP by content | `200 ClothingItem` | RL. `413 FILE_TOO_LARGE`, `415 UNSUPPORTED_FILE_TYPE`. Upstream failure → `200` with the unchanged item plus `warnings: [IMAGE_UPLOAD_FAILED]` (PRD INT-02) |
 | DELETE | `/wardrobe/items/{id}/photo` | SELF | Remove photo | — | `200 ClothingItem` | — |
 | GET | `/outfits/suggestions` | SELF | Outfit ideas (S26, FR-WARD-04/05) | `occasion` (required), `season` (optional), `useWeather` (bool, only if weather enabled), `shuffle` (0–20, default 0: returns the next set of combinations) | `200 OutfitSuggestionsResponse` | Not stored. Weather failure → `weather: null` + warning `WEATHER_UNAVAILABLE` |
-| POST | `/outfits/wear` | SELF | Wear today (FR-WARD-06, J7) | `clothingItemIds` (2–5, valid combination), `occasion` | `200` **AR** (`data`: `Outfit`) | Updates last-worn dates. R10 `IRON_OUTFIT` suggestion when enabled (P2) |
+| POST | `/outfits/wear` | SELF | Wear today (FR-WARD-06, J7) | `clothingItemIds` (2–7, valid combination), `occasion` | `200` **AR** (`data`: `Outfit`) | Updates last-worn dates. R10 `IRON_OUTFIT` suggestion when enabled (P2) |
 | GET | `/outfits/saved` | SELF | Saved outfits (S27) | `page`, `size` | `200 Page<Outfit>` | P |
 | POST | `/outfits/saved` | SELF | Save an outfit (US-63) | `clothingItemIds`, `occasion` | `201 Outfit` | Returns the existing outfit if the same set is already saved |
 | DELETE | `/outfits/saved/{id}` | SELF | Unsave | — | `204` | — |

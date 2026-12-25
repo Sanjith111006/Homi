@@ -99,7 +99,7 @@ public final class TripPlanner {
             int worn = wears.getOrDefault(garment.piece().id(), 0);
             int weight = bag.reuseWeight() * space(garment) / 2;
             bonus += worn > 0 ? weight : -weight;
-            if (garment.category() == ClothingCategory.TOP || garment.category() == ClothingCategory.DRESS) {
+            if (garment.category() == ClothingCategory.TOP || garment.category().isOnePiece()) {
                 bonus -= worn * TOP_REPEAT_PENALTY;
             } else if (garment.category() == ClothingCategory.BOTTOM && worn >= BOTTOM_WEARS_BEFORE_WASH) {
                 bonus -= (worn - BOTTOM_WEARS_BEFORE_WASH + 1) * BOTTOM_REPEAT_PENALTY;
@@ -127,8 +127,8 @@ public final class TripPlanner {
 
     private static Garment withoutHistory(Garment garment) {
         OutfitEngine.Piece piece = garment.piece();
-        return new Garment(new OutfitEngine.Piece(piece.id(), piece.category(), piece.colour(), piece.occasions(),
-                piece.seasons(), Optional.empty()), garment.label(), garment.pattern(), garment.warmth(),
+        return new Garment(new OutfitEngine.Piece(piece.id(), piece.category(), piece.type(), piece.colour(),
+                piece.occasions(), piece.seasons(), Optional.empty()), garment.label(), garment.pattern(), garment.warmth(),
                 garment.rainReady(), garment.needsReview());
     }
 
@@ -136,8 +136,9 @@ public final class TripPlanner {
         return switch (garment.category()) {
             case OUTERWEAR -> garment.warmth() == Warmth.WARM ? 4 : 3;
             case FOOTWEAR -> 3;
-            case BOTTOM, DRESS -> 2;
-            case TOP, ACCESSORY -> 1;
+            case BOTTOM, DRESS, KURTA_SET -> 2;
+            case TOP -> 1;
+            case ACCESSORY -> garment.isJewellery() ? 0 : 1;
         };
     }
 

@@ -18,8 +18,14 @@ final class Clothes {
 
     static Garment garment(String label, ClothingCategory category, ClothingColour colour, Warmth warmth,
                            Occasion... occasions) {
-        return new Garment(new Piece(UUID.nameUUIDFromBytes(label.getBytes()), category, colour, Set.of(occasions),
-                Set.of(Season.ALL), Optional.empty()), label, Optional.of(Pattern.SOLID), warmth, false, false);
+        return new Garment(new Piece(UUID.nameUUIDFromBytes(label.getBytes()), category, Optional.empty(), colour,
+                Set.of(occasions), Set.of(Season.ALL), Optional.empty()), label, Optional.of(Pattern.SOLID), warmth, false, false);
+    }
+
+    static Garment accessory(String label, ClothingType type, ClothingColour colour, Occasion... occasions) {
+        return new Garment(new Piece(UUID.nameUUIDFromBytes(label.getBytes()), type.category(), Optional.of(type),
+                colour, Set.of(occasions), Set.of(Season.ALL), Optional.empty()), label, Optional.of(Pattern.SOLID),
+                Warmth.LIGHT, false, false);
     }
 
     static Garment rainReady(Garment garment) {
@@ -33,8 +39,8 @@ final class Clothes {
 
     static Garment worn(Garment garment, LocalDate date) {
         Piece piece = garment.piece();
-        return new Garment(new Piece(piece.id(), piece.category(), piece.colour(), piece.occasions(), piece.seasons(),
-                Optional.of(date)), garment.label(), garment.pattern(), garment.warmth(), garment.rainReady(), false);
+        return new Garment(new Piece(piece.id(), piece.category(), piece.type(), piece.colour(), piece.occasions(),
+                piece.seasons(), Optional.of(date)), garment.label(), garment.pattern(), garment.warmth(), garment.rainReady(), false);
     }
 
     static DayWeather weather(LocalDate date, int feelsLike, int rainChance) {

@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClothingCategory, ClothingColour, ClothingItem, Occasion, Season, Warmth } from '@/api/contract';
+import type { ClothingCategory, ClothingColour, ClothingItem, ClothingType, Occasion, Season, Warmth } from '@/api/contract';
 import { Banner, Button, ChipGroup, FilterChip, SegmentedControl, Sheet, TextField, Toggle, useToast } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
 import { FormErrorSummary } from '@/components/forms/FormErrorSummary';
 import { PhotoField } from '@/components/forms/PhotoField';
 import { photoUploadMessage, usePhotoDraft } from '@/components/forms/usePhotoDraft';
 import { errorMessage } from '@/lib/errors/messages';
-import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS, SEASON_LABELS, WARMTH_LABELS } from '@/lib/format/labels';
+import { COLOUR_LABELS, OCCASION_LABELS, SEASON_LABELS, WARMTH_LABELS } from '@/lib/format/labels';
 import { useDeleteClothing, useRemovePhoto, useUpdateClothing, useUploadPhoto } from '../api/queries';
 import { SWATCH_HEX } from './colours';
+import { KindPicker } from './KindPicker';
 import styles from './wardrobe.module.css';
 
 interface Draft {
   name: string;
   category: ClothingCategory;
+  clothingType: ClothingType | null;
   colour: ClothingColour;
   occasions: Occasion[];
   seasons: Season[];
@@ -24,6 +26,7 @@ interface Draft {
 const draftOf = (item: ClothingItem): Draft => ({
   name: item.name ?? '',
   category: item.category,
+  clothingType: item.clothingType ?? null,
   colour: item.colour,
   occasions: item.occasions,
   seasons: item.seasons,
@@ -85,7 +88,7 @@ export function ClothingFormSheet({ open, onOpenChange, item, onChanged }: Cloth
       return;
     }
     try {
-      let saved = await update.mutateAsync({ id: item.id, ...draft, name: draft.name.trim() || null });
+      let saved = await update.mutateAsync({ id: item.id, ...draft, clothingType: draft.clothingType ?? undefined, name: draft.name.trim() || null });
       onChanged?.(saved);
       if (photo.file) {
         try {
@@ -131,13 +134,7 @@ export function ClothingFormSheet({ open, onOpenChange, item, onChanged }: Cloth
         {item.needsReview ? <Banner>HOMI guessed these tags from the photo. Change anything that&apos;s wrong.</Banner> : null}
         <PhotoField photo={photo} alt="Selected clothing photo" fit="contain" onChange={() => setDirty(true)} />
 
-        <FieldGroup legend="Category">
-          <ChipGroup label="Category">
-            {(Object.keys(CLOTHING_CATEGORY_LABELS) as ClothingCategory[]).map((c) => (
-              <FilterChip key={c} label={CLOTHING_CATEGORY_LABELS[c]} selected={draft.category === c} onToggle={() => set({ category: c })} />
-            ))}
-          </ChipGroup>
-        </FieldGroup>
+        <KindPicker legend="Category" category={draft.category} type={draft.clothingType} onChange={(category, clothingType) => set({ category, clothingType })} />
 
         <FieldGroup legend="Colour">
           <div role="radiogroup" aria-label="Colour" className={styles.swatches}>

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type {
   Briefing,
-  ClothingCategory,
+  ClothingCategory, ClothingType,
   ClothingWrite,
   DeviceSchedule,
   Occasion,
@@ -38,15 +38,18 @@ import {
   type OutfitRec,
   type ScheduleRec,
 } from '../db';
+import { typesOf } from '@/features/wardrobe/components/clothingTypes';
 import { BASE, body, guard, noContent, notFound, paginate, problem, requireMember, requireUser, saveWithPhoto, snapshot, uploadedPhoto } from '../http';
 
 // ---------- Wardrobe helpers ----------
 const OUTFIT_SHAPES: ClothingCategory[][] = [
   ['TOP', 'BOTTOM', 'FOOTWEAR'],
   ['DRESS', 'FOOTWEAR'],
+  ['KURTA_SET', 'FOOTWEAR'],
   ['TOP', 'BOTTOM', 'OUTERWEAR', 'FOOTWEAR'],
   ['TOP', 'BOTTOM'],
   ['DRESS'],
+  ['KURTA_SET'],
 ];
 const NEUTRALS = new Set(['BLACK', 'WHITE', 'GREY', 'NAVY', 'BEIGE', 'BROWN']);
 
@@ -97,7 +100,7 @@ export function suggestionsFor(userId: string, occasion: Occasion, season: Seaso
     };
   });
   const allMine = db.clothes.filter((c) => c.userId === userId && c.occasions.includes(occasion));
-  const missingCategories = (['TOP', 'BOTTOM', 'FOOTWEAR'] as ClothingCategory[]).filter((cat) => !allMine.some((c) => c.category === cat || (cat !== 'FOOTWEAR' && c.category === 'DRESS')));
+  const missingCategories = (['TOP', 'BOTTOM', 'FOOTWEAR'] as ClothingCategory[]).filter((cat) => !allMine.some((c) => c.category === cat || (cat !== 'FOOTWEAR' && (c.category === 'DRESS' || c.category === 'KURTA_SET'))));
   return { suggestions, missingCategories: suggestions.length ? [] : missingCategories, weather: null };
 }
 
@@ -200,11 +203,17 @@ export const miscHandlers = [
     const user = requireUser(request);
     const url = new URL(request.url);
     const cats = url.searchParams.getAll('category');
+    const types = url.searchParams.getAll('clothingType') as ClothingType[];
     const colours = url.searchParams.getAll('colour');
     const occs = url.searchParams.getAll('occasion');
     const list = db.clothes
       .filter((c) => c.userId === user.id)
-      .filter((c) => !cats.length || cats.includes(c.category))
+      .filter((c) => {
+        // Types narrow only their own category, as in the API.
+        const narrowed = types.filter((t) => typesOf(c.category).includes(t));
+        if (narrowed.length) return c.clothingType !== null && narrowed.includes(c.clothingType);
+        return cats.length ? cats.includes(c.category) : !types.length;
+      })
       .filter((c) => !colours.length || colours.includes(c.colour))
       .filter((c) => !occs.length || c.occasions.some((o) => occs.includes(o)))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -222,7 +231,7 @@ export const miscHandlers = [
         ],
       });
     }
-    const rec: ClothingRec = { id: uid('cloth'), userId: user.id, name: b.name?.trim() || null, category: b.category, colour: b.colour, occasions: b.occasions, seasons: b.seasons, ...tagsFor(b), warmth: b.warmth ?? tagsFor(b).warmth, rainReady: b.rainReady ?? false, photoUrl: null, thumbnailUrl: null, lastWornOn: null, createdAt: nowIso() };
+    const rec: ClothingRec = { id: uid('cloth'), userId: user.id, name: b.name?.trim() || null, category: b.category, clothingType: b.clothingType ?? null, colour: b.colour, occasions: b.occasions, seasons: b.seasons, ...tagsFor(b), warmth: b.warmth ?? tagsFor(b).warmth, rainReady: b.rainReady ?? false, photoUrl: null, thumbnailUrl: null, lastWornOn: null, createdAt: nowIso() };
     db.clothes.push(rec);
     save();
     return HttpResponse.json(stripUser(rec), { status: 201 });
@@ -232,6 +241,7 @@ export const miscHandlers = [
     const c = db.clothes.find((x) => x.id === params.id && x.userId === user.id);
     if (!c) return notFound();
     const b = await body<Partial<ClothingWrite>>(request);
+    if (b.category && b.category !== c.category) c.clothingType = null;
     Object.assign(c, b, { needsReview: false }, b.name !== undefined ? { name: b.name?.trim() || null } : {});
     save();
     return HttpResponse.json(stripUser(c));

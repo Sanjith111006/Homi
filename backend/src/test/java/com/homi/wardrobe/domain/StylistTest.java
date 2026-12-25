@@ -51,6 +51,40 @@ class StylistTest {
     }
 
     @Test
+    void combinesDifferentAccessoriesThatSuitTheDay() {
+        List<Garment> all = new java.util.ArrayList<>(wardrobe);
+        Garment earrings = Clothes.accessory("Gold earrings", ClothingType.EARRINGS, ClothingColour.YELLOW, CASUAL);
+        Garment bag = Clothes.accessory("Black tote", ClothingType.BAG, ClothingColour.BLACK, CASUAL);
+        Garment secondBag = Clothes.accessory("Black sling", ClothingType.BAG, ClothingColour.BLACK, CASUAL);
+        Garment gloves = Clothes.accessory("Black gloves", ClothingType.GLOVES, ClothingColour.BLACK, CASUAL);
+        all.addAll(List.of(earrings, bag, secondBag, gloves));
+
+        assertThat(best(all, request(), 34, 0).pieces()).contains(earrings).doesNotContain(gloves)
+                .filteredOn(piece -> piece.type().filter(type -> type == ClothingType.BAG).isPresent()).hasSize(1);
+        assertThat(best(all, request(), 6, 0).pieces()).contains(gloves);
+    }
+
+    @Test
+    void aKurtaSetNeedsOnlyShoesAndJewelleryDressesItUp() {
+        Garment set = garment("Maroon kurta set", ClothingCategory.KURTA_SET, ClothingColour.MAROON, Warmth.MEDIUM,
+                Occasion.ETHNIC_FESTIVE);
+        Garment juttis = garment("Beige juttis", ClothingCategory.FOOTWEAR, ClothingColour.BEIGE, Warmth.MEDIUM,
+                Occasion.ETHNIC_FESTIVE);
+        Garment necklace = Clothes.accessory("Gold necklace", ClothingType.NECKLACE, ClothingColour.YELLOW,
+                Occasion.ETHNIC_FESTIVE);
+        StyleRequest festive = StyleRequest.forOccasion(Occasion.ETHNIC_FESTIVE);
+
+        Stylist.Look look = Stylist.options(List.of(set, juttis, necklace), festive, Optional.empty(), TODAY, 0)
+                .options().get(0).look();
+
+        assertThat(look.pieces()).containsExactly(set, juttis, necklace);
+        assertThat(look.pros()).contains("Your gold necklace dresses it up");
+        assertThat(WardrobeGaps.find(List.of(juttis), festive, Optional.empty(),
+                Stylist.missing(List.of(juttis), Occasion.ETHNIC_FESTIVE), 0))
+                .extracting(WardrobeGaps.Gap::category).containsExactly(ClothingCategory.KURTA_SET);
+    }
+
+    @Test
     void everyOptionHasProsAndConsAndOptionsDiffer() {
         Options result = Stylist.options(wardrobe, request(), Optional.of(weather(TODAY, 25, 10)), TODAY, 0);
 

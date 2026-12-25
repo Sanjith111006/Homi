@@ -89,6 +89,32 @@ class SmartWardrobeIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void theTypeIsKeptFilteredAndChecked() throws Exception {
+        JsonNode kurta = upload("TOP", "KURTA", photo(new Color(0x701F2B)));
+        upload("TOP", "CROP_TOP", photo(new Color(0x101012)));
+        upload("OUTERWEAR", "BLAZER", photo(new Color(0x1D2B50)));
+        JsonNode set = upload("KURTA_SET", photo(new Color(0x701F2B)));
+        assertThat(kurta.get("clothingType").asText()).isEqualTo("KURTA");
+        assertThat(kurta.get("occasions").toString()).contains("ETHNIC_FESTIVE");
+        assertThat(set.get("clothingType").isNull()).isTrue();
+
+        mvc.perform(get("/api/v1/wardrobe/items").param("clothingType", "KURTA").with(owner.auth()))
+                .andExpect(jsonPath("$.items", hasSize(1)));
+        mvc.perform(get("/api/v1/wardrobe/items").param("category", "TOP", "OUTERWEAR")
+                        .param("clothingType", "KURTA").with(owner.auth()))
+                .andExpect(jsonPath("$.items", hasSize(2)));
+
+        String path = "/api/v1/wardrobe/items/" + kurta.get("id").asText();
+        mvc.perform(api.asJson(patch(path), owner, Map.of("clothingType", "BLAZER")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(api.asJson(patch(path), owner, Map.of("clothingType", "LONG_KURTI")))
+                .andExpect(jsonPath("$.clothingType").value("LONG_KURTI"));
+        mvc.perform(api.asJson(patch(path), owner, Map.of("category", "DRESS")))
+                .andExpect(jsonPath("$.category").value("DRESS"))
+                .andExpect(jsonPath("$.clothingType").value(org.hamcrest.Matchers.nullValue()));
+    }
+
+    @Test
     void anUnreadableOrWrongFileIsHandled() throws Exception {
         byte[] brokenPng = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D};
         assertThat(upload("BOTTOM", brokenPng).get("needsReview").asBoolean()).isTrue();
@@ -229,9 +255,16 @@ class SmartWardrobeIntegrationTest extends IntegrationTest {
     }
 
     private JsonNode upload(String category, byte[] photo) throws Exception {
-        return api.read(mvc.perform(multipart("/api/v1/wardrobe/items/from-photo")
-                        .file(new MockMultipartFile("file", "photo.png", "image/png", photo))
-                        .param("category", category).with(owner.auth()))
+        return upload(category, null, photo);
+    }
+
+    private JsonNode upload(String category, String type, byte[] photo) throws Exception {
+        var request = multipart("/api/v1/wardrobe/items/from-photo")
+                .file(new MockMultipartFile("file", "photo.png", "image/png", photo)).param("category", category);
+        if (type != null) {
+            request.param("clothingType", type);
+        }
+        return api.read(mvc.perform(request.with(owner.auth()))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse());
     }

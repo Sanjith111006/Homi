@@ -1,28 +1,30 @@
 import { useState } from 'react';
 import { Plus, Shirt } from 'lucide-react';
-import type { ClothingCategory, ClothingColour, ClothingItem, Occasion } from '@/api/contract';
+import type { ClothingCategory, ClothingColour, ClothingItem, ClothingType, Occasion } from '@/api/contract';
 import { Badge, Button, ChipRow, EmptyState, ErrorState, Fab, FilterChip, FilteredEmpty, LoadMore, LoadingState, SkeletonCards } from '@/design-system';
 import { page } from '@/app/layout/page';
 import { useToday } from '@/app/hooks/useToday';
 import { errorMessage } from '@/lib/errors/messages';
 import { daysBetween } from '@/lib/format/dates';
-import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS } from '@/lib/format/labels';
+import { CLOTHING_CATEGORY_LABELS, CLOTHING_TYPE_LABELS, COLOUR_LABELS, OCCASION_LABELS } from '@/lib/format/labels';
 import { loadMoreProps } from '@/lib/hooks/usePagedList';
 import { useSessionState } from '@/lib/hooks/useSessionState';
 import { useClothes } from '../api/queries';
 import { AddClothesSheet } from '../components/AddClothesSheet';
 import { ClothingFormSheet } from '../components/ClothingFormSheet';
 import { ClothingPhoto } from '../components/ClothingPhoto';
+import { typesOf } from '../components/clothingTypes';
 import { itemName } from '../components/itemName';
 import { WardrobeHeader } from '../components/WardrobeHeader';
 import styles from '../components/wardrobe.module.css';
 
 interface Filters {
   categories: ClothingCategory[];
+  types: ClothingType[];
   colours: ClothingColour[];
   occasions: Occasion[];
 }
-const NONE: Filters = { categories: [], colours: [], occasions: [] };
+const NONE: Filters = { categories: [], types: [], colours: [], occasions: [] };
 
 function wornLabel(item: ClothingItem, today: string) {
   if (!item.lastWornOn) return 'Not worn yet';
@@ -38,12 +40,16 @@ export function WardrobePage() {
   const [edit, setEdit] = useState<{ open: boolean; item: ClothingItem | null }>({ open: false, item: null });
   const all = useClothes({});
   const any = filters.categories.length + filters.colours.length + filters.occasions.length > 0;
-  const filtered = useClothes({ category: filters.categories, colour: filters.colours, occasion: filters.occasions });
+  const filtered = useClothes({ category: filters.categories, clothingType: filters.types, colour: filters.colours, occasion: filters.occasions });
   const query = any ? filtered : all;
   const items = query.data?.items ?? [];
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const coloursPresent = Array.from(new Set((all.data?.items ?? []).map((i) => i.colour)));
   const empty = all.isSuccess && all.data.totalItems === 0;
+  // Kinds narrow a chosen category, so they go away with it.
+  const toggleCategory = (c: ClothingCategory) =>
+    setFilters((f) => ({ ...f, categories: toggle(f.categories, c), types: f.categories.includes(c) ? f.types.filter((t) => !typesOf(c).includes(t)) : f.types }));
+  const typeChips = filters.categories.flatMap(typesOf);
   const openNew = () => setAdding(true);
 
   return (
@@ -60,7 +66,7 @@ export function WardrobePage() {
         <div className={styles.filters}>
           <ChipRow label="Filter clothes" showClear={any} onClear={() => setFilters(NONE)}>
             {(Object.keys(CLOTHING_CATEGORY_LABELS) as ClothingCategory[]).map((c) => (
-              <FilterChip key={c} label={CLOTHING_CATEGORY_LABELS[c]} selected={filters.categories.includes(c)} onToggle={() => setFilters((f) => ({ ...f, categories: toggle(f.categories, c) }))} />
+              <FilterChip key={c} label={CLOTHING_CATEGORY_LABELS[c]} selected={filters.categories.includes(c)} onToggle={() => toggleCategory(c)} />
             ))}
             {(Object.keys(OCCASION_LABELS) as Occasion[]).map((o) => (
               <FilterChip key={o} label={OCCASION_LABELS[o]} selected={filters.occasions.includes(o)} onToggle={() => setFilters((f) => ({ ...f, occasions: toggle(f.occasions, o) }))} />
@@ -69,6 +75,15 @@ export function WardrobePage() {
               <FilterChip key={c} label={COLOUR_LABELS[c]} selected={filters.colours.includes(c)} onToggle={() => setFilters((f) => ({ ...f, colours: toggle(f.colours, c) }))} />
             ))}
           </ChipRow>
+          {typeChips.length ? (
+            <div className={styles.typeFilters}>
+              <ChipRow label="Filter by kind">
+                {typeChips.map((t) => (
+                  <FilterChip key={t} label={CLOTHING_TYPE_LABELS[t]} selected={filters.types.includes(t)} onToggle={() => setFilters((f) => ({ ...f, types: toggle(f.types, t) }))} />
+                ))}
+              </ChipRow>
+            </div>
+          ) : null}
         </div>
       ) : null}
       {query.isPending ? (

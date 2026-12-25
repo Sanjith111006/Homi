@@ -10,8 +10,8 @@ import java.util.Set;
 
 /**
  * Tags a garment from its pixels alone, when no vision model is available (ADR 0032). Colour and
- * plain-or-patterned are measured; occasions, warmth and seasons are inferred from the category and
- * colour, so the result is always marked for review.
+ * plain-or-patterned are measured; occasions, warmth and seasons are inferred from the category,
+ * type and colour, so the result is always marked for review.
  */
 public final class PhotoTagger {
 
@@ -45,7 +45,8 @@ public final class PhotoTagger {
     }
 
     /** @param rgb row by row, {@code 0xRRGGBB}; a few thousand pixels are enough */
-    public static GarmentTags tag(ClothingCategory category, int[] rgb, int width, int height) {
+    public static GarmentTags tag(ClothingCategory category, Optional<ClothingType> type, int[] rgb, int width,
+                                  int height) {
         Map<ClothingColour, Integer> counts = garmentColours(rgb, width, height);
         int total = counts.values().stream().mapToInt(Integer::intValue).sum();
         ClothingColour main = counts.entrySet().stream()
@@ -55,15 +56,66 @@ public final class PhotoTagger {
         int alike = counts.entrySet().stream().filter(entry -> isShadeOf(entry.getKey(), main))
                 .mapToInt(Map.Entry::getValue).sum();
         Pattern pattern = total > 0 && (double) alike / total < PLAIN_SHARE ? Pattern.PRINTED : Pattern.SOLID;
-        return infer(category, main, pattern);
+        return infer(category, type, main, pattern);
     }
 
     /** For a photo that can't be read at all: safe tags, marked for review. */
-    public static GarmentTags unknown(ClothingCategory category) {
-        return infer(category, ClothingColour.GREY, Pattern.SOLID);
+    public static GarmentTags unknown(ClothingCategory category, Optional<ClothingType> type) {
+        return infer(category, type, ClothingColour.GREY, Pattern.SOLID);
     }
 
-    private static GarmentTags infer(ClothingCategory category, ClothingColour colour, Pattern pattern) {
+    private static GarmentTags infer(ClothingCategory category, Optional<ClothingType> type, ClothingColour colour,
+                                     Pattern pattern) {
+        Optional<Typical> typical = type.flatMap(PhotoTagger::typical);
+        if (typical.isPresent()) {
+            // A chain and its background look like a print, so jewellery counts as plain.
+            Pattern seen = type.get().isJewellery() ? Pattern.SOLID : pattern;
+            return new GarmentTags(Optional.empty(), colour, seen, typical.get().occasions(),
+                    Set.of(typical.get().season()), typical.get().warmth(), false, TagSource.PHOTO, true);
+        }
+        if (category == ClothingCategory.KURTA_SET) {
+            Set<Occasion> uses = pattern == Pattern.SOLID
+                    ? EnumSet.of(Occasion.ETHNIC_FESTIVE, Occasion.PARTY, Occasion.COLLEGE_OFFICE)
+                    : EnumSet.of(Occasion.ETHNIC_FESTIVE, Occasion.PARTY);
+            return new GarmentTags(Optional.empty(), colour, pattern, uses, Set.of(Season.ALL), Warmth.MEDIUM, false,
+                    TagSource.PHOTO, true);
+        }
+        return inferFromColour(category, colour, pattern);
+    }
+
+    /** What the type says on its own; empty when it says too little and the colour is a better hint. */
+    private static Optional<Typical> typical(ClothingType type) {
+        return Optional.ofNullable(switch (type) {
+            case CASUAL_TEE -> typical(Warmth.LIGHT, Occasion.CASUAL, Occasion.COLLEGE_OFFICE);
+            case CROP_TOP -> typical(Warmth.LIGHT, Occasion.CASUAL, Occasion.PARTY);
+            case FITTED_TOP -> typical(Warmth.LIGHT, Occasion.CASUAL, Occasion.COLLEGE_OFFICE, Occasion.PARTY);
+            case SHORT_KURTI, LONG_KURTI -> typical(Warmth.LIGHT, Occasion.CASUAL, Occasion.COLLEGE_OFFICE,
+                    Occasion.ETHNIC_FESTIVE);
+            case KURTA -> typical(Warmth.LIGHT, Occasion.CASUAL, Occasion.ETHNIC_FESTIVE);
+            case JACKET -> typical(Warmth.MEDIUM, Occasion.CASUAL, Occasion.COLLEGE_OFFICE, Occasion.PARTY);
+            case BLAZER -> typical(Warmth.MEDIUM, Occasion.COLLEGE_OFFICE, Occasion.FORMAL, Occasion.PARTY);
+            case PULLOVER, SWEATER_HOODIE -> new Typical(Warmth.WARM, Season.WINTER,
+                    EnumSet.of(Occasion.CASUAL, Occasion.COLLEGE_OFFICE));
+            case COAT -> new Typical(Warmth.WARM, Season.WINTER, EnumSet.of(Occasion.CASUAL,
+                    Occasion.COLLEGE_OFFICE, Occasion.FORMAL, Occasion.PARTY));
+            case EARRINGS, BRACELET, RING, NECKLACE, OTHER_JEWELLERY, BAG -> typical(Warmth.LIGHT, Occasion.CASUAL,
+                    Occasion.COLLEGE_OFFICE, Occasion.PARTY, Occasion.FORMAL, Occasion.ETHNIC_FESTIVE);
+            case SCARF -> typical(Warmth.MEDIUM, Occasion.CASUAL, Occasion.COLLEGE_OFFICE, Occasion.PARTY);
+            case CAP -> typical(Warmth.LIGHT, Occasion.CASUAL, Occasion.GYM);
+            case GLOVES -> new Typical(Warmth.WARM, Season.WINTER, EnumSet.of(Occasion.CASUAL,
+                    Occasion.COLLEGE_OFFICE, Occasion.FORMAL, Occasion.PARTY));
+            case OTHER_TOP, OTHER_ACCESSORY -> null;
+        });
+    }
+
+    private static Typical typical(Warmth warmth, Occasion first, Occasion... more) {
+        return new Typical(warmth, Season.ALL, EnumSet.of(first, more));
+    }
+
+    private record Typical(Warmth warmth, Season season, Set<Occasion> occasions) {
+    }
+
+    private static GarmentTags inferFromColour(ClothingCategory category, ClothingColour colour, Pattern pattern) {
         boolean plain = pattern == Pattern.SOLID;
         boolean neutral = ColourCompatibility.isNeutral(colour);
         Set<Occasion> occasions = EnumSet.of(Occasion.CASUAL);

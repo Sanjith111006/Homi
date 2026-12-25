@@ -22,6 +22,7 @@ export type IngredientCategory = NonNullable<S['CreateIngredientRequest']['categ
 export type Unit = S['QuantityDto']['unit'];
 export type StorageLocation = NonNullable<S['AddStockRequest']['storageLocation']>;
 export type ClothingCategory = S['CreateItemRequest']['category'];
+export type ClothingType = NonNullable<S['CreateItemRequest']['clothingType']>;
 export type ClothingColour = S['CreateItemRequest']['colour'];
 export type Occasion = S['OutfitRequest']['occasion'];
 export type Season = NonNullable<S['CreateItemRequest']['seasons']>[number];
@@ -176,6 +177,8 @@ export type ClothingItem = S['ClothingItem'];
 export interface ClothingWrite {
   name?: string | null;
   category: ClothingCategory;
+  /** Must be a kind of `category`. */
+  clothingType?: ClothingType;
   colour: ClothingColour;
   occasions: Occasion[];
   seasons: Season[];

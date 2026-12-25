@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
  * {@link Piece}s.
  *
  * <ul>
- *   <li>A valid outfit is Top + Bottom + Footwear, or Dress + Footwear, plus at most one Outerwear
- *       and one Accessory when they suit the occasion and colours.</li>
+ *   <li>A valid outfit is Top + Bottom + Footwear, or a one-piece (Dress, Kurta set) + Footwear, plus
+ *       at most one Outerwear and {@link #MAX_ACCESSORIES} different kinds of Accessory.</li>
  *   <li>Every piece suits the occasion and, when given, the season ({@code ALL} suits every season).</li>
  *   <li>Pieces worn in the last 3 days are left out (US-62).</li>
  *   <li>Clashing colours are never combined; outfits are ranked by colour score, then by how long
@@ -32,9 +32,11 @@ public final class OutfitEngine {
     public static final int RECENTLY_WORN_DAYS = 3;
     /** FR-WARD-05: up to 3 suggestions per page, Shuffle for the next ones. */
     public static final int SUGGESTIONS_PER_PAGE = 3;
-    /** API.md §8.9 {@code POST /outfits/wear}: 2–5 pieces. */
+    /** API.md §8.9 {@code POST /outfits/wear}: 2–7 pieces. */
     public static final int MIN_PIECES = 2;
-    public static final int MAX_PIECES = 5;
+    public static final int MAX_PIECES = 7;
+    /** Earrings, a necklace and a bag go together; two bags do not. */
+    public static final int MAX_ACCESSORIES = 3;
 
     private static final Comparator<Piece> LEAST_RECENTLY_WORN = Comparator
             .comparing((Piece piece) -> piece.lastWornOn().orElse(LocalDate.MIN))
@@ -83,13 +85,22 @@ public final class OutfitEngine {
         Map<ClothingCategory, Long> counts = pieces.stream()
                 .collect(Collectors.groupingBy(Piece::category, () -> new EnumMap<>(ClothingCategory.class),
                         Collectors.counting()));
-        if (counts.values().stream().anyMatch(count -> count > 1) || !counts.containsKey(ClothingCategory.FOOTWEAR)) {
+        boolean repeats = counts.entrySet().stream()
+                .anyMatch(entry -> entry.getKey() != ClothingCategory.ACCESSORY && entry.getValue() > 1);
+        if (repeats || !accessoriesGoTogether(pieces) || !counts.containsKey(ClothingCategory.FOOTWEAR)) {
             return false;
         }
         boolean top = counts.containsKey(ClothingCategory.TOP);
         boolean bottom = counts.containsKey(ClothingCategory.BOTTOM);
-        boolean dress = counts.containsKey(ClothingCategory.DRESS);
-        return dress ? !top && !bottom : top && bottom;
+        long onePieces = counts.keySet().stream().filter(ClothingCategory::isOnePiece).count();
+        return onePieces > 0 ? onePieces == 1 && !top && !bottom : top && bottom;
+    }
+
+    private static boolean accessoriesGoTogether(Collection<Piece> pieces) {
+        List<Piece> accessories = pieces.stream()
+                .filter(piece -> piece.category() == ClothingCategory.ACCESSORY).toList();
+        return accessories.size() <= MAX_ACCESSORIES
+                && accessories.stream().map(Piece::accessoryKind).distinct().count() == accessories.size();
     }
 
     static boolean isRecentlyWorn(Piece piece, LocalDate today) {
@@ -110,9 +121,11 @@ public final class OutfitEngine {
                     bases.add(List.of(top, bottom, shoes));
                 }
             }
-            for (Piece dress : eligible.getOrDefault(ClothingCategory.DRESS, List.of())) {
-                bases.add(List.of(dress, shoes));
-            }
+            eligible.forEach((category, pieces) -> {
+                if (category.isOnePiece()) {
+                    pieces.forEach(onePiece -> bases.add(List.of(onePiece, shoes)));
+                }
+            });
         }
         return bases;
     }
@@ -137,11 +150,11 @@ public final class OutfitEngine {
 
     private static List<ClothingCategory> missingCategories(Map<ClothingCategory, List<Piece>> eligible) {
         List<ClothingCategory> missing = new ArrayList<>();
-        boolean hasDress = eligible.containsKey(ClothingCategory.DRESS);
-        if (!hasDress && !eligible.containsKey(ClothingCategory.TOP)) {
+        boolean hasOnePiece = eligible.keySet().stream().anyMatch(ClothingCategory::isOnePiece);
+        if (!hasOnePiece && !eligible.containsKey(ClothingCategory.TOP)) {
             missing.add(ClothingCategory.TOP);
         }
-        if (!hasDress && !eligible.containsKey(ClothingCategory.BOTTOM)) {
+        if (!hasOnePiece && !eligible.containsKey(ClothingCategory.BOTTOM)) {
             missing.add(ClothingCategory.BOTTOM);
         }
         if (!eligible.containsKey(ClothingCategory.FOOTWEAR)) {
@@ -187,16 +200,22 @@ public final class OutfitEngine {
     }
 
     /** What the engine needs to know about a clothing item. */
-    public record Piece(UUID id, ClothingCategory category, ClothingColour colour, Set<Occasion> occasions,
-                        Set<Season> seasons, Optional<LocalDate> lastWornOn) {
+    public record Piece(UUID id, ClothingCategory category, Optional<ClothingType> type, ClothingColour colour,
+                        Set<Occasion> occasions, Set<Season> seasons, Optional<LocalDate> lastWornOn) {
 
         public Piece {
             Objects.requireNonNull(id);
             Objects.requireNonNull(category);
+            Objects.requireNonNull(type);
             Objects.requireNonNull(colour);
             occasions = Set.copyOf(occasions);
             seasons = Set.copyOf(seasons);
             Objects.requireNonNull(lastWornOn);
+        }
+
+        /** Two accessories of the same kind are not worn together. */
+        ClothingType accessoryKind() {
+            return type.orElse(ClothingType.OTHER_ACCESSORY);
         }
     }
 

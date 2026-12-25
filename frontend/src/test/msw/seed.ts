@@ -6,7 +6,7 @@
 import type {
   ChoreCategory,
   ClothingCategory,
-  ClothingColour,
+  ClothingColour, ClothingType,
   Cuisine,
   DeviceType,
   Diet,
@@ -504,6 +504,7 @@ export const CHORES: SeedChore[] = [
 export interface SeedClothing {
   name: string;
   category: ClothingCategory;
+  clothingType?: ClothingType;
   colour: ClothingColour;
   occasions: Occasion[];
   seasons: Season[];
@@ -511,17 +512,17 @@ export interface SeedClothing {
 }
 
 export const CLOTHES: SeedClothing[] = [
-  { name: 'White oxford shirt', category: 'TOP', colour: 'WHITE', occasions: ['COLLEGE_OFFICE', 'FORMAL'], seasons: ['ALL'] },
-  { name: 'Light blue shirt', category: 'TOP', colour: 'LIGHT_BLUE', occasions: ['COLLEGE_OFFICE', 'CASUAL'], seasons: ['SUMMER', 'MONSOON'], wornDaysAgo: 1 },
-  { name: 'Black t-shirt', category: 'TOP', colour: 'BLACK', occasions: ['CASUAL', 'GYM'], seasons: ['ALL'] },
-  { name: 'Olive kurta', category: 'TOP', colour: 'OLIVE', occasions: ['ETHNIC_FESTIVE', 'CASUAL'], seasons: ['ALL'] },
+  { name: 'White oxford shirt', category: 'TOP', clothingType: 'OTHER_TOP', colour: 'WHITE', occasions: ['COLLEGE_OFFICE', 'FORMAL'], seasons: ['ALL'] },
+  { name: 'Light blue shirt', category: 'TOP', clothingType: 'OTHER_TOP', colour: 'LIGHT_BLUE', occasions: ['COLLEGE_OFFICE', 'CASUAL'], seasons: ['SUMMER', 'MONSOON'], wornDaysAgo: 1 },
+  { name: 'Black t-shirt', category: 'TOP', clothingType: 'CASUAL_TEE', colour: 'BLACK', occasions: ['CASUAL', 'GYM'], seasons: ['ALL'] },
+  { name: 'Olive kurta', category: 'TOP', clothingType: 'KURTA', colour: 'OLIVE', occasions: ['ETHNIC_FESTIVE', 'CASUAL'], seasons: ['ALL'] },
   { name: 'Navy chinos', category: 'BOTTOM', colour: 'NAVY', occasions: ['COLLEGE_OFFICE', 'CASUAL'], seasons: ['ALL'] },
   { name: 'Blue jeans', category: 'BOTTOM', colour: 'BLUE', occasions: ['CASUAL', 'COLLEGE_OFFICE', 'PARTY'], seasons: ['ALL'] },
   { name: 'Beige trousers', category: 'BOTTOM', colour: 'BEIGE', occasions: ['FORMAL', 'COLLEGE_OFFICE'], seasons: ['SUMMER', 'WINTER'] },
   { name: 'Brown loafers', category: 'FOOTWEAR', colour: 'BROWN', occasions: ['COLLEGE_OFFICE', 'FORMAL'], seasons: ['ALL'] },
   { name: 'White sneakers', category: 'FOOTWEAR', colour: 'WHITE', occasions: ['CASUAL', 'COLLEGE_OFFICE', 'GYM'], seasons: ['ALL'] },
-  { name: 'Grey hoodie', category: 'OUTERWEAR', colour: 'GREY', occasions: ['CASUAL'], seasons: ['WINTER', 'MONSOON'] },
-  { name: 'Black watch', category: 'ACCESSORY', colour: 'BLACK', occasions: ['COLLEGE_OFFICE', 'FORMAL', 'PARTY'], seasons: ['ALL'] },
+  { name: 'Grey hoodie', category: 'OUTERWEAR', clothingType: 'SWEATER_HOODIE', colour: 'GREY', occasions: ['CASUAL'], seasons: ['WINTER', 'MONSOON'] },
+  { name: 'Black watch', category: 'ACCESSORY', clothingType: 'OTHER_ACCESSORY', colour: 'BLACK', occasions: ['COLLEGE_OFFICE', 'FORMAL', 'PARTY'], seasons: ['ALL'] },
 ];
 
 export const DEVICES: { name: string; type: DeviceType; room: string; isOn: boolean }[] = [

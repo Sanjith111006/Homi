@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, Pencil, X } from 'lucide-react';
-import type { ClothingCategory, ClothingItem } from '@/api/contract';
-import { Badge, Button, ChipGroup, FilterChip, IconButton, ProgressBar, Sheet, useIsMobile } from '@/design-system';
+import type { ClothingCategory, ClothingItem, ClothingType } from '@/api/contract';
+import { Badge, Button, IconButton, ProgressBar, Sheet, useIsMobile } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
 import { errorMessage } from '@/lib/errors/messages';
-import { CLOTHING_CATEGORY_LABELS, COLOUR_LABELS, OCCASION_LABELS, PATTERN_LABELS, WARMTH_LABELS } from '@/lib/format/labels';
+import { CLOTHING_TYPE_LABELS, COLOUR_LABELS, OCCASION_LABELS, PATTERN_LABELS, WARMTH_LABELS } from '@/lib/format/labels';
 import { newId } from '@/lib/ids';
 import { shrinkPhoto } from '@/lib/images/shrinkPhoto';
 import { useAddFromPhoto } from '../api/queries';
 import { ClothingFormSheet } from './ClothingFormSheet';
 import { ClothingPhoto } from './ClothingPhoto';
+import { typesOf } from './clothingTypes';
 import { itemName, tagLine } from './itemName';
+import { KindPicker } from './KindPicker';
 import styles from './wardrobe.module.css';
 
 const MAX_PHOTOS = 12;
@@ -35,8 +37,9 @@ export function AddClothesSheet({ open, onOpenChange, category: preset = null }:
   const add = useAddFromPhoto();
   const [picks, setPicks] = useState<Pick[]>([]);
   const [category, setCategory] = useState<ClothingCategory | null>(preset);
+  const [type, setType] = useState<ClothingType | null>(null);
   const [added, setAdded] = useState<ClothingItem[]>([]);
-  const [errors, setErrors] = useState<{ photo?: string; category?: string }>({});
+  const [errors, setErrors] = useState<{ photo?: string; category?: string; type?: string }>({});
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [photoLost, setPhotoLost] = useState(false);
   const [editing, setEditing] = useState<ClothingItem | null>(null);
@@ -58,6 +61,7 @@ export function AddClothesSheet({ open, onOpenChange, category: preset = null }:
     setPhotoLost(false);
     setEditing(null);
     setCategory(preset);
+    setType(null);
   }, [open, preset]);
 
   const pick = (input: HTMLInputElement) => {
@@ -75,15 +79,19 @@ export function AddClothesSheet({ open, onOpenChange, category: preset = null }:
   };
 
   const save = async () => {
-    const missing = { photo: picks.length ? undefined : 'Add at least one photo', category: category ? undefined : 'Pick a category' };
-    setErrors(missing);
-    if (!picks.length || !category) return;
+    const needsType = category !== null && typesOf(category).length > 0 && !type;
+    setErrors({
+      photo: picks.length ? undefined : 'Add at least one photo',
+      category: category ? undefined : 'Pick a category',
+      type: needsType ? 'Pick what kind it is' : undefined,
+    });
+    if (!picks.length || !category || needsType) return;
     for (const [i, p] of picks.entries()) {
       setProgress({ done: i, total: picks.length });
       try {
         const file = await shrinkPhoto(p.file);
         if (!file) throw new Error('unreadable');
-        const { warnings, ...item } = await add.mutateAsync({ category, file });
+        const { warnings, ...item } = await add.mutateAsync({ category, clothingType: type, file });
         if (warnings?.some((w) => w.code === 'IMAGE_UPLOAD_FAILED')) setPhotoLost(true);
         setAdded((all) => [...all, item]);
         setPicks((all) => all.filter((x) => x.id !== p.id));
@@ -131,7 +139,7 @@ export function AddClothesSheet({ open, onOpenChange, category: preset = null }:
                     <div className={styles.addedText}>
                       <span className="t-strong">{itemName(item)}</span>
                       <span className="t-small t-secondary">
-                        {tagLine([COLOUR_LABELS[item.colour], item.pattern && PATTERN_LABELS[item.pattern], `${WARMTH_LABELS[item.warmth]} warmth`, item.rainReady && 'Good in the rain'].map((v) => v || null))}
+                        {tagLine([item.clothingType && CLOTHING_TYPE_LABELS[item.clothingType], COLOUR_LABELS[item.colour], item.pattern && PATTERN_LABELS[item.pattern], `${WARMTH_LABELS[item.warmth]} warmth`, item.rainReady && 'Good in the rain'].map((v) => v || null))}
                       </span>
                       <span className="t-small t-secondary">{item.occasions.map((o) => OCCASION_LABELS[o]).join(', ')}</span>
                       {item.needsReview ? <Badge tone="attention">Best guess</Badge> : null}
@@ -145,7 +153,7 @@ export function AddClothesSheet({ open, onOpenChange, category: preset = null }:
 
           {isReview ? (
             <div>
-              <Button type="button" variant="secondary" icon={ImagePlus} onClick={() => { setAdded([]); setCategory(null); }}>
+              <Button type="button" variant="secondary" icon={ImagePlus} onClick={() => { setAdded([]); setCategory(null); setType(null); }}>
                 Add more
               </Button>
             </div>
@@ -179,13 +187,17 @@ export function AddClothesSheet({ open, onOpenChange, category: preset = null }:
                 <input ref={galleryRef} type="file" accept="image/*" multiple data-testid="clothes-photos" className="visually-hidden" tabIndex={-1} aria-hidden onChange={(e) => pick(e.currentTarget)} />
               </FieldGroup>
 
-              <FieldGroup legend="Which part of the outfit?" error={errors.category}>
-                <ChipGroup label="Category">
-                  {(Object.keys(CLOTHING_CATEGORY_LABELS) as ClothingCategory[]).map((c) => (
-                    <FilterChip key={c} label={CLOTHING_CATEGORY_LABELS[c]} selected={category === c} onToggle={() => setCategory(c)} />
-                  ))}
-                </ChipGroup>
-              </FieldGroup>
+              <KindPicker
+                legend="Which part of the outfit?"
+                category={category}
+                type={type}
+                errors={errors}
+                onChange={(c, t) => {
+                  setCategory(c);
+                  setType(t);
+                  setErrors((e) => ({ photo: e.photo }));
+                }}
+              />
               <p className="t-small t-secondary" style={{ margin: 0 }}>
                 HOMI works out the colour, pattern, occasions, season and warmth.
               </p>
