@@ -3,10 +3,10 @@ import { CircleAlert } from 'lucide-react';
 import styles from './forms.module.css';
 
 /** A labelled group of chips or swatches: fieldset + legend styled like a field label (DESIGN §9.1). */
-export function FieldGroup({ legend, optional, error, helper, children }: { legend: string; optional?: boolean; error?: string; helper?: ReactNode; children: ReactNode }) {
+export function FieldGroup({ legend, hideLegend, optional, error, helper, children }: { legend: string; hideLegend?: boolean; optional?: boolean; error?: string; helper?: ReactNode; children: ReactNode }) {
   return (
     <fieldset className={styles.group}>
-      <legend className={styles.legend}>
+      <legend className={hideLegend ? 'visually-hidden' : styles.legend}>
         {legend}
         {optional ? <span className={styles.optional}> (optional)</span> : null}
       </legend>

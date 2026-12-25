@@ -29,12 +29,22 @@ import {
   type RecipeRec,
   type TaskRec,
 } from '../db';
-import { BASE, body, guard, noContent, notFound, paginate, problem, requireMember, snapshot } from '../http';
+import { BASE, body, guard, HttpError, noContent, notFound, paginate, problem, requireMember, saveWithPhoto, snapshot, uploadedPhoto } from '../http';
 
 function toMealPlan(m: MealPlanRec): MealPlan {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { householdId, createdById, ...rest } = m;
-  return { ...rest, createdBy: userRef(createdById) };
+  return { ...rest, createdBy: userRef(createdById) ?? { id: null, name: null, colourIndex: null, formerMember: true } };
+}
+
+/** A custom recipe the caller may change (its creator or the Owner), or the error the API gives. */
+function editableRecipe(request: Request, id: unknown) {
+  const { user, hh } = requireMember(request);
+  const r = db.recipes.find((x) => x.id === id && (x.householdId === null || x.householdId === hh.id));
+  if (!r) throw new HttpError(notFound());
+  if (r.householdId === null) throw new HttpError(problem(403, 'SYSTEM_RECIPE_READ_ONLY'));
+  if (r.createdBy !== user.id && user.role !== 'OWNER') throw new HttpError(problem(403, 'FORBIDDEN_ACTION'));
+  return { r, detail: () => recipeDetail(r, user.id, hh.id, r.servings) };
 }
 
 function result<T>(data: T, changes: LinkedChange[], undo: (() => void)[], userId: string, extra: Partial<ActionResult<T>> = {}): ActionResult<T> {
@@ -123,7 +133,7 @@ export const kitchenHandlers = [
     if (b.storageLocation !== undefined) p.location = b.storageLocation;
     p.updatedBy = user.id;
     p.updatedAt = nowIso();
-    logPantry(p, amount, 'ADDED', user.id);
+    logPantry(p, amount, 'MANUAL', user.id);
     save();
     return HttpResponse.json(toPantryItem(p), { status: created ? 201 : 200 });
   })),
@@ -162,7 +172,7 @@ export const kitchenHandlers = [
     const restore = snapshot(['pantry']);
     const delta = b.setToZero ? -before : b.delta ?? 0;
     if (!delta) return problem(400, 'VALIDATION_FAILED', 'Delta required', { fieldErrors: [{ field: 'delta', code: 'REQUIRED', message: 'Required' }] });
-    const applied = applyDelta(p, delta, user.id, b.setToZero ? 'USED_ALL' : 'ADJUSTED');
+    const applied = applyDelta(p, delta, user.id, 'MANUAL');
     const changes: LinkedChange[] = [];
     const undo: (() => void)[] = [restore];
     maybeRestock(p, wasLow, changes, undo);
@@ -261,16 +271,26 @@ export const kitchenHandlers = [
     return HttpResponse.json(recipeDetail(r, user.id, hh.id, r.servings), { status: 201 });
   })),
   http.patch(`${BASE}/recipes/:id`, guard(async ({ request, params }) => {
-    const { user, hh } = requireMember(request);
-    const r = db.recipes.find((x) => x.id === params.id);
-    if (!r || (r.householdId !== null && r.householdId !== hh.id)) return notFound();
-    if (r.householdId === null) return problem(403, 'SYSTEM_RECIPE_READ_ONLY');
-    if (r.createdBy !== user.id && user.role !== 'OWNER') return problem(403, 'FORBIDDEN_ACTION');
+    const { r, detail } = editableRecipe(request, params.id);
     const b = await body<Partial<RecipeWrite>>(request);
-    if (b.version !== undefined && b.version !== r.version) return problem(409, 'STALE_VERSION', 'Stale', { current: recipeDetail(r, user.id, hh.id, r.servings) });
+    if (b.version !== undefined && b.version !== r.version) return problem(409, 'STALE_VERSION', 'Stale', { current: detail() });
     Object.assign(r, { ...b, version: r.version + 1 });
     save();
-    return HttpResponse.json(recipeDetail(r, user.id, hh.id, r.servings));
+    return HttpResponse.json(detail());
+  })),
+  http.put(`${BASE}/recipes/:id/photo`, guard(async ({ request, params }) => {
+    const { r, detail } = editableRecipe(request, params.id);
+    r.imageUrl = await uploadedPhoto(request);
+    r.version += 1;
+    saveWithPhoto();
+    return HttpResponse.json({ ...detail(), warnings: [] });
+  })),
+  http.delete(`${BASE}/recipes/:id/photo`, guard(({ request, params }) => {
+    const { r, detail } = editableRecipe(request, params.id);
+    r.imageUrl = null;
+    r.version += 1;
+    save();
+    return HttpResponse.json(detail());
   })),
   http.delete(`${BASE}/recipes/:id`, guard(({ request, params }) => {
     const { user, hh } = requireMember(request);
@@ -497,7 +517,7 @@ export const kitchenHandlers = [
       } else p.batches.push({ id: uid('bat'), quantity: amount, expiryDate: it.expiryDate ?? null, kept: false });
       p.updatedBy = user.id;
       p.updatedAt = nowIso();
-      logPantry(p, amount, 'RESTOCKED', user.id);
+      logPantry(p, amount, 'SHOPPING', user.id);
       updated.push(toPantryItem(p));
     });
     const changes: LinkedChange[] = [];

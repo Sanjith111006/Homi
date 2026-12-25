@@ -6,7 +6,7 @@ import { formatRelativeInstant } from '@/lib/format/time';
 import { usePantryLog } from '../api/queries';
 import styles from './pantry.module.css';
 
-const REASONS: Record<string, string> = {
+const REASONS: Record<PantryLogEntry['reason'], string> = {
   MANUAL: 'Changed by hand',
   COOKED: 'Cooked',
   SHOPPING: 'Shopping',
@@ -38,7 +38,7 @@ export function PantryLog({ itemId }: { itemId: string }) {
             <li key={e.id} className={styles.logRow}>
               <span className={styles.qty}>{change(e)}</span>
               <span className="t-small t-secondary">
-                {[REASONS[e.reason] ?? null, e.user ? refName(e.user) : null, formatRelativeInstant(e.createdAt)].filter(Boolean).join(' · ')}
+                {[REASONS[e.reason], e.user ? refName(e.user) : null, formatRelativeInstant(e.createdAt)].filter(Boolean).join(' · ')}
               </span>
             </li>
           ))}

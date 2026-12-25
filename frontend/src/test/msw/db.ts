@@ -119,6 +119,7 @@ export interface RecipeRec {
   description: string | null;
   ingredients: { ingredientId: string; quantity: number; unit: Unit; isEssential: boolean }[];
   steps: string[];
+  imageUrl?: string | null;
   createdBy: string | null;
   version: number;
 }
@@ -469,7 +470,7 @@ function buildSeed(): MockDb {
     households,
     ingredients,
     pantry,
-    pantryLog: pantry.flatMap((p) => p.batches.map((b, i) => ({ id: `log-${p.id}-${i}`, pantryId: p.id, changeAmount: b.quantity || 1, unit: p.unit, reason: 'ADDED', userId: p.updatedBy, createdAt: p.updatedAt }))),
+    pantryLog: pantry.flatMap((p) => p.batches.map((b, i) => ({ id: `log-${p.id}-${i}`, pantryId: p.id, changeAmount: b.quantity || 1, unit: p.unit, reason: 'MANUAL' as const, userId: p.updatedBy, createdAt: p.updatedAt }))),
     recipes,
     favourites: [`${me}:rec-dal-tadka`],
     mealPlans: [mpTonight, mpTomorrow],
@@ -658,12 +659,12 @@ export function toPantryItem(p: PantryRec): PantryItem {
     updatedAt: p.updatedAt,
   };
 }
-export function logPantry(p: PantryRec, change: number, reason: string, userId: string | null) {
+export function logPantry(p: PantryRec, change: number, reason: PantryLogEntry['reason'], userId: string | null) {
   db.pantryLog.unshift({ id: uid('log'), pantryId: p.id, changeAmount: change, unit: p.unit, reason, userId, createdAt: nowIso() });
 }
 
 /** Applies a delta; negatives consume earliest expiry first (FR-PAN-07). Returns the clamped amount actually applied. */
-export function applyDelta(p: PantryRec, delta: number, userId: string | null, reason: string): number {
+export function applyDelta(p: PantryRec, delta: number, userId: string | null, reason: PantryLogEntry['reason']): number {
   if (delta > 0) {
     const target = p.batches.find((b) => b.expiryDate === null) ?? p.batches[p.batches.length - 1];
     if (target) target.quantity = Math.round((target.quantity + delta) * 1000) / 1000;
@@ -800,7 +801,7 @@ export function cardFor(r: RecipeRec, userId: string, householdId: string): Reci
     mealTypes: r.mealTypes,
     prepMinutes: r.prepMinutes,
     difficulty: r.difficulty,
-    imageUrl: null,
+    imageUrl: r.imageUrl ?? null,
     isCustom: r.householdId !== null,
     isFavourite: db.favourites.includes(`${userId}:${r.id}`),
     matchScore: score,

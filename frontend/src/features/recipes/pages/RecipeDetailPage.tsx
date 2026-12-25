@@ -139,7 +139,7 @@ function RecipeDetail({ recipe, onServingsChange }: { recipe: Recipe; onServings
               You have {have} of {recipe.availability.length} ingredients
             </p>
           </div>
-          <div className={styles.stickyBar}>
+          <div className={styles.stickyBar} data-action-bar="phone">
             <Button variant="primary" size="lg" fullWidth onClick={() => setCookOpen(true)}>
               Cook this
             </Button>

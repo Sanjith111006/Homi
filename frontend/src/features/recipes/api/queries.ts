@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ActionResult, DeductionPreview, LocalDate, MealPlan, Quantity, Recipe, RecipeCard, RecipeWrite } from '@/api/contract';
+import type { ActionResult, ApiWarning, DeductionPreview, LocalDate, MealPlan, Quantity, Recipe, RecipeCard, RecipeWrite } from '@/api/contract';
 import { api } from '@/lib/apiClient';
 import { mapPaged, usePagedList, type PagedData } from '@/lib/hooks/usePagedList';
 import { QUERY_ROOTS } from '@/lib/queryRoots';
@@ -90,8 +90,29 @@ export function useCreateRecipe() {
 export function useUpdateRecipe() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, ...body }: RecipeWrite & { id: string }) => api.patch<Recipe>(`/recipes/${id}`, body),
+    mutationFn: ({ id, ...body }: RecipeWrite & { id: string; version: number }) => api.patch<Recipe>(`/recipes/${id}`, body),
     onSuccess: () => qc.invalidateQueries({ queryKey: recipeKeys.all }),
+  });
+}
+
+/** The photo is uploaded after the recipe itself, so a failed upload never loses the recipe (API.md §8.7). */
+export function useUploadRecipePhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File }) => {
+      const form = new FormData();
+      form.append('file', file);
+      return api.put<Recipe & { warnings: ApiWarning[] }>(`/recipes/${id}/photo`, form);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: recipeKeys.all }),
+  });
+}
+
+export function useRemoveRecipePhoto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<Recipe>(`/recipes/${id}/photo`),
+    onSettled: () => qc.invalidateQueries({ queryKey: recipeKeys.all }),
   });
 }
 

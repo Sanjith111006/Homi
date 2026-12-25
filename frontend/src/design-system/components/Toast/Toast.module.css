@@ -8,7 +8,7 @@
   justify-content: center;
   pointer-events: none;
 }
-/* A page with a sticky action bar keeps it reachable: the toast sits above it. */
+/* A page with a sticky action bar keeps it reachable: the toast sits above it. `phone` bars stick only below 1024 px. */
 :global(body:has([data-action-bar])) .region {
   bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 72px + var(--space-4));
 }
@@ -19,7 +19,7 @@
     bottom: var(--space-6);
     justify-content: flex-start;
   }
-  :global(body:has([data-action-bar])) .region {
+  :global(body:has([data-action-bar]:not([data-action-bar='phone']))) .region {
     bottom: calc(72px + var(--space-4));
   }
 }

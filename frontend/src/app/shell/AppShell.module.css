@@ -21,6 +21,10 @@
   min-width: 0;
   outline: none;
 }
+/* The room below the content is for the FAB. A sticky action bar ends the page instead, so it never lifts off. */
+.main:has([data-action-bar]) {
+  padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+}
 .offline {
   position: sticky;
   top: 0;
@@ -32,6 +36,12 @@
     grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   }
   .main {
+    padding-bottom: var(--space-12);
+  }
+  .main:has([data-action-bar]:not([data-action-bar='phone'])) {
+    padding-bottom: 0;
+  }
+  .main:has([data-action-bar='phone']) {
     padding-bottom: var(--space-12);
   }
 }

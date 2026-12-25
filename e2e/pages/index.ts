@@ -6,4 +6,4 @@ export { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from './
 export { SettingsPage } from './settings';
 export { MyDayPage, TaskDetailPage } from './myday';
 export { OutfitsPage } from './wardrobe';
-export { RecipeDetailPage, RecipesPage, ShoppingPage } from './kitchen';
+export { RecipeDetailPage, RecipeFormPage, RecipesPage, ShoppingPage } from './kitchen';

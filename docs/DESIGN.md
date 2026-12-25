@@ -657,7 +657,7 @@ A plain list container of links with icons: Wardrobe, Smart Home, Notifications,
 - An invalid field gets a danger border (2 px) and a message below it starting with an `circle-alert` icon, in danger text, written as what to do: "Enter a quantity above 0".
 - On submit with errors: scroll to and focus the first invalid field; show a summary at the top of the form only if there are 3 or more errors.
 - Server errors that relate to a field (e.g. email already exists) are shown inline on that field. Other server errors show as an error toast; the form keeps the user's input.
-- Never clear a form after a failed submit.
+- Never clear a form after a failed submit. One exception: when someone else changed the item first (`409 STALE_VERSION`), the form loads the latest version and asks the user to make the change again (API.md §14.3).
 
 ### 9.4 Saving behaviour
 
@@ -1016,7 +1016,7 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 
 **S20 Meal plan:** 7-day list, each day a heading with planned meal rows (time, recipe, servings, status badge). Cancel is in each row's overflow menu and asks first (PRD FR-COOK-09), with "Keep meal" and "Cancel meal" as the buttons.
 
-**S21 Custom recipe form:** full page (not a sheet, because it is long), sections: Basics, Ingredients (repeating rows: ingredient autocomplete, quantity + unit, "Essential" toggle), Steps (numbered textareas), Photo. Save in a sticky bottom bar.
+**S21 Custom recipe form:** full page (not a sheet, because it is long), sections: Basics, Ingredients (repeating rows: ingredient autocomplete, quantity + unit, "Essential" toggle), Steps (numbered textareas), Photo (optional, the photo upload of Section 9.2, previewed at 4:3 like the recipe image). Save in a sticky bottom bar. The photo uploads after the recipe is saved, so a failed upload keeps the recipe and says so.
 
 **S22 Shopping list**
 1. Header with "Copy as text" icon button.

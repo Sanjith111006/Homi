@@ -37,7 +37,7 @@ import {
   type OutfitRec,
   type ScheduleRec,
 } from '../db';
-import { BASE, body, guard, noContent, notFound, paginate, problem, requireMember, requireUser, snapshot } from '../http';
+import { BASE, body, guard, noContent, notFound, paginate, problem, requireMember, requireUser, saveWithPhoto, snapshot, uploadedPhoto } from '../http';
 
 // ---------- Wardrobe helpers ----------
 const OUTFIT_SHAPES: ClothingCategory[][] = [
@@ -248,24 +248,9 @@ export const miscHandlers = [
     const user = requireUser(request);
     const c = db.clothes.find((x) => x.id === params.id && x.userId === user.id);
     if (!c) return notFound();
-    const form = await request.formData();
-    const file = form.get('file');
-    if (!(file instanceof Blob)) return problem(400, 'VALIDATION_FAILED');
-    if (file.size > 5 * 1024 * 1024) return problem(413, 'FILE_TOO_LARGE');
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return problem(415, 'UNSUPPORTED_FILE_TYPE');
-    // The mock keeps the photo as a data URL so it survives a reload (real API: Cloudinary URL).
-    const dataUrl = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.readAsDataURL(file);
-    });
-    c.photoUrl = dataUrl;
-    c.thumbnailUrl = dataUrl;
-    try {
-      save();
-    } catch {
-      // localStorage full: keep the photo for this session only.
-    }
+    c.photoUrl = await uploadedPhoto(request);
+    c.thumbnailUrl = c.photoUrl;
+    saveWithPhoto();
     return HttpResponse.json(stripUser(c));
   })),
   http.delete(`${BASE}/wardrobe/items/:id/photo`, guard(({ request, params }) => {

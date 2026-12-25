@@ -1,6 +1,6 @@
 import { HttpResponse } from 'msw';
 import type { Page } from '@/api/contract';
-import { db, getSessionUserId, userIdFromToken, type UserRec, type HouseholdRec, type MockDb } from './db';
+import { db, getSessionUserId, save, userIdFromToken, type UserRec, type HouseholdRec, type MockDb } from './db';
 
 export const BASE = '/api/v1';
 
@@ -69,6 +69,31 @@ export async function body<T>(request: Request): Promise<T> {
     return (await request.json()) as T;
   } catch {
     return {} as T;
+  }
+}
+
+/**
+ * The photo part of an upload, checked like the real API. The mock keeps it as a data URL so it survives a reload (the
+ * real API returns a Cloudinary URL).
+ */
+export async function uploadedPhoto(request: Request): Promise<string> {
+  const file = (await request.formData()).get('file');
+  if (!(file instanceof Blob)) throw new HttpError(problem(400, 'VALIDATION_FAILED'));
+  if (file.size > 5 * 1024 * 1024) throw new HttpError(problem(413, 'FILE_TOO_LARGE'));
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new HttpError(problem(415, 'UNSUPPORTED_FILE_TYPE'));
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Saves the mock data; with localStorage full, the photo is kept for this session only. */
+export function saveWithPhoto(): void {
+  try {
+    save();
+  } catch {
+    // localStorage full.
   }
 }
 

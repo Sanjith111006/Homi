@@ -113,8 +113,19 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
-.stepRow > :first-child {
+/* The text field takes the room left by the number and the buttons; on phones the buttons go below it. */
+.stepNumber + * {
   flex: 1;
+  min-width: 0;
+}
+@media (max-width: 599px) {
+  .stepRow {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .stepNumber + * {
+    flex-basis: calc(100% - 24px - var(--space-2));
+  }
 }
 .stepNumber {
   flex: 0 0 auto;

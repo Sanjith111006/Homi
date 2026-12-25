@@ -54,6 +54,7 @@ cd ../e2e && npm run test:screens
 | J6 Morning routine | Covered: What's Next and the briefing card. The 7:30 AM push is a backend scheduler test |
 | J7 Getting dressed | Covered: photo upload, suggestions for an occasion, Wear today, "Iron outfit" offer (R10) |
 | J8 Missed task recovery | Covered with "Tomorrow"; "Later today" depends on the time of day |
+| Custom recipe (US-44) | Covered: add with a photo, remove it, and a conflicting edit |
 | Undo (PRD §9.8) | Covered for a planned meal: the toast, its cooking task and its shopping items. Other actions are backend integration tests |
 
 ## Notes
