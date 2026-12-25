@@ -40,6 +40,11 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/assets/**")
                 .addResourceLocations("classpath:/static/assets/")
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+        // Food photos (ADR 0033): the names are not hashed, so a replaced photo shows within a day. No index.html
+        // fallback either, so a missing photo is a 404 and the UI shows its icon.
+        registry.addResourceHandler("/food/**")
+                .addResourceLocations("classpath:/static/food/")
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePublic());
         // Everything else, above all index.html, keeps the no-store default so a deploy shows at once
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/")

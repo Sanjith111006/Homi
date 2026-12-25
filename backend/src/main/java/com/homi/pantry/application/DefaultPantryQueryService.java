@@ -107,6 +107,11 @@ class DefaultPantryQueryService implements PantryQueryService {
                 .collect(Collectors.toMap(Ingredient::getId, DefaultPantryQueryService::toRef));
     }
 
+    @Override
+    public List<IngredientRef> catalogue(UUID householdId) {
+        return ingredients.findCatalogue(householdId).stream().map(DefaultPantryQueryService::toRef).toList();
+    }
+
     static IngredientRef toRef(Ingredient ingredient) {
         return new IngredientRef(ingredient.getId(), ingredient.getName(), ingredient.getCategory(),
                 ingredient.getCanonicalUnit(), !ingredient.isSystem());

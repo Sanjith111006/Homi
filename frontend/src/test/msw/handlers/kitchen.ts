@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import type { ActionResult, DeductionPreview, LinkedChange, MealPlan, PantryItem, RecipeWrite, RestockLine, StorageLocation, Unit } from '@/api/contract';
+import type { ActionResult, DeductionPreview, LinkedChange, MealPlan, PantryItem, RecipeIdea, RecipeIdeas, RecipeIdeasRequest, RecipeWrite, RestockLine, StorageLocation, Unit } from '@/api/contract';
 import { addDays } from '@/lib/format/dates';
 import { formatQuantity } from '@/lib/format/quantity';
 import { formatTime } from '@/lib/format/time';
@@ -29,6 +29,7 @@ import {
   type RecipeRec,
   type TaskRec,
 } from '../db';
+import { SAMPLE_IDEAS } from '../sampleIdeas';
 import { BASE, body, guard, HttpError, noContent, notFound, paginate, problem, requireMember, saveWithPhoto, snapshot, uploadedPhoto } from '../http';
 
 function toMealPlan(m: MealPlanRec): MealPlan {
@@ -167,7 +168,6 @@ export const kitchenHandlers = [
     const p = db.pantry.find((x) => x.id === params.id && x.householdId === hh.id);
     if (!p) return notFound();
     const b = await body<{ delta?: number; setToZero?: boolean }>(request);
-    const wasLow = totalOf(p) < p.threshold;
     const before = totalOf(p);
     const restore = snapshot(['pantry']);
     const delta = b.setToZero ? -before : b.delta ?? 0;
@@ -175,7 +175,7 @@ export const kitchenHandlers = [
     const applied = applyDelta(p, delta, user.id, 'MANUAL');
     const changes: LinkedChange[] = [];
     const undo: (() => void)[] = [restore];
-    maybeRestock(p, wasLow, changes, undo);
+    maybeRestock(p, before, changes, undo);
     const warnings = applied !== delta ? [{ code: 'UNIT_NEEDS_CHECK' as const, message: `You only had ${formatQuantity(before, p.unit)}. Pantry set to 0.` }] : [];
     save();
     return HttpResponse.json(result(toPantryItem(p), changes, undo, user.id, { warnings }));
@@ -184,7 +184,7 @@ export const kitchenHandlers = [
     const { user, hh } = requireMember(request);
     const p = db.pantry.find((x) => x.householdId === hh.id && x.batches.some((b) => b.id === params.id));
     if (!p) return notFound();
-    const wasLow = totalOf(p) < p.threshold;
+    const before = totalOf(p);
     const restore = snapshot(['pantry']);
     const batch = p.batches.find((b) => b.id === params.id);
     if (batch) {
@@ -195,7 +195,7 @@ export const kitchenHandlers = [
     if (!p.batches.length) p.batches = [{ id: uid('bat'), quantity: 0, expiryDate: null, kept: false }];
     const changes: LinkedChange[] = [];
     const undo = [restore];
-    maybeRestock(p, wasLow, changes, undo);
+    maybeRestock(p, before, changes, undo);
     save();
     return HttpResponse.json(result(toPantryItem(p), changes, undo, user.id));
   })),
@@ -269,6 +269,26 @@ export const kitchenHandlers = [
     db.recipes.push(r);
     save();
     return HttpResponse.json(recipeDetail(r, user.id, hh.id, r.servings), { status: 201 });
+  })),
+  // Stands in for the AI provider (ADR 0032): fixed ideas, matched with the household's pantry.
+  http.post(`${BASE}/recipes/ideas`, guard(async ({ request }) => {
+    const { hh } = requireMember(request);
+    const b = await body<RecipeIdeasRequest>(request);
+    const seen = new Set([...(b.exclude ?? []), ...db.recipes.filter((r) => r.householdId === hh.id).map((r) => r.name)].map((n) => n.toLowerCase()));
+    const fits = (i: (typeof SAMPLE_IDEAS)[number]) => !seen.has(i.name.toLowerCase()) && (!b.mealType || i.mealTypes.includes(b.mealType));
+    const ideas: RecipeIdea[] = SAMPLE_IDEAS.filter(fits).slice(0, 3).map((i) => {
+      const known = i.ingredients.map((line) => ({ line, ing: db.ingredients.find((x) => (!x.householdId || x.householdId === hh.id) && x.name.toLowerCase() === line.name.toLowerCase()) }));
+      const states = availabilityFor({ servings: i.servings, ingredients: known.flatMap(({ line, ing }) => (ing ? [{ ...line, ingredientId: ing.id }] : [])) }, hh.id, i.servings);
+      return {
+        ...i,
+        ingredients: known.map(({ line, ing }) => {
+          const match = states.find((s) => s.ingredient.id === ing?.id);
+          return { ...line, ingredient: match?.ingredient ?? null, state: match?.state ?? 'MISSING' };
+        }),
+      };
+    });
+    if (!ideas.length) return problem(503, 'SERVICE_UNAVAILABLE');
+    return HttpResponse.json({ ideas } satisfies RecipeIdeas);
   })),
   http.patch(`${BASE}/recipes/:id`, guard(async ({ request, params }) => {
     const { r, detail } = editableRecipe(request, params.id);
@@ -431,10 +451,10 @@ export const kitchenHandlers = [
       if (!p || d.quantity.amount <= 0) return;
       const amount = convert(d.quantity.amount, d.quantity.unit, p.unit);
       if (amount === null) return;
-      const wasLow = totalOf(p) < p.threshold;
+      const before = totalOf(p);
       applyDelta(p, -amount, user.id, 'COOKED');
       deducted += 1;
-      maybeRestock(p, wasLow, changes, []);
+      maybeRestock(p, before, changes, []);
     });
     if (deducted) changes.unshift({ module: 'PANTRY', kind: 'UPDATED', summary: `Updated ${deducted} ${deducted === 1 ? 'item' : 'items'} in Pantry`, targetId: mp.id, targetPath: '/kitchen/pantry' });
     mp.status = 'COOKED';

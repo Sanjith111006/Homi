@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Ingredient, Unit } from '@/api/contract';
+import { IngredientPhoto } from '@/components/IngredientPhoto';
 import { Autocomplete, useToast } from '@/design-system';
 import { isApiError } from '@/lib/errors/ApiError';
 import { errorMessage } from '@/lib/errors/messages';
@@ -58,7 +59,7 @@ export function IngredientPicker({
       placeholder={placeholder}
       autoFocus={autoFocus}
       loading={search.isFetching && query.trim().length > 0}
-      options={results.map((i) => ({ id: i.id, label: i.name, meta: INGREDIENT_CATEGORY_LABELS[i.category] }))}
+      options={results.map((i) => ({ id: i.id, label: i.name, meta: INGREDIENT_CATEGORY_LABELS[i.category], media: <IngredientPhoto name={i.name} category={i.category} /> }))}
       onSelect={(o) => {
         const ing = results.find((i) => i.id === o.id);
         if (ing) pick(ing);

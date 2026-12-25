@@ -10,6 +10,8 @@ import java.util.UUID;
 import com.homi.common.web.UserRef;
 import com.homi.pantry.application.PantryQueryService.IngredientRef;
 import com.homi.pantry.application.Unit;
+import com.homi.recipes.application.RecipeIdeaGenerator.Draft;
+import com.homi.recipes.application.RecipeIdeaService.Idea;
 import com.homi.recipes.application.RecipeViews.AvailabilityLine;
 import com.homi.recipes.application.RecipeViews.DeductionLine;
 import com.homi.recipes.application.RecipeViews.DeductionPreview;

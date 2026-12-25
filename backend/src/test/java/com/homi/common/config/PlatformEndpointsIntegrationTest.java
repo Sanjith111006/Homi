@@ -60,6 +60,15 @@ class PlatformEndpointsIntegrationTest extends IntegrationTest {
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")));
     }
 
+    /** Uses {@code src/test/resources/static/food/cache-test.txt}. */
+    @Test
+    void foodPhotosAreCachedForADayAndMissingOnesAre404() throws Exception {
+        mvc.perform(get("/food/cache-test.txt"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=86400, public"));
+        mvc.perform(get("/food/ingredients/no-such-photo.webp")).andExpect(status().isNotFound());
+    }
+
     @Test
     void otherActuatorEndpointsAreNotPublic() throws Exception {
         mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());

@@ -7,6 +7,8 @@ export interface AutocompleteOption {
   id: string;
   label: string;
   meta?: string;
+  /** Photo or icon before the label. */
+  media?: ReactNode;
 }
 
 export interface AutocompleteProps {
@@ -110,8 +112,11 @@ export function Autocomplete({ label, optional, hideLabel, error, helper, query,
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => choose(i)}
                 >
-                  <span>{o.label}</span>
-                  {o.meta ? <span className={styles.meta}>{o.meta}</span> : null}
+                  {o.media}
+                  <span className={styles.text}>
+                    <span>{o.label}</span>
+                    {o.meta ? <span className={styles.meta}>{o.meta}</span> : null}
+                  </span>
                 </li>
               ))}
               {canCreate ? (

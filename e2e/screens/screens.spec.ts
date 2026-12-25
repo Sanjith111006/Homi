@@ -24,6 +24,7 @@ const APP_SCREENS: [string, string][] = [
   ['S16 Recipes', '/kitchen/recipes'],
   ['S17 Recipe detail', '/kitchen/recipes/rec-paneer-fried-rice'],
   ['S20 Meal plan', '/kitchen/meals'],
+  ['S20a Find a recipe', '/kitchen/recipes/find'],
   ['S21 Custom recipe form', '/kitchen/recipes/new'],
   ['S22 Shopping list', '/kitchen/shopping'],
   ['S24 Wardrobe', '/wardrobe'],

@@ -321,7 +321,8 @@ To keep the product consistent, these icons mean one thing only.
 
 ### 6.3 Imagery
 
-- **Recipe images:** square or 4:3, cropped to fill, `radius.lg`. If a recipe has no image, show a `color.bg.sunken` tile with the cuisine initials in `type.h3` muted text, never a stock photo.
+- **Recipe images:** square or 4:3, cropped to fill, `radius.lg`. In order: the household's own photo, HOMI's photo of that dish, a collage of its main ingredients, then a `color.bg.sunken` tile with the cuisine initials in `type.h3` muted text (ADR 0033).
+- **Ingredient photos:** 40 px square, `radius.sm`, before the name in pantry, shopping and ingredient rows and in the ingredient autocomplete. No photo: the category icon on `color.bg.sunken`. They are decorative (`alt=""`), because the name is next to them.
 - **Clothing photos:** square, `object-fit: contain` on `color.bg.sunken` so the whole garment is visible. Missing photo shows the category icon.
 - **No illustrations** in the product UI. Empty states use a single icon in a 64 px `color.bg.sunken` circle.
 - The landing page (S1) may use real product screenshots inside a simple device frame. No other decorative imagery.
@@ -1001,7 +1002,7 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 1. Filter row: meal type segmented control (Breakfast · Lunch · Dinner · Snack), then chips for diet, cuisine, prep time (≤ 15, ≤ 30, ≤ 60 min), difficulty. Defaults come from household preferences.
 2. Result count line: "12 recipes you can almost make" with a "Show all" toggle.
 3. Recipe card grid ordered by PRD FR-COOK-05.
-4. "Add recipe" in the header overflow menu (opens S21).
+4. "Find a new recipe" (opens S20a) and "Add recipe" (opens S21) in the header overflow menu.
 
 **S17 Recipe detail**
 1. Image, then name (h1), meta row (time · difficulty · diet · servings), favourite icon button.
@@ -1012,9 +1013,15 @@ Rules: cards with nothing to show are hidden (except What's Next). No charts.
 
 **S18 Cook this (sheet):** date quick picks (Today · Tomorrow) and time (prefilled by meal type), servings stepper, then a "HOMI will:" preview list of exactly what will happen (items to add to shopping list, task to create, reminder time), then **Plan meal** primary. This preview is the same content as the linked-change toast.
 
-**S19 Cooked confirmation (sheet):** title "Update pantry?", editable list of ingredient rows with steppers showing the amount to deduct and the amount left, "Update pantry" primary, "Skip" secondary.
+**S19 Cooked confirmation (sheet):** title "Update pantry?", editable list of ingredient rows with steppers showing the amount to deduct and the amount left ("Used up. HOMI adds it to your Shopping list." when nothing is left), "Update pantry" primary, "Skip" secondary.
 
-**S20 Meal plan:** 7-day list, each day a heading with planned meal rows (time, recipe, servings, status badge). Cancel is in each row's overflow menu and asks first (PRD FR-COOK-09), with "Keep meal" and "Cancel meal" as the buttons.
+**S20 Meal plan:** 7-day list, each day a heading with planned meal rows (time, recipe, servings, status badge). Cancel is in each row's overflow menu and asks first (PRD FR-COOK-09), with "Keep meal" and "Cancel meal" as the buttons. "Find a recipe" is always on the page (opens S20a).
+
+**S20a Find a recipe** (`/kitchen/recipes/find`, ADR 0032)
+1. Meal segmented control, a "What do you feel like?" search field and **Suggest dinner ideas** (primary; the meal in the label follows the control).
+2. "Your recipes" that match, then "Ideas from HOMI", then up to 6 matches "From the recipe book". Typed words search every meal.
+3. Ideas load by themselves only when the household has no recipes of its own. While loading: skeleton cards and "This can take up to a minute". On failure: one line with "Try again"; the saved recipes stay usable.
+4. An idea opens in a sheet with ingredients, steps and "Written by AI. Check the ingredients for allergies before you cook." Buttons: "Save recipe" and **Save and plan** (saves, then opens S18). No sparkle or robot styling.
 
 **S21 Custom recipe form:** full page (not a sheet, because it is long), sections: Basics, Ingredients (repeating rows: ingredient autocomplete, quantity + unit, "Essential" toggle), Steps (numbered textareas), Photo (optional, the photo upload of Section 9.2, previewed at 4:3 like the recipe image). Save in a sticky bottom bar. The photo uploads after the recipe is saved, so a failed upload keeps the recipe and says so.
 

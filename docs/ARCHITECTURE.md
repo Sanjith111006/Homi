@@ -48,7 +48,7 @@ HOMI is a **modular monolith**: one Spring Boot application, one PostgreSQL data
 | Frontend | React SPA, TypeScript, served as static files by Spring Boot |
 | Auth | Short-lived JWT access token in memory + rotating refresh token in an httpOnly cookie |
 | External services | Firebase Cloud Messaging (push), Cloudinary (images); optional weather and email |
-| Explicitly not used in MVP | Microservices, Kubernetes, message brokers, Redis, separate API gateway, GraphQL, WebSockets, AI APIs |
+| Explicitly not used in MVP | Microservices, Kubernetes, message brokers, Redis, separate API gateway, GraphQL, WebSockets, AI SDKs |
 
 **Guiding rule:** add infrastructure only when a measured problem requires it. Every "not used" item above has a documented trigger for adding it later ([Section 18](#18-mvp-vs-future-scalability)).
 
@@ -387,7 +387,7 @@ If any step fails, the whole transaction rolls back and the user sees one error.
 2. After commit, the client shows the confirmation sheet (S19). The deduction preview comes from a read endpoint in `recipes`, which asks `pantry` for current stock.
 3. User confirms → `recipes` marks the meal plan Cooked and publishes `MealCookedConfirmed`.
 4. R5 (in-transaction) asks `pantry` to deduct the quantities, earliest expiry first (FR-PAN-07).
-5. `pantry` publishes `PantryItemLowStock` for any item crossing its threshold → R1 (in-transaction) adds it to the shopping list.
+5. `pantry` publishes `PantryItemLowStock` for any item crossing its threshold, or used up while already low → R1 (in-transaction) adds it to the shopping list.
 6. The response lists all changes; the client shows them with one Undo.
 
 ### 6.4 Reminder flow
@@ -933,7 +933,7 @@ Pattern-based "Household Learning" is listed in PRD §5.2. Clothing recognition 
 | Application services | Trusted | Authorization (role, ownership, household scope) and business validation |
 | Database | Trusted, private | Reachable only from the application, over TLS, with a least-privilege user |
 | External services | Semi-trusted | Responses validated; timeouts set; failures contained |
-| AI provider (future) | **Untrusted output** | Output treated as user input: validated and confirmed by the user |
+| AI provider (recipe ideas) | **Untrusted output** | Output treated as user input: validated and confirmed by the user |
 
 ### 15.2 Controls
 
@@ -1050,7 +1050,7 @@ End-to-end tests run on pull requests to `main` that touch more than one module,
 
 ### 18.1 What the MVP includes
 
-Everything in Sections 1–16: one container, one database, in-process events and scheduler, in-memory rate limiting and weather cache, no AI, no voice.
+Everything in Sections 1–16: one container, one database, in-process events and scheduler, in-memory rate limiting and weather cache, AI only for optional recipe ideas, no voice.
 
 ### 18.2 What changes when HOMI grows
 

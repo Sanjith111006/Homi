@@ -24,12 +24,15 @@ import com.homi.recipes.api.RecipeRequests.CookConfirmationRequest;
 import com.homi.recipes.api.RecipeRequests.CookRequest;
 import com.homi.recipes.api.RecipeRequests.CreateRecipeRequest;
 import com.homi.recipes.api.RecipeRequests.DeductionDto;
+import com.homi.recipes.api.RecipeRequests.RecipeIdeasRequest;
 import com.homi.recipes.api.RecipeRequests.RecipeIngredientRequest;
 import com.homi.recipes.api.RecipeRequests.UpdateRecipeRequest;
 import com.homi.recipes.api.RecipeResponses.DeductionPreviewResponse;
 import com.homi.recipes.api.RecipeResponses.MealPlanResponse;
+import com.homi.recipes.api.RecipeResponses.RecipeIdeasResponse;
 import com.homi.recipes.api.RecipeResponses.RecipePhotoResponse;
 import com.homi.recipes.api.RecipeResponses.RecipeResponse;
+import com.homi.recipes.application.RecipeIdeaService;
 import com.homi.recipes.application.RecipePhotoService;
 import com.homi.recipes.application.RecipeService;
 import com.homi.recipes.application.RecipeViews.IngredientInput;
@@ -79,17 +82,19 @@ class RecipeController {
 
     private final RecipeService recipes;
     private final RecipePhotoService photos;
+    private final RecipeIdeaService ideas;
     private final HouseholdDirectory directory;
     private final HouseholdTime time;
     private final IdempotentRequests idempotentRequests;
     private final ActionBatchRecorder recorder;
     private final TaskQueryService tasks;
 
-    RecipeController(RecipeService recipes, RecipePhotoService photos, HouseholdDirectory directory,
-            HouseholdTime time, IdempotentRequests idempotentRequests, ActionBatchRecorder recorder,
-            TaskQueryService tasks) {
+    RecipeController(RecipeService recipes, RecipePhotoService photos, RecipeIdeaService ideas,
+            HouseholdDirectory directory, HouseholdTime time, IdempotentRequests idempotentRequests,
+            ActionBatchRecorder recorder, TaskQueryService tasks) {
         this.recipes = recipes;
         this.photos = photos;
+        this.ideas = ideas;
         this.directory = directory;
         this.time = time;
         this.idempotentRequests = idempotentRequests;
@@ -130,6 +135,13 @@ class RecipeController {
                 request.mealTypes(), request.prepMinutes(), request.difficulty(), request.servings(), request.steps(),
                 request.ingredients().stream().map(RecipeIngredientRequest::toInput).toList());
         return response(householdId, recipes.create(householdId, context.userId(), input, time.today(householdId)));
+    }
+
+    /** New recipes suggested by AI for this kitchen (ADR 0032). Nothing is saved. */
+    @PostMapping("/recipes/ideas")
+    RecipeIdeasResponse ideas(HouseholdContext context, @Valid @RequestBody RecipeIdeasRequest request) {
+        UUID householdId = context.requireHouseholdId();
+        return RecipeIdeasResponse.from(ideas.suggest(householdId, request.toRequest(), time.today(householdId)));
     }
 
     @PatchMapping("/recipes/{id}")

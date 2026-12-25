@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, CalendarCheck, ShoppingBasket } from 'lucide-react';
+import { AlarmClock, CalendarCheck, Refrigerator, ShoppingBasket } from 'lucide-react';
 import type { MealType, Recipe } from '@/api/contract';
 import { Button, ChipGroup, QuantityStepper, QuickPickChip, Sheet, TextField, useToast } from '@/design-system';
 import { FieldGroup } from '@/components/forms/FieldGroup';
@@ -10,6 +10,7 @@ import { addDays, formatRelativeDate, formatShortDate, minutesToTime, timeToMinu
 import { MEAL_TYPE_DEFAULT_TIME } from '@/lib/format/labels';
 import { formatTime } from '@/lib/format/time';
 import { newId } from '@/lib/ids';
+import { useRestocksAutomatically } from '../useRestocksAutomatically';
 import { useCookRecipe, useRecipe } from '../api/queries';
 import styles from './recipes.module.css';
 
@@ -46,6 +47,9 @@ export function CookThisSheet({ recipe, open, onOpenChange, mealType }: CookThis
   // Availability at the chosen servings drives the shopping preview.
   const scaled = useRecipe(recipe.id, servings);
   const toBuy = useMemo(() => (scaled.data ?? recipe).availability.filter((a) => a.state === 'MISSING' || a.state === 'NOT_ENOUGH'), [scaled.data, recipe]);
+  // Enough for this meal and nothing more.
+  const usedUp = (scaled.data ?? recipe).availability.filter((a) => a.state === 'AVAILABLE' && a.have?.unit === a.needed.unit && a.have.amount <= a.needed.amount);
+  const restocks = useRestocksAutomatically();
   const reminder = time ? minutesToTime((timeToMinutes(time) - 30 + 1440) % 1440) : '';
   const tomorrow = addDays(today, 1);
   const isCustom = date !== today && date !== tomorrow;
@@ -123,6 +127,12 @@ export function CookThisSheet({ recipe, open, onOpenChange, mealType }: CookThis
                 Schedule cooking at {formatTime(time) || '—'} {dayText} in My Day
               </span>
             </li>
+            {restocks && usedUp.length ? (
+              <li>
+                <Refrigerator size={18} strokeWidth={1.75} aria-hidden />
+                <span>Add what this uses up to your Shopping list once it's cooked: {usedUp.map((a) => a.ingredient.name.toLowerCase()).join(', ')}</span>
+              </li>
+            ) : null}
             {time ? (
               <li>
                 <AlarmClock size={18} strokeWidth={1.75} aria-hidden />

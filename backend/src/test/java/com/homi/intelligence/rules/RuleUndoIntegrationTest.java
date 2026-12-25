@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -85,6 +86,35 @@ class RuleUndoIntegrationTest extends IntegrationTest {
 
         // The undone item does not block the rule the next time stock runs low.
         cook("250");
+        shoppingList().andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void usingUpAnItemThatWasAlreadyLowPutsItBackOnTheListOnce_R1() throws Exception {
+        cook("250");
+        String itemId = api.read(shoppingList().andReturn().getResponse()).get(0).get("id").asText();
+        mvc.perform(delete("/api/v1/shopping-items/" + itemId).with(owner.auth()))
+                .andExpect(status().isNoContent());
+        shoppingList().andExpect(jsonPath("$", hasSize(0)));
+
+        LinkedChanges changes = cook("50");
+
+        assertThat(changes.changes()).extracting(ActionResult.Change::module)
+                .containsExactlyInAnyOrder("PANTRY", "SHOPPING");
+        pantryTotal(0);
+        shoppingList().andExpect(jsonPath("$", hasSize(1)));
+
+        undo(changes).andExpect(status().isOk());
+        pantryTotal(50);
+        shoppingList().andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void usingUpAnItemThatIsStillOnTheListDoesNotAddItTwice_R1() throws Exception {
+        cook("250");
+        cook("50");
+
+        pantryTotal(0);
         shoppingList().andExpect(jsonPath("$", hasSize(1)));
     }
 
